@@ -137,6 +137,16 @@ public class UserProfileRepository {
         });
     }
 
+    public void updateTermsAcceptedDate(long timestamp, @Nullable Runnable onComplete) {
+        executorService.execute(() -> {
+            userProfileDao.updateTermsAcceptedDate(timestamp);
+            syncRepository.scheduleImmediateSync();
+            if (onComplete != null) {
+                mainHandler.post(onComplete);
+            }
+        });
+    }
+
     public void resetWeeklyProgress(long timestamp, @Nullable Runnable onComplete) {
         executorService.execute(() -> {
             userProfileDao.resetWeeklyProgress(timestamp);

@@ -171,6 +171,7 @@
     <string name="expense">Gasto</string>
     <string name="income">Ingreso</string>
     <string name="interventions">Intervenciones</string>
+    <string name="title_activity_legal_document">LegalDocumentActivity</string>
 
 
 </resources>

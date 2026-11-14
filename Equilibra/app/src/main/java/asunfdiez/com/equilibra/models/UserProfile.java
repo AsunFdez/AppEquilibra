@@ -73,6 +73,10 @@ public class UserProfile {
     private long lastResetTimestamp = System.currentTimeMillis();
     private long lastConnectionTimestamp = System.currentTimeMillis();
 
+    // Fecha de aceptación de los términos y condiciones (timestamp en ms)
+    @Nullable
+    private Long termsAcceptedDate;
+
     public UserProfile() {
         this.createdAt = System.currentTimeMillis();
         this.updatedAt = System.currentTimeMillis();
@@ -262,6 +266,15 @@ public class UserProfile {
         this.lastConnectionTimestamp = lastConnectionTimestamp;
     }
 
+    @Nullable
+    public Long getTermsAcceptedDate() {
+        return termsAcceptedDate;
+    }
+
+    public void setTermsAcceptedDate(@Nullable Long termsAcceptedDate) {
+        this.termsAcceptedDate = termsAcceptedDate;
+    }
+
     @Override
     public String toString() {
         return "UserProfile{" +
@@ -284,6 +297,7 @@ public class UserProfile {
                 ", dayCount=" + dayCount +
                 ", weekProgress=" + weekProgress +
                 ", weekGoal=" + weekGoal +
+                ", termsAcceptedDate=" + termsAcceptedDate +
                 '}';
     }
 
@@ -314,11 +328,12 @@ public class UserProfile {
                 java.util.Objects.equals(mainConcern, that.mainConcern) &&
                 java.util.Objects.equals(timeAvailable, that.timeAvailable) &&
                 java.util.Objects.equals(monthlyIncome, that.monthlyIncome) &&
-                java.util.Objects.equals(incomeDay, that.incomeDay);
+                java.util.Objects.equals(incomeDay, that.incomeDay) &&
+                java.util.Objects.equals(termsAcceptedDate, that.termsAcceptedDate);
     }
 
     @Override
     public int hashCode() {
-        return java.util.Objects.hash(id, name, email, photoUrl, phone, passwordHash, emotionalState, mainConcernId, mainConcern, timeAvailable, createdAt, updatedAt, monthlyIncome, incomeDay, financialKnowledge, budgetExperience, savingsHabit, dayCount, weekProgress, weekGoal, weekCount, lastResetTimestamp, lastConnectionTimestamp);
+        return java.util.Objects.hash(id, name, email, photoUrl, phone, passwordHash, emotionalState, mainConcernId, mainConcern, timeAvailable, createdAt, updatedAt, monthlyIncome, incomeDay, financialKnowledge, budgetExperience, savingsHabit, dayCount, weekProgress, weekGoal, weekCount, lastResetTimestamp, lastConnectionTimestamp, termsAcceptedDate);
     }
 }

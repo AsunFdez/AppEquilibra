@@ -37,6 +37,7 @@ import asunfdiez.com.equilibra.utils.BottomNavigationHandler;
 import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.utils.CsvExportImportUtils;
 import asunfdiez.com.equilibra.utils.DatabaseBackupHelper;
+import asunfdiez.com.equilibra.utils.TermsAcceptanceHelper;
 import asunfdiez.com.equilibra.viewmodels.SettingsViewModel;
 
 /**
@@ -370,19 +371,21 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
     // ========== AUTENTICACIÓN GOOGLE (CREDENTIAL MANAGER) ==========
 
     private void launchGoogleSignIn() {
-        GetCredentialRequest request = viewModel.getGoogleIdTokenRequest();
+        TermsAcceptanceHelper.checkTermsAndProceed(this, () -> {
+            GetCredentialRequest request = viewModel.getGoogleIdTokenRequest();
 
-        credentialManager.getCredentialAsync(this, request, null, executor, new androidx.credentials.CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
-            @Override
-            public void onResult(GetCredentialResponse result) {
-                handleSignInResult(result);
-            }
+            credentialManager.getCredentialAsync(this, request, null, executor, new androidx.credentials.CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                @Override
+                public void onResult(GetCredentialResponse result) {
+                    handleSignInResult(result);
+                }
 
-            @Override
-            public void onError(GetCredentialException e) {
-                Log.e(TAG, "Error de Credential Manager", e);
-                runOnUiThread(() -> showMessage(getString(R.string.error_login_failed)));
-            }
+                @Override
+                public void onError(GetCredentialException e) {
+                    Log.e(TAG, "Error de Credential Manager", e);
+                    runOnUiThread(() -> showMessage(getString(R.string.error_login_failed)));
+                }
+            });
         });
     }
 

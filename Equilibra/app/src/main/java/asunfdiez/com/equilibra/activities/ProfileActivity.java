@@ -21,6 +21,7 @@ import java.util.concurrent.Executors;
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.databinding.ActivityProfileBinding;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
+import asunfdiez.com.equilibra.utils.TermsAcceptanceHelper;
 import asunfdiez.com.equilibra.viewmodels.ProfileViewModel;
 
 /**
@@ -159,19 +160,21 @@ public class ProfileActivity extends AppCompatActivity {
     private void signIn() {
         Log.d(TAG, "Iniciando proceso de Google Sign-In con Credential Manager");
 
-        GetCredentialRequest request = viewModel.getGoogleIdTokenRequest();
+        TermsAcceptanceHelper.checkTermsAndProceed(this, () -> {
+            GetCredentialRequest request = viewModel.getGoogleIdTokenRequest();
 
-        credentialManager.getCredentialAsync(this, request, null, executor, new androidx.credentials.CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
-            @Override
-            public void onResult(GetCredentialResponse result) {
-                runOnUiThread(() -> viewModel.loginWithGoogleResponse(result));
-            }
+            credentialManager.getCredentialAsync(this, request, null, executor, new androidx.credentials.CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                @Override
+                public void onResult(GetCredentialResponse result) {
+                    runOnUiThread(() -> viewModel.loginWithGoogleResponse(result));
+                }
 
-            @Override
-            public void onError(GetCredentialException e) {
-                Log.e(TAG, "Error de Credential Manager", e);
-                runOnUiThread(() -> showMessage(getString(R.string.error_login_failed)));
-            }
+                @Override
+                public void onError(GetCredentialException e) {
+                    Log.e(TAG, "Error de Credential Manager", e);
+                    runOnUiThread(() -> showMessage(getString(R.string.error_login_failed)));
+                }
+            });
         });
     }
 

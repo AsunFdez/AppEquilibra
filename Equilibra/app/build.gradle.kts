@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     id("com.google.gms.google-services")
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -44,21 +45,30 @@ android {
     buildFeatures {
         dataBinding = true
         viewBinding = true
+        compose = true
     }
 }
 
 dependencies {
+    implementation(platform(libs.compose.bom))
+    implementation(libs.activity.compose)
     implementation(libs.activity.ktx)
     // AndroidX Core
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.activity)
+    implementation(libs.lifecycle.runtime.ktx)
+    implementation(libs.material3)
     implementation(libs.recyclerview)
     implementation(libs.ext.junit)
+    implementation(libs.ui)
+    implementation(libs.ui.graphics)
+    implementation(libs.ui.tooling.preview)
     implementation(libs.work.runtime)
     implementation("androidx.concurrent:concurrent-futures:1.2.0")
     testImplementation(libs.junit)
     testImplementation(libs.arch.core.testing)
+    androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.arch.core.testing)
     androidTestImplementation(libs.espresso.core)
@@ -78,6 +88,7 @@ dependencies {
 
     // Glide
     implementation("com.github.bumptech.glide:glide:4.16.0")
+    androidTestImplementation(libs.ui.test.junit4)
     annotationProcessor("com.github.bumptech.glide:compiler:4.16.0")
 
     //Room para SQLite
@@ -95,6 +106,13 @@ dependencies {
     implementation("androidx.credentials:credentials:1.6.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    debugImplementation(libs.ui.test.manifest)
+    debugImplementation(libs.ui.tooling)
+
+    //MarkDown
+    implementation("org.commonmark:commonmark:0.24.0")
+    implementation("org.commonmark:commonmark-ext-gfm-tables:0.24.0")
+
 }
 
 // Tarea de Javadoc corregida para KTS

@@ -74,6 +74,13 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    static final Migration MIGRATION_15_16 = new Migration(15, 16) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE user_profile ADD COLUMN termsAcceptedDate INTEGER");
+        }
+    };
+
 
     // Instancia única de la base de datos (Patrón Singleton)
     private static volatile AppDatabase INSTANCE;
@@ -108,7 +115,7 @@ public abstract class AppDatabase extends RoomDatabase {
                     mContext = context.getApplicationContext();
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                                     AppDatabase.class, Constants.DATABASE_NAME)
-                            .addMigrations(MIGRATION_14_15)
+                            .addMigrations(MIGRATION_14_15, MIGRATION_15_16)
                             .allowMainThreadQueries()
                             .fallbackToDestructiveMigration()
                             .build();

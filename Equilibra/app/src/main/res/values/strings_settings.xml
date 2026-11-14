@@ -26,7 +26,7 @@
     <string name="appearance_settings">Apariencia</string>
     <string name="appearance_settings_desc">Tema, idioma y personalización</string>
     <string name="about">Acerca de</string>
-    <string name="about_desc">Versión, licencias y soporte</string>
+    <string name="about_desc">Versión, privacidad, licencias y soporte</string>
 
     <!-- Acciones peligrosas -->
     <string name="clear_data">Restaurar Configuraciones</string>
@@ -168,8 +168,10 @@
 
     <string name="privacy_policy">Política de Privacidad</string>
     <string name="terms_conditions">Términos y Condiciones</string>
+    <string name="cookies_conditions">Cookies y Tecnologías</string>
+    <string name="legacy_documents">Política de Privacidad y Términos y Condiciones</string>
+
     <string name="open_source_licenses">Licencias de Código Abierto</string>
-    <string name="licenses_content">Esta aplicación utiliza las siguientes bibliotecas de código abierto:\n\n• Android Jetpack (AppCompat, ConstraintLayout, Lifecycle, Room, WorkManager)\n• Google Material Design Components\n• Gson (Google)\n• MPAndroidChart (PhilJay)\n\nConsulta los términos de las licencias Apache 2.0 y MIT en sus respectivos sitios web.</string>
 
     <string name="support">Soporte</string>
     <string name="support_email_subject">Soporte Equilibra</string>
@@ -181,9 +183,12 @@
     <string name="rate_app">Valorar</string>
 
     <string name="copyright">© 2026 Equilibra Team. Todos los derechos reservados.</string>
-
-
-
+    <string name="show_terms">Ver Términos y Condiciones</string>
+    <string name="show_private_policy">Ver Política de privacidad</string>
+    <string name="to_continue_log_in">Para continuar con el inicio de sesión de Google, primero debes leer los Términos y Condiciones y aceptar marcando la casilla.</string>
+    <string name="terms_read_aceptance">He leído y acepto los Términos y Condiciones</string>
+    <string name="policy_read_aceptance">He leído y acepto la Política de Privacidad</string>
+    <string name="need_to_read_terms_toast">Debes leer la Política de Privacidad y los Términos y Condiciones y marcar las casillas de aceptación</string>
 
 
 </resources>

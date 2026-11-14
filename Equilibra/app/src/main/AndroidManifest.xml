@@ -18,7 +18,7 @@
             android:exported="false" />
         <activity
             android:name=".activities.AddExpenseActivity"
-            android:windowSoftInputMode="stateVisible|adjustResize"></activity>
+            android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
             android:name=".activities.AppearanceSettingsActivity"
             android:exported="false" />
@@ -67,6 +67,12 @@
         <activity
             android:name=".activities.InterventionHistoryActivity"
             android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.LegalDocumentActivity"
+            android:exported="false"
+            android:label="@string/title_activity_legal_document"
+            android:theme="@style/Theme.Equilibra"
             android:windowSoftInputMode="adjustResize" />
     </application>
 

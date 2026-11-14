@@ -111,6 +111,55 @@
                     android:textColor="@color/primary"
                     android:layout_marginBottom="8dp" />
 
+                <!-- Card: Politica Privacidad -->
+                <asunfdiez.com.equilibra.views.FeatureCard
+                    android:id="@+id/cardPrivatePolicy"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/secondary_lighter"
+                    app:cardIconCircle="@drawable/circle_background_white"
+                    app:cardIcon="@drawable/ic_code"
+                    app:cardIconTint="@color/secondary"
+                    app:cardTitle="@string/privacy_policy"
+                    app:showRightIcon="true"
+                    app:cardRightIconTint="@color/secondary"/>
+
+                <!-- Card: Politica Privacidad -->
+                <asunfdiez.com.equilibra.views.FeatureCard
+                    android:id="@+id/cardTermsConditions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/secondary_lighter"
+                    app:cardIconCircle="@drawable/circle_background_white"
+                    app:cardIcon="@drawable/ic_code"
+                    app:cardIconTint="@color/secondary"
+                    app:cardTitle="@string/terms_conditions"
+                    app:showRightIcon="true"
+                    app:cardRightIconTint="@color/secondary"/>
+
+                <!-- Card: Politica Privacidad -->
+                <asunfdiez.com.equilibra.views.FeatureCard
+                    android:id="@+id/cardCookies"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/secondary_lighter"
+                    app:cardIconCircle="@drawable/circle_background_white"
+                    app:cardIcon="@drawable/ic_code"
+                    app:cardIconTint="@color/secondary"
+                    app:cardTitle="@string/cookies_conditions"
+                    app:showRightIcon="true"
+                    app:cardRightIconTint="@color/secondary"/>
+
+
                 <!-- Card: Licencias -->
                 <asunfdiez.com.equilibra.views.FeatureCard
                     android:id="@+id/cardLicenses"

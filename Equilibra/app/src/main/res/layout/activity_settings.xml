@@ -258,7 +258,7 @@
 
                 <!-- Botón: Generar Dummy y CSV -->
                 <com.google.android.material.button.MaterialButton
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:id="@+id/btnGenerateDummyCsv"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

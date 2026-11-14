@@ -29,7 +29,10 @@ public class AboutActivity extends AppCompatActivity {
 
     // URLs
     private static final String GITHUB_URL = "https://github.com/AsunFdez";
-    private static final String SUPPORT_EMAIL = "support@equilibra.app";
+    private static final String PRIVATE_POLICY ="https://github.com/AsunFdez/AppEquilibra/blob/main/politica_privacidad.md";
+    private static final String COOKIES_POLICY ="https://github.com/AsunFdez/AppEquilibra/blob/main/cookies_y_tecnologias.md";
+    private static final String TERMS_CONDITIONS ="https://github.com/AsunFdez/AppEquilibra/blob/main/terminos_y_condiciones.md";
+    String SUPPORT_EMAIL = "asunfdezdiez@gmail.com";
 
     // Vinculación de Datos (Data Binding)
     private ActivityAboutBinding binding;
@@ -94,6 +97,16 @@ public class AboutActivity extends AppCompatActivity {
      */
     private void setupListeners() {
 
+
+        binding.cardPrivatePolicy.setOnClickListener(v ->
+                openLegalDocument(LegalDocumentActivity.DOCUMENT_PRIVACY));
+
+        binding.cardCookies.setOnClickListener(v ->
+                openLegalDocument(LegalDocumentActivity.DOCUMENT_COOKIES));
+
+        binding.cardTermsConditions.setOnClickListener(v ->
+                openLegalDocument(LegalDocumentActivity.DOCUMENT_TERMS));
+
         // GitHub
         binding.cardGithub.setOnClickListener(v ->
                 openUrl(GITHUB_URL));
@@ -127,6 +140,12 @@ public class AboutActivity extends AppCompatActivity {
         }
     }
 
+    private void openLegalDocument(String document) {
+        Intent intent = new Intent(this, LegalDocumentActivity.class);
+        intent.putExtra(LegalDocumentActivity.EXTRA_DOCUMENT, document);
+        startActivity(intent);
+    }
+
     /**
      * Abre el cliente de email para enviar mensaje de soporte
      */
@@ -149,11 +168,7 @@ public class AboutActivity extends AppCompatActivity {
      * Muestra las licencias de librerías de terceros
      */
     private void showLicenses() {
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.open_source_licenses)
-                .setMessage(R.string.licenses_content)
-                .setPositiveButton(R.string.ok, null)
-                .show();
+        openLegalDocument(LegalDocumentActivity.DOCUMENT_OPEN_SOURCE);
     }
 
     /**

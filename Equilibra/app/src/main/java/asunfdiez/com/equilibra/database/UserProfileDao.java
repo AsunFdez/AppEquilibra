@@ -53,6 +53,9 @@ public interface UserProfileDao {
     @Query("UPDATE "+Constants.TABLE_USER_PROFILE+" SET lastConnectionTimestamp = :timestamp")
     void updateLastConnection(long timestamp);
 
+    @Query("UPDATE "+Constants.TABLE_USER_PROFILE+" SET termsAcceptedDate = :timestamp")
+    void updateTermsAcceptedDate(long timestamp);
+
     @Query("UPDATE "+Constants.TABLE_USER_PROFILE+" SET weekCount = weekCount + 1, "+Constants.COLUMN_USER_WEEK_PROGRESS+" = 0, lastResetTimestamp = :timestamp")
     void resetWeeklyProgress(long timestamp);
 
