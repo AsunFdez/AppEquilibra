@@ -1333,6 +1333,7 @@ Para el test de base de datos se utilizan bases de datos en memoria y pruebas de
 Los casos de prueba actuales incluyen:
 - Inserción individual, inserción en lote, actualización, eliminación y filtrado por rangos de fecha (`ExpenseDatabaseTest`).
 - Poblar datos históricos y de análisis mediante el test específico `testPopulateDummyData()`, el cual inserta gastos simulados de los últimos 12 meses y actualiza progresivamente los logros, niveles de XP y rachas en consecuencia.
+- Smoke tests de capa de negocio y ViewModel (`ViewModelRepositorySmokeTest`), cubriendo: inserción de gastos en el repositorio, rechazo de gastos sin categoría, inicialización de `MainViewModel`, progreso de `GamificationViewModel` y comprobación de autenticación/scheduling de sincronización en `CloudSyncRepository`.
 
 ## Dependencias importantes
 
