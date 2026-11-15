@@ -61,6 +61,7 @@ public class ExpenseListViewModel extends AndroidViewModel {
     // Estado de sincronización
     private final MutableLiveData<Boolean> isSyncing = new MutableLiveData<>(false);
     private final MutableLiveData<String> syncMessage = new MutableLiveData<>(null);
+    private Runnable syncObservationCleanup;
 
     /**
      *Constructor
@@ -299,7 +300,7 @@ public class ExpenseListViewModel extends AndroidViewModel {
         if (Boolean.TRUE.equals(isSyncing.getValue())) return;
 
         isSyncing.setValue(true);
-        userProfileController.syncNow(success -> {
+        syncObservationCleanup = userProfileController.syncNow(success -> {
             isSyncing.postValue(false);
             if (success) {
                 syncMessage.postValue(getApplication().getString(asunfdiez.com.equilibra.R.string.sync_success));
@@ -310,6 +311,16 @@ public class ExpenseListViewModel extends AndroidViewModel {
                     syncMessage.postValue(getApplication().getString(asunfdiez.com.equilibra.R.string.sync_error));
                 }
             }
+            syncObservationCleanup = null;
         });
+    }
+
+    @Override
+    protected void onCleared() {
+        if (syncObservationCleanup != null) {
+            syncObservationCleanup.run();
+            syncObservationCleanup = null;
+        }
+        super.onCleared();
     }
 }

@@ -10,6 +10,7 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 import androidx.lifecycle.Observer;
+import androidx.lifecycle.LiveData;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -17,6 +18,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.WriteBatch;
 
 import java.util.List;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
@@ -57,8 +59,9 @@ public class CloudSyncRepository {
     /**
      * Programa una tarea de sincronización inmediata con un callback.
      * @param callback Callback que se ejecutará al finalizar la tarea.
+     * @return Acción para retirar la observación antes de que finalice el trabajo.
      */
-    public void scheduleImmediateSync(OnSyncCompleteListener callback) {
+    public Runnable scheduleImmediateSync(OnSyncCompleteListener callback) {
         Constraints constraints = new Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build();
@@ -71,18 +74,23 @@ public class CloudSyncRepository {
         WorkManager workManager = WorkManager.getInstance(context);
         workManager.enqueue(syncRequest);
 
-        if (callback != null) {
-            workManager.getWorkInfoByIdLiveData(syncRequest.getId())
-                    .observeForever(new Observer<WorkInfo>() {
-                        @Override
-                        public void onChanged(WorkInfo workInfo) {
-                            if (workInfo != null && workInfo.getState().isFinished()) {
-                                callback.onComplete(workInfo.getState() == WorkInfo.State.SUCCEEDED);
-                                workManager.getWorkInfoByIdLiveData(syncRequest.getId()).removeObserver(this);
-                            }
-                        }
-                    });
+        if (callback == null) {
+            return () -> { };
         }
+
+        LiveData<WorkInfo> workInfoLiveData =
+                workManager.getWorkInfoByIdLiveData(syncRequest.getId());
+        Observer<WorkInfo> observer = new Observer<WorkInfo>() {
+            @Override
+            public void onChanged(WorkInfo workInfo) {
+                if (workInfo != null && workInfo.getState().isFinished()) {
+                    workInfoLiveData.removeObserver(this);
+                    callback.onComplete(workInfo.getState() == WorkInfo.State.SUCCEEDED);
+                }
+            }
+        };
+        workInfoLiveData.observeForever(observer);
+        return () -> workInfoLiveData.removeObserver(observer);
     }
 
     /**
@@ -122,9 +130,14 @@ public class CloudSyncRepository {
      * Sincroniza todos los gastos locales con la nube.
      */
     public void syncExpenses(String uid) {
-        AppDatabase.getInstance(context).expenseDao().getAllExpensesAsync().observeForever(expenses -> {
-            if (expenses != null) {
-                Executors.newSingleThreadExecutor().execute(() -> uploadExpenses(uid, expenses));
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.execute(() -> {
+            try {
+                syncExpensesSync(uid);
+            } catch (RuntimeException e) {
+                Log.e(TAG, "Error al sincronizar gastos", e);
+            } finally {
+                executor.shutdown();
             }
         });
     }

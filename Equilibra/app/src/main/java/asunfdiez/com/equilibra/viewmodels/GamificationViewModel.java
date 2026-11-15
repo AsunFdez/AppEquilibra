@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.Transformations;
 
 import java.util.List;
@@ -36,10 +37,19 @@ public class GamificationViewModel extends AndroidViewModel {
     private final StreakController streakController;
 
     private final LiveData<UserProfile> userProfile;
+    private final Observer<UserProfile> userProfileObserver = profile -> loadAchievements();
     private final MutableLiveData<List<Achievement>> _allAchievements = new MutableLiveData<>(new java.util.ArrayList<>());
     private final MutableLiveData<Integer> _totalPoints = new MutableLiveData<>(0);
     private final MutableLiveData<String> _userLevel = new MutableLiveData<>("");
     private final MutableLiveData<Integer> _levelProgress = new MutableLiveData<>(0);
+    private final Observer<UserXP> userXpObserver = userXP -> {
+        if (userXP != null) {
+            _totalPoints.postValue(userXP.getTotalXP());
+            _userLevel.postValue("Nivel " + userXP.getCurrentLevel());
+            _levelProgress.postValue((int) userXP.getLevelProgress());
+        }
+    };
+    private final LiveData<UserXP> userXpLiveData;
 
     /**
      * Logros recientes desbloqueados (últimos 4 para el preview)
@@ -136,17 +146,11 @@ public class GamificationViewModel extends AndroidViewModel {
 
         // Cargar datos iniciales
         loadAchievements();
-        userProfile.observeForever(profile -> loadAchievements());
+        userProfile.observeForever(userProfileObserver);
 
         UserXPRepository userXPRepo = new UserXPRepository(application);
-        LiveData<UserXP> userXpLiveData = userXPRepo.getUserXPAsync(1);
-        userXpLiveData.observeForever(userXP -> {
-            if (userXP != null) {
-                _totalPoints.postValue(userXP.getTotalXP());
-                _userLevel.postValue("Nivel " + userXP.getCurrentLevel());
-                _levelProgress.postValue((int) userXP.getLevelProgress());
-            }
-        });
+        userXpLiveData = userXPRepo.getUserXPAsync(1);
+        userXpLiveData.observeForever(userXpObserver);
     }
 
     private Integer previousRecDays = null;
@@ -329,5 +333,12 @@ public class GamificationViewModel extends AndroidViewModel {
         achievementUnlocked.setValue(null);
         _achievementUnlocked.setValue(null);
         AchievementRepository.consumeNewlyUnlockedAchievement();
+    }
+
+    @Override
+    protected void onCleared() {
+        userProfile.removeObserver(userProfileObserver);
+        userXpLiveData.removeObserver(userXpObserver);
+        super.onCleared();
     }
 }

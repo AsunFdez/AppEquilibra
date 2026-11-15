@@ -49,15 +49,15 @@ public class CloudSyncController {
     /**
      * Programa una sincronización inmediata.
      */
-    public void syncNow() {
-        syncNow(null);
+    public Runnable syncNow() {
+        return syncNow(null);
     }
 
     /**
      * Programa una sincronización inmediata con un callback.
      * @param callback Callback que se ejecutará al finalizar la sincronización.
      */
-    public void syncNow(CloudSyncRepository.OnSyncCompleteListener callback) {
-        syncRepository.scheduleImmediateSync(callback);
+    public Runnable syncNow(CloudSyncRepository.OnSyncCompleteListener callback) {
+        return syncRepository.scheduleImmediateSync(callback);
     }
 }

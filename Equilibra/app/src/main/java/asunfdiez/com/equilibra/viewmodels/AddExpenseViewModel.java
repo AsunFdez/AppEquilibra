@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Observer;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -41,6 +42,7 @@ public class AddExpenseViewModel extends AndroidViewModel {
 
     // Estado del importe ingresado actualmente (formato String para facilitar el input)
     private MutableLiveData<String> currentAmount = new MutableLiveData<>("");
+    private final Observer<String> amountObserver = amount -> validateForm();
 
     // Referencia a la categoría seleccionada por el usuario
     private MutableLiveData<ExpenseCategory> selectedCategory = new MutableLiveData<>();
@@ -92,7 +94,7 @@ public class AddExpenseViewModel extends AndroidViewModel {
         expenseController = new ExpenseController(application);
         initializeCategories();
         // Observar cambios para validar el formulario automáticamente
-        currentAmount.observeForever(s -> validateForm());
+        currentAmount.observeForever(amountObserver);
     }
 
 
@@ -465,6 +467,7 @@ public class AddExpenseViewModel extends AndroidViewModel {
 
     @Override
     protected void onCleared() {
+        currentAmount.removeObserver(amountObserver);
         super.onCleared();
     }
 

@@ -359,20 +359,21 @@ public class UserProfileController {
     /**
      * Sincroniza los datos actuales con la nube.
      */
-    public void syncNow() {
-        syncNow(null);
+    public Runnable syncNow() {
+        return syncNow(null);
     }
 
     /**
      * Sincroniza los datos actuales con la nube con un callback.
      * @param callback Callback que se ejecutará al finalizar la sincronización.
      */
-    public void syncNow(CloudSyncRepository.OnSyncCompleteListener callback) {
+    public Runnable syncNow(CloudSyncRepository.OnSyncCompleteListener callback) {
         if (syncController.isFirebaseAuthenticated()) {
-            syncController.syncNow(callback);
+            return syncController.syncNow(callback);
         } else {
             Log.d(TAG, "No se puede sincronizar sin estar autenticado en Firebase");
             if (callback != null) callback.onComplete(false);
+            return () -> { };
         }
     }
 
