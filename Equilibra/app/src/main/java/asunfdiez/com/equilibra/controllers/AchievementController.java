@@ -178,8 +178,6 @@ public class AchievementController {
     private void checkBudgetAchievements() {
         Budget activeBudget = budgetRepository.getActiveBudgetSync();
         if (activeBudget != null && activeBudget.isEnabled()) {
-            unlockAchievementIfNotUnlocked(Constants.ACHIEVEMENT_CREATE_BUDGET);
-
             UserProfile profile = userProfileRepository.getUserProfileSync();
             if (profile != null && profile.getDayCount() >= 7) {
                 int weeksUnderBudget = userProfileRepository.getWeeksUnderBudget();

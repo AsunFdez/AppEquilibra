@@ -140,7 +140,9 @@ public class MainActivity extends AppCompatActivity implements BottomNavigationH
                 } else if (quickAction.equals(Advice.getCompleteBudget(context))) {
                     binding.beginnerUser.quickActionCard.setOnClickListener(v -> navigateTo(BudgetSettingsActivity.class));
                 } else if (quickAction.equals(Advice.getQuickAction(context))) {
-                    binding.beginnerUser.quickActionCard.setOnClickListener(v-> navigateTo(AnalysisActivity.class));
+                    binding.beginnerUser.quickActionCard.setOnClickListener(v -> navigateTo(AnalysisActivity.class));
+                } else {
+                    binding.beginnerUser.quickActionCard.setOnClickListener(v -> navigateTo(AddExpenseActivity.class));
                 }
             }
         });
@@ -148,9 +150,13 @@ public class MainActivity extends AppCompatActivity implements BottomNavigationH
         adviceViewModel.getNextGoal().observe(this, nextGoal -> {
             if (nextGoal != null) {
                 Context context = getApplicationContext();
-                if (nextGoal.equals(Advice.getCompleteBudget(context))) {
+                if (nextGoal.equals(Advice.getCompleteUserProfile(context))) {
+                    binding.beginnerUser.nextGoalCard.setOnClickListener(v -> navigateTo(ProfileActivity.class));
+                } else if (nextGoal.equals(Advice.getCompleteBudget(context))) {
                     binding.beginnerUser.nextGoalCard.setOnClickListener(v -> navigateTo(BudgetSettingsActivity.class));
-                } else if (nextGoal.equals(Advice.getRegisterExpenseToday(context))) {
+                } else if (nextGoal.equals(Advice.getQuickAction(context))) {
+                    binding.beginnerUser.nextGoalCard.setOnClickListener(v -> navigateTo(AnalysisActivity.class));
+                } else {
                     binding.beginnerUser.nextGoalCard.setOnClickListener(v -> navigateTo(AddExpenseActivity.class));
                 }
             }
@@ -364,6 +370,9 @@ protected void onResume() {
         if (budgetController != null) {
             budgetController.checkDailyBudgetStreak();
         }
+    }
+    if (adviceViewModel != null) {
+        adviceViewModel.refreshAdvice();
     }
 }
 

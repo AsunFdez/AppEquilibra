@@ -21,6 +21,7 @@ import asunfdiez.com.equilibra.models.UserProfile;
 import asunfdiez.com.equilibra.models.UserXP;
 import asunfdiez.com.equilibra.repositories.AchievementRepository;
 import asunfdiez.com.equilibra.repositories.UserXPRepository;
+import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 
 /**
  * ViewModel centralizado para la gestión de todo el sistema de gamificación.
@@ -333,6 +334,7 @@ public class GamificationViewModel extends AndroidViewModel {
         achievementUnlocked.setValue(null);
         _achievementUnlocked.setValue(null);
         AchievementRepository.consumeNewlyUnlockedAchievement();
+        SharedPrefsManager.getInstance(getApplication()).setPendingAchievementKey(null);
     }
 
     @Override

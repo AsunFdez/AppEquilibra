@@ -5,6 +5,7 @@ import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
 import java.util.List;
@@ -35,17 +36,11 @@ public class AdviceViewModel extends AndroidViewModel {
      */
     private final LiveData<Advice> dailyAdvice;
 
-    /**
-     * LiveData reactivo: Acción rápida recomendada
-     * Emite una acción según el estado del perfil, presupuesto...
-     */
-    private final LiveData<Advice> quickAction;
+    private final MutableLiveData<Advice> _quickAction = new MutableLiveData<>();
+    private final LiveData<Advice> quickAction = _quickAction;
 
-    /**
-     * LiveData reactivo: Título y descripción para la siguiente acción
-     * Emitter una acción según se haya completado pasos
-     */
-    private final LiveData<Advice> nextGoal;
+    private final MutableLiveData<Advice> _nextGoal = new MutableLiveData<>();
+    private final LiveData<Advice> nextGoal = _nextGoal;
 
     /**
      * Constructor
@@ -64,17 +59,7 @@ public class AdviceViewModel extends AndroidViewModel {
             return userProfileController.getAdvice(user);
         });
 
-        this.quickAction = Transformations.map(userProfile, user -> {
-            if (user == null) return null;
-            List<Advice> actions = userProfileController.getQuickAction(user);
-            return actions.get(0);
-        });
-
-        this.nextGoal = Transformations.map(userProfile, user -> {
-            if (user == null) return null;
-            List<Advice> actions = userProfileController.getQuickAction(user);
-            return actions.get(actions.size() - 1); // Siempre el último elemento (el segundo)
-        });
+        userProfile.observeForever(this::updateQuickActions);
     }
 
     /**
@@ -110,11 +95,24 @@ public class AdviceViewModel extends AndroidViewModel {
      * Nota: Normalmente, se actualiza automáticamente via Transformations
      */
     public void refreshAdvice() {
-        // Forzar actualización del perfil
         UserProfile current = userProfile.getValue();
-        if (current != null) {
-            // Los Transformations se actualizarán automáticamente
-            userProfileController.updateUser(current, null);
+        updateQuickActions(current);
+    }
+
+    private void updateQuickActions(UserProfile user) {
+        if (user == null) {
+            _quickAction.setValue(null);
+            _nextGoal.setValue(null);
+            return;
         }
+        new Thread(() -> {
+            List<Advice> actions = userProfileController.getQuickAction(user);
+            Advice qa = actions.isEmpty() ? null : actions.get(0);
+            Advice ng = actions.size() < 2 ? null : actions.get(1);
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                _quickAction.setValue(qa);
+                _nextGoal.setValue(ng);
+            });
+        }).start();
     }
 }

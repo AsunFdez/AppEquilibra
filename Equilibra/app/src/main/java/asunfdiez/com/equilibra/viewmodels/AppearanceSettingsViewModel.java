@@ -1,6 +1,7 @@
 package asunfdiez.com.equilibra.viewmodels;
 
 import android.app.Application;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -8,6 +9,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import asunfdiez.com.equilibra.R;
+import asunfdiez.com.equilibra.models.Budget;
+import asunfdiez.com.equilibra.repositories.BudgetRepository;
+import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 
 /**
@@ -76,6 +80,24 @@ public class AppearanceSettingsViewModel extends AndroidViewModel {
             statusMessage.setValue(getApplication().getString(R.string.view_mode_not_valid));
             return;
         }
+
+        boolean isIntermediateOrAdvanced = Constants.USER_LEVEL_INTERMEDIATE.equals(viewModeValue)
+                || Constants.USER_LEVEL_ADVANCED.equals(viewModeValue);
+
+        if (isIntermediateOrAdvanced) {
+            BudgetRepository budgetRepository = new BudgetRepository(getApplication());
+            Budget activeBudget = budgetRepository.getActiveBudgetSync();
+            boolean hasActiveBudget = (activeBudget != null && activeBudget.isEnabled());
+
+            if (!hasActiveBudget) {
+                prefsManager.setViewMode(Constants.USER_LEVEL_BEGINNER);
+                String warningMsg = getApplication().getString(R.string.budget_required_for_advanced_view);
+                Toast.makeText(getApplication(), warningMsg, Toast.LENGTH_LONG).show();
+                statusMessage.setValue(warningMsg);
+                return;
+            }
+        }
+
         prefsManager.setViewMode(viewModeValue);
         statusMessage.setValue(getApplication().getString(R.string.view_mode_changed , viewModeValue));
     }

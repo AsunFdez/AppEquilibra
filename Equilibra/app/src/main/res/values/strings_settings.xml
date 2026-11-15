@@ -140,6 +140,7 @@
     <string name="view_selector_text_advanced">Avanzado (+3 meses)</string>
     <string name="view_mode_changed">Modo de vista cambiado a: %1$s</string>
     <string name="view_mode_not_valid">Modo de vista no válido</string>
+    <string name="budget_required_for_advanced_view">Debes tener un presupuesto activado para utilizar los modos intermedio o avanzado</string>
 
 
     <string name="theme">Tema</string>

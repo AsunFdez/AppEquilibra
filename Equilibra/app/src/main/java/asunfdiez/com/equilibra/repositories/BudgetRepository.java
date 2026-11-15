@@ -8,10 +8,12 @@ import androidx.lifecycle.LiveData;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import asunfdiez.com.equilibra.controllers.AchievementController;
 import asunfdiez.com.equilibra.database.AppDatabase;
 import asunfdiez.com.equilibra.database.BudgetDao;
 import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.models.UserProfile;
+import asunfdiez.com.equilibra.utils.Constants;
 
 /**
  * Repositorio encargado de la persistencia y gestión de los presupuestos del usuario.
@@ -24,6 +26,7 @@ public class BudgetRepository {
 
     private static final String TAG = "BudgetRepository";
 
+    private final Context context;
     // DAO para el acceso a la tabla de presupuestos
     private final BudgetDao budgetDao;
     private final AppDatabase database;
@@ -41,6 +44,7 @@ public class BudgetRepository {
      * Constructor
      */
     public BudgetRepository(Context context) {
+        this.context = context.getApplicationContext();
         AppDatabase database = AppDatabase.getInstance(context);
         this.database = database;
         this.budgetDao = database.budgetDao();
@@ -82,6 +86,9 @@ public class BudgetRepository {
 
                 long id = budgetDao.insert(budget);
                 Log.d(TAG, "Budget saved with ID: " + id);
+                if (budget.isEnabled()) {
+                    new AchievementController(context).unlockAchievement(Constants.ACHIEVEMENT_CREATE_BUDGET);
+                }
                 syncRepository.scheduleImmediateSync();
 
             } catch (Exception e) {
@@ -111,6 +118,9 @@ public class BudgetRepository {
                 budget.setUpdatedAt(System.currentTimeMillis());
                 budgetDao.update(budget);
                 Log.d(TAG, "Budget updated");
+                if (budget.isEnabled()) {
+                    new AchievementController(context).unlockAchievement(Constants.ACHIEVEMENT_CREATE_BUDGET);
+                }
                 syncRepository.scheduleImmediateSync();
             } catch (Exception e) {
                 Log.e(TAG, "Error updating budget: " + e.getMessage(), e);
@@ -187,6 +197,9 @@ public class BudgetRepository {
 
                     if (rowsAffected > 0) {
                         Log.d(TAG, "Base de datos actualizada con éxito. Filas afectadas: " + rowsAffected);
+                        if (enabled) {
+                            new AchievementController(context).unlockAchievement(Constants.ACHIEVEMENT_CREATE_BUDGET);
+                        }
                     } else {
                         Log.e(TAG, "No se actualizó ninguna fila. ¿El ID es correcto?");
                     }

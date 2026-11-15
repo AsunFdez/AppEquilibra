@@ -22,8 +22,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import asunfdiez.com.equilibra.database.AppDatabase;
 import asunfdiez.com.equilibra.models.Advice;
+import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.models.SavingGoal;
 import asunfdiez.com.equilibra.models.UserProfile;
+import asunfdiez.com.equilibra.repositories.BudgetRepository;
 import asunfdiez.com.equilibra.repositories.CloudSyncRepository;
 import asunfdiez.com.equilibra.repositories.ExpenseRepository;
 import asunfdiez.com.equilibra.repositories.SavingGoalRepository;
@@ -190,27 +192,25 @@ public class UserProfileController {
             return advices;
         }
 
-        // Caso 1: Usuario sin perfil → Acción: Completar perfil, Meta: Configurar presupuesto
-        if (user.getName() == null || user.getName().isEmpty()) {
-            advices.add(Advice.getCompleteUserProfile(context));
-            advices.add(Advice.getCompleteBudget(context));
-        }
-        // Caso 2: Sin ingresos → Acción: Configurar presupuesto, Meta: Registrar primer gasto
-        else if (user.getMonthlyIncome() == null || user.getMonthlyIncome() <= 0) {
-            advices.add(Advice.getCompleteBudget(context));
-            advices.add(Advice.getRegisterExpenseToday(context));
-        }
-        // Caso 3: Usuario activo → Acción genérica, Meta: Seguir registrando
-        else {
-            advices.add(Advice.getQuickAction(context));
-            advices.add(Advice.getRegisterExpenseToday(context));
-        }
+        boolean hasProfile = user.getName() != null && !user.getName().trim().isEmpty();
 
-        // Garantizar que siempre haya exactamente dos elementos
-        while (advices.size() < 2) {
+        BudgetRepository budgetRepository = new BudgetRepository(context);
+        Budget activeBudget = budgetRepository.getActiveBudgetSync();
+        boolean hasBudget = activeBudget != null && activeBudget.isEnabled();
+
+        if (!hasProfile) {
+            advices.add(Advice.getCompleteUserProfile(context));
+        }
+        if (!hasBudget) {
+            advices.add(Advice.getCompleteBudget(context));
+        }
+        if (advices.size() < 2) {
+            advices.add(Advice.getRegisterBlankWeek(context));
+        }
+        if (advices.size() < 2) {
             advices.add(Advice.getQuickAction(context));
         }
-        return advices.subList(0, 2);
+        return advices.subList(0, Math.min(2, advices.size()));
     }
 
     /**

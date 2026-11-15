@@ -37,6 +37,7 @@
 
     <!-- Advices -->
     <string name="today_advice">Consejo de hoy:</string>
+    <string name="blank_week">¿Nada por aquí esta semana? Piénsalo bien, hasta el gasto más pequeño suma. ¡Regístralo en un segundo!</string>
     <string name="advice">\"Registra los gastos pequeños. ¡También suman!\"</string>
     <string name="quick_action_title">Acción rápida:</string>
     <string name="quick_action_desc">Revisa el análisis de los gastos registrados</string>
@@ -48,7 +49,7 @@
     <string name="total_amount_expenses">Total gastado</string>
     <string name="registers_count">%1$d registros</string>
     <string name="setup_budget">Configura tu presupuesto</string>
-    <string name="setup_budget_des">Establece tu importe mensual para el presupuesto y activa el control presupuestario para una mejor experiencia</string>
+    <string name="setup_budget_des">Establece tu importe mensual para el presupuesto y activa el control presupuestario para sacar mayor partido a la app</string>
 
     <!-- Profile Activity -->
     <string name="userText">Usuario</string>

@@ -127,6 +127,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="end"
+                        android:visibility="@{((gamificationViewModel.levelProgress ?? 0) >= 100) ? View.GONE : View.VISIBLE}"
                         android:text='@{String.valueOf(gamificationViewModel.levelProgress ?? 0) + "% " + @string/to_next_level}'
                         android:textColor="@color/gray_600"
                         android:textSize="11sp"
