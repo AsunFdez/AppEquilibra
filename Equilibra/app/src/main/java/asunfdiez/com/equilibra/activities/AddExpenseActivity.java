@@ -261,10 +261,13 @@ public class AddExpenseActivity extends AppCompatActivity {
         viewModel.getExpenseSaved().observe(this, saved -> {
             if (saved != null && saved) {
                 boolean isExpense = viewModel.getIsExpense().getValue() != null && viewModel.getIsExpense().getValue();
+                boolean isEditMode = getIntent().getLongExtra("expense_id", -1) != -1;
                 int messageRes = isExpense ? R.string.expense_saved_ok : R.string.income_saved_ok;
                 Toast.makeText(this, messageRes, Toast.LENGTH_SHORT).show();
-                // Registrar actividad en racha de registro
-                gamificationViewModel.recordActivity();
+                // Registrar actividad en racha de registro solo si es nuevo y es un gasto (no ingreso y no edición)
+                if (isExpense && !isEditMode) {
+                    gamificationViewModel.recordActivity();
+                }
                 // Limpiar el estado en el ViewModel para que no se dispare otra vez
                 viewModel.consumeExpenseSavedEvent();
                 finish();

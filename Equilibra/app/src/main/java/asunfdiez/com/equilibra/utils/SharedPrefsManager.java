@@ -279,7 +279,7 @@ public final class SharedPrefsManager {
      */
     public void clearAll() {
         boolean onboarding = isOnboardingComplete();
-        editor.clear().apply();
+        sharedPreferences.edit().clear().apply();
         setOnboardingComplete(onboarding);
         loadInitialValues();
     }
@@ -288,7 +288,7 @@ public final class SharedPrefsManager {
      * Reset completo (incluye onboarding)
      */
     public void resetAll() {
-        editor.clear().commit();
+        sharedPreferences.edit().clear().commit();
         loadInitialValues();
     }
 

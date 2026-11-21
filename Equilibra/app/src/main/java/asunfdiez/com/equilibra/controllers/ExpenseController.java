@@ -80,8 +80,10 @@ public class ExpenseController {
         executor.execute(()-> {
             if (expense.getId() == 0) {
                 expenseRepository.insertExpenseSync(expense);
-                // Incrementar el contador de la semana solo si es nuevo
-                userProfileRepository.incrementWeekProgress();
+                // Incrementar el contador de la semana solo si es nuevo y es un gasto (no ingreso)
+                if (expense.isExpense()) {
+                    userProfileRepository.incrementWeekProgress();
+                }
             } else {
                 expenseRepository.updateExpensesSync(expense);
             }

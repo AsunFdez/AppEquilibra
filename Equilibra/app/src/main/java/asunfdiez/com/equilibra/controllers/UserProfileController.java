@@ -123,6 +123,7 @@ public class UserProfileController {
             AppDatabase database = AppDatabase.getInstance(context);
             database.clearAllTables();
             prefsManager.resetAll();
+            syncController.logout();
             // Recrear datos estáticos (categorías, logros, alternativas, rachas) de forma síncrona en este hilo de fondo
             AppDatabase.insertInitialCategories();
             AppDatabase.insertInitialAchievements();

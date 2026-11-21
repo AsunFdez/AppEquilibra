@@ -172,6 +172,22 @@ public class ProfileViewModel extends AndroidViewModel {
         }
 
     }
+    public void updateProfilePhoto(String photoUrl) {
+        UserProfile user = userProfile.getValue();
+        if (user == null) {
+            user = new UserProfile();
+        }
+        user.setPhotoUrl(photoUrl);
+
+        try {
+            userProfileController.updateUser(user, () -> {
+                successMessage.postValue(getApplication().getString(R.string.profile_updated_success));
+            });
+        } catch (Exception e) {
+            errorMessage.postValue(getApplication().getString(R.string.error_updating_profile));
+        }
+    }
+
     private boolean validateInput(String name, String email, String incomeStr, String incomeDayStr) {
         if (name == null || name.isEmpty()) {
             errorMessage.setValue(getApplication().getString(R.string.error_name_required));
@@ -183,26 +199,30 @@ public class ProfileViewModel extends AndroidViewModel {
             return false;
         }
 
-        try {
-            double income = Double.parseDouble(incomeStr);
-            if (income < 0) {
+        if (incomeStr != null && !incomeStr.trim().isEmpty() && !"null".equals(incomeStr)) {
+            try {
+                double income = Double.parseDouble(incomeStr);
+                if (income < 0) {
+                    errorMessage.setValue(getApplication().getString(R.string.error_income_invalid));
+                    return false;
+                }
+            } catch (NumberFormatException e) {
                 errorMessage.setValue(getApplication().getString(R.string.error_income_invalid));
                 return false;
             }
-        } catch (NumberFormatException e) {
-            errorMessage.setValue(getApplication().getString(R.string.error_income_invalid));
-            return false;
         }
 
-        try {
-            int incomeDay = Integer.parseInt(incomeDayStr);
-            if (incomeDay < 1 || incomeDay > 31) {
+        if (incomeDayStr != null && !incomeDayStr.trim().isEmpty() && !"null".equals(incomeDayStr)) {
+            try {
+                int incomeDay = Integer.parseInt(incomeDayStr);
+                if (incomeDay < 1 || incomeDay > 31) {
+                    errorMessage.setValue(getApplication().getString(R.string.error_income_day_invalid));
+                    return false;
+                }
+            } catch (NumberFormatException e) {
                 errorMessage.setValue(getApplication().getString(R.string.error_income_day_invalid));
                 return false;
             }
-        } catch (NumberFormatException e) {
-            errorMessage.setValue(getApplication().getString(R.string.error_income_day_invalid));
-            return false;
         }
 
         return true;

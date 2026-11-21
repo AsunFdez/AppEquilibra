@@ -108,6 +108,7 @@ public class SettingsViewModel extends AndroidViewModel {
      */
     public void clearAllSettings() {
         prefsManager.clearAll();
+        userProfileController.logoutFromFirebase();
     }
 
     /**
@@ -117,11 +118,11 @@ public class SettingsViewModel extends AndroidViewModel {
      */
     public void resetApp() {
         try {
-            userProfileController.deleteCurrentUser(prefsManager::resetAll);
+            prefsManager.resetAll();
+            userProfileController.deleteCurrentUser(null);
         } catch (Exception e) {
             e.printStackTrace();
         }
-
     }
 
     /**

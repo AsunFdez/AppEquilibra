@@ -6,6 +6,8 @@ import android.util.Log;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.credentials.CredentialManager;
 import androidx.credentials.GetCredentialRequest;
@@ -209,8 +211,17 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void changeProfileImage() {
-        showMessage(getString(R.string.feature_coming_soon));
+        pickImageLauncher.launch("image/*");
     }
+
+    private final ActivityResultLauncher<String> pickImageLauncher = registerForActivityResult(
+            new ActivityResultContracts.GetContent(),
+            uri -> {
+                if (uri != null) {
+                    viewModel.updateProfilePhoto(uri.toString());
+                }
+            }
+    );
 
     private void showDeleteAccountDialog() {
         android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
@@ -234,7 +245,11 @@ public class ProfileActivity extends AppCompatActivity {
             public void handleOnBackPressed() {
                 viewModel.handleBackPress(() -> {
                     finish();
-                    overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, R.anim.fade_in, R.anim.fade_out);
+                    } else {
+                        overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+                    }
                 });
             }
         });
