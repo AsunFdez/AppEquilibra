@@ -168,7 +168,7 @@ public class MainActivity extends AppCompatActivity implements BottomNavigationH
                 viewModel.resetInterventionTrigger();
                 Intent intent = new Intent(this, SoftInterventionActivity.class);
                 startActivity(intent);
-                overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+                AnimationHelper.transitionFade(this);
             }
         });
 
@@ -356,7 +356,7 @@ public void onSettingsClick() {
 private void navigateTo(Class<?> activityClass) {
     Intent intent = new Intent(this, activityClass);
     startActivity(intent);
-    overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
+    AnimationHelper.transitionSlideLeft(this);
 }
 
 @Override

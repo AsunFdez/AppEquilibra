@@ -245,11 +245,7 @@ public class ProfileActivity extends AppCompatActivity {
             public void handleOnBackPressed() {
                 viewModel.handleBackPress(() -> {
                     finish();
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                        overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, R.anim.fade_in, R.anim.fade_out);
-                    } else {
-                        overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
-                    }
+                    AnimationHelper.applyTransition(ProfileActivity.this, false, R.anim.fade_in, R.anim.fade_out);
                 });
             }
         });

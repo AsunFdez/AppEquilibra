@@ -17,6 +17,7 @@ import androidx.databinding.DataBindingUtil;
 
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.databinding.ActivityAboutBinding;
+import asunfdiez.com.equilibra.utils.AnimationHelper;
 
 /**
  * Actividad "Acerca de" que muestra información detallada sobre la aplicación.
@@ -215,7 +216,7 @@ public class AboutActivity extends AppCompatActivity {
     @Override
     public void onBackPressed() {
         super.onBackPressed();
-        overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
+        AnimationHelper.applyTransition(this, false, R.anim.slide_in_left, R.anim.slide_out_right);
     }
 
     @Override

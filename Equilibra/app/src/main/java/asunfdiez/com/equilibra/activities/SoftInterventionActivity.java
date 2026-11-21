@@ -118,7 +118,7 @@ public class SoftInterventionActivity extends AppCompatActivity {
     private void closeActivity() {
         viewModel.markAsSeen();
         finish();
-        overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+        AnimationHelper.applyTransition(this, false, R.anim.fade_in, R.anim.fade_out);
     }
 
     private void navigateTo(Class<?> cls, String extraKey, boolean extraValue) {

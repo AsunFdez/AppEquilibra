@@ -13,6 +13,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.databinding.ActivityNotificationSettingsBinding;
+import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.viewmodels.NotificationSettingsViewModel;
 
 /**
@@ -140,7 +141,7 @@ public class NotificationSettingsActivity extends AppCompatActivity {
     @Override
     public void onBackPressed() {
         super.onBackPressed();
-        overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
+        AnimationHelper.applyTransition(this, false, R.anim.slide_in_left, R.anim.slide_out_right);
     }
 
     @Override

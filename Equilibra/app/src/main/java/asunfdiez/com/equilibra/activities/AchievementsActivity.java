@@ -289,7 +289,7 @@ public class AchievementsActivity extends AppCompatActivity implements Achieveme
     @Override
     public void onBackPressed() {
         super.onBackPressed();
-        overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
+        AnimationHelper.applyTransition(this, false, R.anim.slide_in_left, R.anim.slide_out_right);
     }
 
     @Override
@@ -328,7 +328,7 @@ public class AchievementsActivity extends AppCompatActivity implements Achieveme
     private void navigateTo(Class<?> activityClass) {
         Intent intent = new Intent(this, activityClass);
         startActivity(intent);
-        overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+        AnimationHelper.transitionFade(this);
         finish();
     }
 }

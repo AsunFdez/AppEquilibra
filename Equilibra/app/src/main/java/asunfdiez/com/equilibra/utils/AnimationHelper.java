@@ -487,14 +487,40 @@ public class AnimationHelper {
      * Transición entre Activities con animación personalizada
      */
     public static void transitionSlideLeft(Activity activity) {
-        activity.overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
+        if (activity == null) return;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            activity.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN, R.anim.slide_in_right, R.anim.slide_out_left);
+        } else {
+            activity.overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
+        }
     }
 
     /**
      * Transición de fade entre Activities
      */
     public static void transitionFade(Activity activity) {
-        activity.overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+        if (activity == null) return;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            activity.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN, R.anim.fade_in, R.anim.fade_out);
+        } else {
+            activity.overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+        }
+    }
+
+    /**
+     * Aplica transición de actividad de forma compatible con API 34+
+     */
+    public static void applyTransition(Activity activity, boolean isOpen, int enterAnim, int exitAnim) {
+        if (activity == null) return;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            activity.overrideActivityTransition(
+                    isOpen ? Activity.OVERRIDE_TRANSITION_OPEN : Activity.OVERRIDE_TRANSITION_CLOSE,
+                    enterAnim,
+                    exitAnim
+            );
+        } else {
+            activity.overridePendingTransition(enterAnim, exitAnim);
+        }
     }
 
     /**

@@ -22,6 +22,7 @@ import asunfdiez.com.equilibra.databinding.ActivityBudgetSettingsBinding;
 import asunfdiez.com.equilibra.databinding.ItemSelectorPopupBinding;
 import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.utils.AchievementUnlockHelper;
+import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.viewmodels.BudgetSettingsViewModel;
 import asunfdiez.com.equilibra.viewmodels.GamificationViewModel;
 
@@ -305,7 +306,7 @@ public class BudgetSettingsActivity extends AppCompatActivity {
     @Override
     public void onBackPressed() {
         super.onBackPressed();
-        overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
+        AnimationHelper.applyTransition(this, false, R.anim.slide_in_left, R.anim.slide_out_right);
     }
 
     @Override

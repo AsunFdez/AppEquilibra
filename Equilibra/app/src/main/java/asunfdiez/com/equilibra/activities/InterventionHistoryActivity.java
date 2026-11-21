@@ -141,7 +141,7 @@ public class InterventionHistoryActivity extends AppCompatActivity implements Bo
     private void navigateTo(Class<?> activityClass) {
         Intent intent = new Intent(this, activityClass);
         startActivity(intent);
-        overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+        AnimationHelper.transitionFade(this);
         finish();
     }
 

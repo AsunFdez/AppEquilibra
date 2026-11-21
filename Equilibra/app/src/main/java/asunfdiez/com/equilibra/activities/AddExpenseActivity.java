@@ -197,7 +197,7 @@ public class AddExpenseActivity extends AppCompatActivity {
 
         binding.btnBack.setOnClickListener(v -> {
             finish();
-            overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
+            AnimationHelper.applyTransition(this, false, R.anim.slide_in_left, R.anim.slide_out_right);
         });
 
         binding.toggleType.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
@@ -271,7 +271,7 @@ public class AddExpenseActivity extends AppCompatActivity {
                 // Limpiar el estado en el ViewModel para que no se dispare otra vez
                 viewModel.consumeExpenseSavedEvent();
                 finish();
-                overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
+                AnimationHelper.applyTransition(this, false, R.anim.slide_in_left, R.anim.slide_out_right);
             }
         });
 

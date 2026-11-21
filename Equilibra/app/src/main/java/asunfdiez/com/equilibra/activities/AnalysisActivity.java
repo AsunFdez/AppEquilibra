@@ -155,7 +155,7 @@ public class AnalysisActivity extends AppCompatActivity implements BottomNavigat
     private void navigateTo(Class<?> activityClass) {
         Intent intent = new Intent(this, activityClass);
         startActivity(intent);
-        overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+        AnimationHelper.transitionFade(this);
         finish();
     }
 }

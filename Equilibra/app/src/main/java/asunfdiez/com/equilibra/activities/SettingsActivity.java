@@ -307,7 +307,7 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
     private void openAbout() {
         Intent intent = new Intent(this, AboutActivity.class);
         startActivity(intent);
-        overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
+        AnimationHelper.transitionSlideLeft(this);
     }
 
     /**
@@ -338,7 +338,7 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
     private void openProfileSettings() {
         Intent intent = new Intent(this, ProfileActivity.class);
         startActivity(intent);
-        overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
+        AnimationHelper.transitionSlideLeft(this);
     }
 
     /**
@@ -347,7 +347,7 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
     private void openBudgetSettings() {
         Intent intent = new Intent(this, BudgetSettingsActivity.class);
         startActivity(intent);
-        overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
+        AnimationHelper.transitionSlideLeft(this);
     }
 
     /**
@@ -356,7 +356,7 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
     private void openNotificationSettings() {
         Intent intent = new Intent(this, NotificationSettingsActivity.class);
         startActivity(intent);
-        overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
+        AnimationHelper.transitionSlideLeft(this);
     }
 
     /**
@@ -365,7 +365,7 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
     private void openAppearanceSettings() {
         Intent intent = new Intent(this, AppearanceSettingsActivity.class);
         startActivity(intent);
-        overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
+        AnimationHelper.transitionSlideLeft(this);
     }
 
     // ========== AUTENTICACIÓN GOOGLE (CREDENTIAL MANAGER) ==========
@@ -478,7 +478,7 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
     @Override
     public void onBackPressed() {
         super.onBackPressed();
-        overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
+        AnimationHelper.applyTransition(this, false, R.anim.slide_in_left, R.anim.slide_out_right);
     }
 
     @Override
@@ -512,7 +512,7 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
     private void navigateTo(Class<?> activityClass) {
         Intent intent = new Intent(this, activityClass);
         startActivity(intent);
-        overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+        AnimationHelper.transitionFade(this);
         finish();
     }
 
