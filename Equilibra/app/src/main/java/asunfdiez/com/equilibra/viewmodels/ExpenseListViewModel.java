@@ -304,6 +304,7 @@ public class ExpenseListViewModel extends AndroidViewModel {
             isSyncing.postValue(false);
             if (success) {
                 syncMessage.postValue(getApplication().getString(asunfdiez.com.equilibra.R.string.sync_success));
+                loadData();
             } else {
                 if (!userProfileController.isFirebaseAuthenticated()) {
                     syncMessage.postValue(getApplication().getString(asunfdiez.com.equilibra.R.string.sync_not_authenticated));

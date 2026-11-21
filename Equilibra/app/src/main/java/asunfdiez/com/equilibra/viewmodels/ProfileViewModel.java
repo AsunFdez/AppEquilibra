@@ -98,6 +98,7 @@ public class ProfileViewModel extends AndroidViewModel {
                 Log.d(TAG, "Firebase login exitoso: " + uid);
                 refreshFirebaseStatus();
                 successMessage.postValue(getApplication().getString(R.string.success_login));
+                new CloudSyncRepository(getApplication()).scheduleImmediateSync();
             }
 
             @Override
@@ -114,6 +115,7 @@ public class ProfileViewModel extends AndroidViewModel {
             public void onSuccess(String uid) {
                 refreshFirebaseStatus();
                 successMessage.postValue(getApplication().getString(R.string.success_login));
+                new CloudSyncRepository(getApplication()).scheduleImmediateSync();
             }
 
             @Override

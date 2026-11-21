@@ -29,7 +29,7 @@ public interface ExpenseCategoryDao {
     void insertListOfCategories(List<ExpenseCategory> categories);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insertExpenseCategory(ExpenseCategory category);
+    long insertExpenseCategory(ExpenseCategory category);
 
     @Update
     void updateExpenseCategory(ExpenseCategory category);
@@ -42,6 +42,9 @@ public interface ExpenseCategoryDao {
 
     @Query("SELECT * FROM " + Constants.TABLE_CATEGORIES + " WHERE " + Constants.COLUMN_CATEGORY_ID + " = :id")
     ExpenseCategory getCategoryById(long id);
+
+    @Query("SELECT * FROM " + Constants.TABLE_CATEGORIES + " WHERE " + Constants.COLUMN_CATEGORY_NAME + " = :name LIMIT 1")
+    ExpenseCategory getCategoryByName(String name);
 
     @Query("SELECT " + Constants.COLUMN_CATEGORY_NAME + " FROM " + Constants.TABLE_CATEGORIES + " WHERE " + Constants.COLUMN_CATEGORY_ID + " = :id")
     String getCategoryNameById(long id);

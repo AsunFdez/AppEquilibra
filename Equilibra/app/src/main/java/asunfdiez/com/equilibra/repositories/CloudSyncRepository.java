@@ -16,17 +16,31 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.WriteBatch;
+import com.google.android.gms.tasks.Tasks;
 
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import asunfdiez.com.equilibra.database.AppDatabase;
-import asunfdiez.com.equilibra.models.Expense;
+import asunfdiez.com.equilibra.models.Achievement;
+import asunfdiez.com.equilibra.models.Alternative;
 import asunfdiez.com.equilibra.models.Budget;
+import asunfdiez.com.equilibra.models.Expense;
+import asunfdiez.com.equilibra.models.ExpenseCategory;
+import asunfdiez.com.equilibra.models.InterventionLog;
+import asunfdiez.com.equilibra.models.SavingGoal;
 import asunfdiez.com.equilibra.models.Streak;
 import asunfdiez.com.equilibra.models.UserProfile;
+import asunfdiez.com.equilibra.models.UserXP;
+import asunfdiez.com.equilibra.models.XPAuditLog;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 import asunfdiez.com.equilibra.workers.CloudSyncWorker;
 
@@ -44,7 +58,7 @@ public class CloudSyncRepository {
     private final Context context;
 
     public CloudSyncRepository(Context context) {
-        this.context = context;
+        this.context = context.getApplicationContext();
         this.db = FirebaseFirestore.getInstance();
         this.auth = FirebaseAuth.getInstance();
     }
@@ -107,23 +121,207 @@ public class CloudSyncRepository {
     }
 
     /**
-     * Sincroniza todos los datos locales con la nube.
+     * Sincroniza todos los datos locales con la nube (Pull + Push).
      */
-    public void syncAll(String uid) {
-        // Sincronizar Gastos
+    public void syncAll(String uid) throws Exception {
+        pullAllSync(uid);
+        pushAllSync(uid);
+    }
+
+    public void pullAllSync(String uid) throws Exception {
+        AppDatabase dbLocal = AppDatabase.getInstance(context);
+        AppDatabase.ensureInitialDataSync(context);
+        UserProfile localProfile = dbLocal.userProfileDao().getUserProfileSync();
+        if (localProfile == null) {
+            throw new IllegalStateException("Cannot pull cloud data without a local user profile");
+        }
+        long localUserId = localProfile.getId();
+
+        com.google.firebase.firestore.DocumentSnapshot profileDoc = Tasks.await(
+                db.collection("users").document(uid).get());
+        if (profileDoc.exists()) {
+            UserProfile remoteProfile = profileDoc.toObject(UserProfile.class);
+            if (remoteProfile != null) {
+                remoteProfile.setId(localUserId);
+                dbLocal.userProfileDao().insertOrUpdate(remoteProfile);
+            }
+        }
+
+        List<ExpenseCategory> remoteCategories =
+                downloadCollection(uid, "expenseCategories", ExpenseCategory.class);
+        Map<Long, Long> categoryIdMapping = new HashMap<>();
+        dbLocal.runInTransaction(() -> {
+            for (ExpenseCategory category : remoteCategories) {
+                long remoteId = category.getId();
+                ExpenseCategory localByName =
+                        dbLocal.expenseCategoryDao().getCategoryByName(category.getName());
+                ExpenseCategory localById =
+                        dbLocal.expenseCategoryDao().getCategoryById(remoteId);
+                if (localByName != null) {
+                    category.setId(localByName.getId());
+                    dbLocal.expenseCategoryDao().updateExpenseCategory(category);
+                    categoryIdMapping.put(remoteId, localByName.getId());
+                } else if (localById != null
+                        && Objects.equals(localById.getIconName(), category.getIconName())) {
+                    category.setId(localById.getId());
+                    dbLocal.expenseCategoryDao().updateExpenseCategory(category);
+                    categoryIdMapping.put(remoteId, localById.getId());
+                } else {
+                    if (localById != null) {
+                        category.setId(0);
+                    }
+                    long localId = dbLocal.expenseCategoryDao().insertExpenseCategory(category);
+                    categoryIdMapping.put(remoteId, localId);
+                }
+            }
+        });
+
+        Set<Long> localCategoryIds = new HashSet<>();
+        for (ExpenseCategory category : dbLocal.expenseCategoryDao().getCategories()) {
+            localCategoryIds.add(category.getId());
+        }
+
+        List<Alternative> alternatives =
+                downloadCollection(uid, "alternatives", Alternative.class);
+        List<Achievement> achievements =
+                downloadCollection(uid, "achievements", Achievement.class);
+        List<Budget> budgets = downloadCollection(uid, "budgets", Budget.class);
+        List<Expense> expenses = downloadCollection(uid, "expenses", Expense.class);
+        List<InterventionLog> interventionLogs =
+                downloadCollection(uid, "interventionLogs", InterventionLog.class);
+        List<SavingGoal> savingGoals =
+                downloadCollection(uid, "savingGoals", SavingGoal.class);
+        List<Streak> streaks = downloadCollection(uid, "streaks", Streak.class);
+        List<UserXP> userXpRecords = downloadCollection(uid, "userXP", UserXP.class);
+        List<XPAuditLog> xpAuditLogs =
+                downloadCollection(uid, "xpAuditLogs", XPAuditLog.class);
+
+        dbLocal.runInTransaction(() -> {
+            for (Alternative alternative : alternatives) {
+                Long localCategoryId = categoryIdMapping.get(alternative.getCategoryId());
+                if (localCategoryId != null) {
+                    alternative.setCategoryId(localCategoryId);
+                    dbLocal.alternativeDao().insertAlternative(alternative);
+                }
+            }
+            for (Achievement achievement : achievements) {
+                achievement.setUserId(localUserId);
+                Achievement localAchievement =
+                        dbLocal.achievementDao().getAchievementByKey(achievement.getKey());
+                if (localAchievement != null) {
+                    achievement.setId(localAchievement.getId());
+                }
+                dbLocal.achievementDao().insertAchievement(achievement);
+            }
+            for (Budget budget : budgets) {
+                budget.setUserId(localUserId);
+                dbLocal.budgetDao().insert(budget);
+            }
+            for (Expense expense : expenses) {
+                normalizeExpenseForLocalUser(
+                        expense, localUserId, localCategoryIds, categoryIdMapping);
+                dbLocal.expenseDao().insertExpense(expense);
+            }
+            for (InterventionLog log : interventionLogs) {
+                log.setUserId(localUserId);
+                dbLocal.interventionLogDao().insertInterventionLog(log);
+            }
+            for (SavingGoal goal : savingGoals) {
+                goal.setUserId(localUserId);
+                dbLocal.savingGoalDao().insertOrUpdateSavingGoal(goal);
+            }
+            for (Streak streak : streaks) {
+                streak.setUserId(localUserId);
+                dbLocal.streakDao().insertStreak(streak);
+            }
+            for (UserXP userXP : userXpRecords) {
+                userXP.setUserId(localUserId);
+                UserXP localUserXP = dbLocal.userXPDao().getUserXPByUserId(localUserId);
+                if (localUserXP != null) {
+                    userXP.setId(localUserXP.getId());
+                }
+                dbLocal.userXPDao().insertUserXP(userXP);
+            }
+            for (XPAuditLog log : xpAuditLogs) {
+                log.setUserId(localUserId);
+                dbLocal.xpAuditLogDao().insertLog(log);
+            }
+        });
+    }
+
+    static void normalizeExpenseForLocalUser(
+            Expense expense, long localUserId, Set<Long> localCategoryIds) {
+        normalizeExpenseForLocalUser(expense, localUserId, localCategoryIds, new HashMap<>());
+    }
+
+    private static void normalizeExpenseForLocalUser(
+            Expense expense, long localUserId, Set<Long> localCategoryIds,
+            Map<Long, Long> categoryIdMapping) {
+        expense.setUserId(localUserId);
+        Long categoryId = expense.getCategory();
+        if (categoryId != null) {
+            Long localCategoryId = categoryIdMapping.get(categoryId);
+            if (localCategoryId != null) {
+                expense.setCategory(localCategoryId);
+            } else if (!localCategoryIds.contains(categoryId)) {
+                Log.w(TAG, "Expense " + expense.getId()
+                        + " references missing category " + categoryId
+                        + "; saving it without a category");
+                expense.setCategory(null);
+            }
+        }
+    }
+
+    public void pushAllSync(String uid) throws Exception {
         syncExpensesSync(uid);
-        
-        // Sincronizar Perfil
         UserProfile profile = AppDatabase.getInstance(context).userProfileDao().getUserProfileSync();
         if (profile != null) {
             syncUserProfileSync(uid, profile);
         }
-        
-        // Sincronizar Presupuestos
         syncBudgetsSync(uid);
-        
-        // Sincronizar Rachas
         syncStreaksSync(uid);
+        AppDatabase localDb = AppDatabase.getInstance(context);
+        uploadCollection(uid, "expenseCategories",
+                localDb.expenseCategoryDao().getCategories(), item -> String.valueOf(item.getId()));
+        uploadCollection(uid, "alternatives",
+                localDb.alternativeDao().getAllAlternatives(), item -> String.valueOf(item.getId()));
+        uploadCollection(uid, "achievements",
+                localDb.achievementDao().getAllAchievementsSync(), item -> String.valueOf(item.getId()));
+        uploadCollection(uid, "interventionLogs",
+                localDb.interventionLogDao().getAllInterventionLogsSync(),
+                item -> String.valueOf(item.getId()));
+        uploadCollection(uid, "savingGoals",
+                localDb.savingGoalDao().getAllSavingGoalsSync(), item -> String.valueOf(item.getId()));
+        uploadCollection(uid, "userXP",
+                localDb.userXPDao().getAllUserXpSync(), item -> String.valueOf(item.getId()));
+        uploadCollection(uid, "xpAuditLogs",
+                localDb.xpAuditLogDao().getAllXpAuditLogsSync(),
+                item -> String.valueOf(item.getId()));
+    }
+
+    private <T> List<T> downloadCollection(String uid, String collectionName, Class<T> type)
+            throws Exception {
+        com.google.firebase.firestore.QuerySnapshot snapshot = Tasks.await(
+                db.collection("users").document(uid).collection(collectionName).get());
+        return snapshot.toObjects(type);
+    }
+
+    private <T> void uploadCollection(
+            String uid, String collectionName, List<T> records, Function<T, String> documentId)
+            throws Exception {
+        if (records == null || records.isEmpty()) {
+            return;
+        }
+        for (int start = 0; start < records.size(); start += 500) {
+            WriteBatch batch = db.batch();
+            int end = Math.min(start + 500, records.size());
+            for (int index = start; index < end; index++) {
+                T record = records.get(index);
+                batch.set(db.collection("users").document(uid)
+                        .collection(collectionName).document(documentId.apply(record)), record);
+            }
+            Tasks.await(batch.commit());
+        }
     }
 
     /**
@@ -134,7 +332,7 @@ public class CloudSyncRepository {
         executor.execute(() -> {
             try {
                 syncExpensesSync(uid);
-            } catch (RuntimeException e) {
+            } catch (Exception e) {
                 Log.e(TAG, "Error al sincronizar gastos", e);
             } finally {
                 executor.shutdown();
@@ -143,53 +341,25 @@ public class CloudSyncRepository {
     }
 
     // Versión síncrona para ser llamada desde hilos secundarios o Workers
-    public void syncExpensesSync(String uid) {
+    public void syncExpensesSync(String uid) throws Exception {
         List<Expense> expenses = AppDatabase.getInstance(context).expenseDao().getAllExpenses();
-        if (expenses != null && !expenses.isEmpty()) {
-            uploadExpenses(uid, expenses);
-        }
-    }
-
-    private void uploadExpenses(String uid, List<Expense> expenses) {
-        WriteBatch batch = db.batch();
-        for (Expense expense : expenses) {
-            batch.set(db.collection("users").document(uid)
-                    .collection("expenses").document(String.valueOf(expense.getId())), expense);
-        }
-        batch.commit().addOnSuccessListener(aVoid -> Log.d(TAG, "Gastos sincronizados correctamente"))
-                .addOnFailureListener(e -> Log.e(TAG, "Error al sincronizar gastos", e));
+        uploadCollection(uid, "expenses", expenses, item -> String.valueOf(item.getId()));
     }
 
     /**
      * Sincroniza los presupuestos locales con la nube.
      */
-    public void syncBudgetsSync(String uid) {
+    public void syncBudgetsSync(String uid) throws Exception {
         List<Budget> budgets = AppDatabase.getInstance(context).budgetDao().getAllBudgetsSync();
-        if (budgets != null && !budgets.isEmpty()) {
-            WriteBatch batch = db.batch();
-            for (Budget budget : budgets) {
-                batch.set(db.collection("users").document(uid)
-                        .collection("budgets").document(String.valueOf(budget.getId())), budget);
-            }
-            batch.commit().addOnSuccessListener(aVoid -> Log.d(TAG, "Presupuestos sincronizados correctamente"))
-                    .addOnFailureListener(e -> Log.e(TAG, "Error al sincronizar presupuestos", e));
-        }
+        uploadCollection(uid, "budgets", budgets, item -> String.valueOf(item.getId()));
     }
 
     /**
      * Sincroniza las rachas locales con la nube.
      */
-    public void syncStreaksSync(String uid) {
+    public void syncStreaksSync(String uid) throws Exception {
         List<Streak> streaks = AppDatabase.getInstance(context).streakDao().getAllStreaks();
-        if (streaks != null && !streaks.isEmpty()) {
-            WriteBatch batch = db.batch();
-            for (Streak streak : streaks) {
-                batch.set(db.collection("users").document(uid)
-                        .collection("streaks").document(String.valueOf(streak.getId())), streak);
-            }
-            batch.commit().addOnSuccessListener(aVoid -> Log.d(TAG, "Rachas sincronizadas correctamente"))
-                    .addOnFailureListener(e -> Log.e(TAG, "Error al sincronizar rachas", e));
-        }
+        uploadCollection(uid, "streaks", streaks, item -> String.valueOf(item.getId()));
     }
 
     /**
@@ -208,11 +378,10 @@ public class CloudSyncRepository {
     /**
      * Versión síncrona de sincronización de perfil (sin LiveData/Async manual en la llamada).
      */
-    public void syncUserProfileSync(String uid, UserProfile profile) {
+    public void syncUserProfileSync(String uid, UserProfile profile) throws Exception {
         if (profile == null) return;
-        db.collection("users").document(uid).set(profile)
-                .addOnSuccessListener(aVoid -> Log.d(TAG, "Perfil sincronizado correctamente"))
-                .addOnFailureListener(e -> Log.e(TAG, "Error al sincronizar perfil", e));
+        Tasks.await(db.collection("users").document(uid).set(profile));
+        Log.d(TAG, "Perfil sincronizado correctamente");
     }
 
     /**

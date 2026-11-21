@@ -3,6 +3,7 @@ package asunfdiez.com.equilibra.database;
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Update;
 
@@ -22,7 +23,7 @@ public interface BudgetDao {
     /**
      * Inserta un nuevo registro de presupuesto. Si ya existe uno con el mismo ID, lo reemplaza.
      */
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     long insert(Budget budget);
 
     /**

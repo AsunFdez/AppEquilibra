@@ -11,7 +11,7 @@ La versión móvil de AppEquilibra no utiliza cookies. Sin embargo, puede utiliz
 | Tecnología o proveedor | Finalidad | Datos tratados | ¿Requiere consentimiento? |
 |---|---|---|---|
 | Inicio de sesión con Google y Firebase Authentication | Autenticar al usuario y habilitar la función opcional de sincronización | Datos de la cuenta de Google necesarios para la autenticación, como el identificador de cuenta y el correo electrónico | Solo se inicia cuando el usuario elige iniciar sesión con Google y activar la conexión. No es necesario para utilizar el almacenamiento local |
-| Firebase (servicio de almacenamiento/sincronización en la nube utilizado por la app) | Guardar y sincronizar en la nube los datos que el usuario decida sincronizar | Datos de la app seleccionados para la sincronización y datos técnicos necesarios para prestar el servicio | Solo se utiliza si el usuario activa la sincronización al conectarse con Google |
+| Firebase (servicio de almacenamiento/sincronización en la nube utilizado por la app) | Guardar y sincronizar en la nube la base de datos de la app | Perfil, gastos, categorías, presupuestos, metas de ahorro, logros, alternativas, rachas, experiencia e historiales de intervenciones y de experiencia, además de datos técnicos necesarios | Solo se utiliza si el usuario activa la sincronización al conectarse con Google |
 
 La conexión con Google y Firebase es voluntaria y no se realiza por el mero hecho de instalar o utilizar la app en modo local. Si no la activas, puedes seguir utilizando las funciones de almacenamiento local. Esta conexión no implica el uso de cookies en la app móvil.
 

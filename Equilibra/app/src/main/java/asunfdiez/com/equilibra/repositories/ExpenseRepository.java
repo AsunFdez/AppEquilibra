@@ -67,7 +67,7 @@ public class ExpenseRepository {
 
     /**
      * Registra una nueva transacción en la base de datos de forma persistente.
-     * El guardado se ejecuta de forma síncrona dentro del hilo de trabajo principal.
+     * El guardado se ejecuta de forma síncrona dentro del hilo de trabajo que invoque el método.
      * Es necesario para poder invocar posteriormente checkAchievements()
      * que comprueba si se ha desbloqueado un logro.
      * @param expense Gasto a insertar

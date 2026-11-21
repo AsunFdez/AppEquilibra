@@ -24,7 +24,7 @@ Según las funciones que utilices, podemos tratar:
 
 No introduzcas datos de tarjetas bancarias, credenciales de banca online ni información que la app no te solicite expresamente.
 
-La app está diseñada para guardar los datos localmente y no sincronizarlos con la nube por defecto. Solo si activas expresamente la sincronización con tu cuenta de Google, los datos necesarios para la cuenta y la sincronización se enviarán a los servicios de Firebase utilizados por la app. Puedes seguir utilizando las funciones de almacenamiento local sin activar la sincronización.
+La app está diseñada para guardar los datos localmente y no sincronizarlos con la nube por defecto. Si activas expresamente la sincronización al conectar tu cuenta de Google, se sincronizarán con Firebase los datos almacenados en la base de datos de la app: perfil, gastos, categorías, presupuestos, metas de ahorro, logros, alternativas, rachas, experiencia e historiales de intervenciones y de experiencia. La sincronización permite subir estos datos y recuperarlos en otro dispositivo conectado a la misma cuenta. Puedes seguir utilizando las funciones de almacenamiento local sin activarla.
 
 La app no almacena tu contraseña de Google. Google y Firebase pueden tratar los datos necesarios para autenticar tu cuenta cuando activas la sincronización. La sincronización puede implicar que los datos sincronizados se almacenen en los servidores de Firebase, además de en tu dispositivo.
 

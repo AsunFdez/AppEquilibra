@@ -35,7 +35,6 @@ public class ExpenseDatabaseTest {
 
         // Base de datos en memoria para testing (se destruye al finalizar la prueba)
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase.class)
-                .allowMainThreadQueries()
                 .build();
 
         expenseDao = db.expenseDao();

@@ -1,12 +1,17 @@
 package asunfdiez.com.equilibra.viewmodels;
 
 import android.app.Application;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.models.Budget;
@@ -34,6 +39,8 @@ public class AppearanceSettingsViewModel extends AndroidViewModel {
 
     // Mensajes de confirmación o error para la interfaz
     private final MutableLiveData<String> statusMessage = new MutableLiveData<>();
+    private final ExecutorService databaseExecutor = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     /**
      * Constructor
@@ -85,19 +92,32 @@ public class AppearanceSettingsViewModel extends AndroidViewModel {
                 || Constants.USER_LEVEL_ADVANCED.equals(viewModeValue);
 
         if (isIntermediateOrAdvanced) {
-            BudgetRepository budgetRepository = new BudgetRepository(getApplication());
-            Budget activeBudget = budgetRepository.getActiveBudgetSync();
-            boolean hasActiveBudget = (activeBudget != null && activeBudget.isEnabled());
-
-            if (!hasActiveBudget) {
-                prefsManager.setViewMode(Constants.USER_LEVEL_BEGINNER);
-                String warningMsg = getApplication().getString(R.string.budget_required_for_advanced_view);
-                Toast.makeText(getApplication(), warningMsg, Toast.LENGTH_LONG).show();
-                statusMessage.setValue(warningMsg);
-                return;
-            }
+            databaseExecutor.execute(() -> {
+                try {
+                    BudgetRepository budgetRepository = new BudgetRepository(getApplication());
+                    Budget activeBudget = budgetRepository.getActiveBudgetSync();
+                    boolean hasActiveBudget = activeBudget != null && activeBudget.isEnabled();
+                    mainHandler.post(() -> {
+                        if (!hasActiveBudget) {
+                            prefsManager.setViewMode(Constants.USER_LEVEL_BEGINNER);
+                            String warningMsg = getApplication().getString(R.string.budget_required_for_advanced_view);
+                            Toast.makeText(getApplication(), warningMsg, Toast.LENGTH_LONG).show();
+                            statusMessage.setValue(warningMsg);
+                        } else {
+                            applyViewMode(viewModeValue);
+                        }
+                    });
+                } catch (RuntimeException e) {
+                    android.util.Log.e("AppearanceSettingsViewModel", "Error checking active budget", e);
+                }
+            });
+            return;
         }
 
+        applyViewMode(viewModeValue);
+    }
+
+    private void applyViewMode(String viewModeValue) {
         prefsManager.setViewMode(viewModeValue);
         statusMessage.setValue(getApplication().getString(R.string.view_mode_changed , viewModeValue));
     }
@@ -184,6 +204,12 @@ public class AppearanceSettingsViewModel extends AndroidViewModel {
                 "en".equals(lang) ||
                 "fr".equals(lang) ||
                 "de".equals(lang);
+    }
+
+    @Override
+    protected void onCleared() {
+        databaseExecutor.shutdown();
+        super.onCleared();
     }
 }
 

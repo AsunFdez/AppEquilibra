@@ -56,6 +56,8 @@ El proyecto usa Room para la capa local. El componente principal es:
 
 La capa de repositorios centraliza el acceso a datos y, en el caso de los gastos, también dispara la sincronización con la nube tras cambios.
 
+Las consultas y escrituras de Room no se permiten en el hilo principal. La inicialización de los datos predeterminados se realiza en segundo plano y de forma transaccional; las llamadas síncronas a DAO se reservan para workers, ejecutores o tareas de importación/exportación que ya se ejecutan fuera del hilo de UI.
+
 ---
 
 ## Sincronización con Firebase
@@ -66,8 +68,8 @@ La sincronización con Firebase ya está integrada en el proyecto.
 
 - `CloudSyncRepository`
   - gestiona la autenticación;
-  - usa inicio de sesión anónimo si no hay usuario activo;
-  - sube datos locales a Firestore.
+  - sincroniza el snapshot completo de Room generado por `DatabaseBackupHelper.exportDatabaseToJson`;
+  - conserva la descarga de las colecciones antiguas como mecanismo de compatibilidad.
 
 - `CloudSyncWorker`
   - ejecuta la sincronización en segundo plano con WorkManager;
@@ -83,6 +85,17 @@ La sincronización con Firebase ya está integrada en el proyecto.
 3. Se programa una sincronización con `CloudSyncRepository`.
 4. WorkManager ejecuta la tarea cuando hay red disponible.
 5. Firebase Auth / Firestore reciben los datos sincronizados.
+
+El snapshot JSON se divide en fragmentos para respetar el límite de tamaño de documentos de Firestore. Se escriben primero los fragmentos bajo `users/{uid}/databaseBackups/{snapshotId}/chunks` y, cuando todos se han confirmado, se actualiza `users/{uid}/metadata/databaseBackup` con el snapshot vigente. Al descargarlo, se vuelve a ensamblar el JSON y se restaura la base local en una transacción. Esta ruta es interna a la sincronización: la exportación e importación manual de copias JSON desde Ajustes mantiene su flujo independiente.
+
+### Restauración en un dispositivo nuevo
+
+Para una restauración concreta, el usuario puede completar cualquiera de estos caminos por separado; no necesita hacer ambos:
+
+1. **Copia local:** copiar el archivo JSON de respaldo al dispositivo e importarlo desde Ajustes. La restauración termina ahí y no requiere vincular Google.
+2. **Copia en la nube:** si ya se había vinculado Google y completado una sincronización en el dispositivo anterior, vincular la misma cuenta en el nuevo dispositivo. La sincronización restaura el snapshot completo de Firestore y termina ahí; no hace falta importar un JSON.
+
+Si se importan datos JSON y después se sincroniza una cuenta que ya tiene un snapshot, prevalece el snapshot de Firestore; la sincronización no fusiona ambas copias.
 
 ---
 
@@ -1332,6 +1345,7 @@ Data Binding automático via `AdviceViewModel`:
 Para el test de base de datos se utilizan bases de datos en memoria y pruebas de integración.
 Los casos de prueba actuales incluyen:
 - Inserción individual, inserción en lote, actualización, eliminación y filtrado por rangos de fecha (`ExpenseDatabaseTest`).
+- Importación de gastos sincronizados con un usuario local válido; conserva categorías existentes y omite referencias a categorías ausentes (`CloudSyncRepositoryTest`).
 - Poblar datos históricos y de análisis mediante el test específico `testPopulateDummyData()`, el cual inserta gastos simulados de los últimos 12 meses y actualiza progresivamente los logros, niveles de XP y rachas en consecuencia.
 - Smoke tests de capa de negocio y ViewModel (`ViewModelRepositorySmokeTest`), cubriendo: inserción de gastos en el repositorio, rechazo de gastos sin categoría, inicialización de `MainViewModel`, progreso de `GamificationViewModel` y comprobación de autenticación/scheduling de sincronización en `CloudSyncRepository`.
 
@@ -1360,5 +1374,6 @@ Los casos de prueba actuales incluyen:
 
 ## Otros
 - Compatibilidad de Vibración y Sensores: Se asegura el uso de VibrationEffect.createOneShot con un minSdk = 26 para evitar errores de tipo NoSuchMethodError en dispositivos con versiones anteriores a Android 10 (API 29)
+- Buenas prácticas de navegación: se ha completado la migración al OnBackPressedDispatcher de AndroidX en todas las actividades para gestionar de forma segura los eventos de retroceso hacia atrás y sus animaciones de transición.
 
 -->

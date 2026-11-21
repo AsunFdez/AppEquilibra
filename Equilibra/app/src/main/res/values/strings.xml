@@ -63,8 +63,8 @@
     <string name="profile_name">Nombre completo</string>
     <string name="profile_email">Correo electrónico</string>
     <string name="profile_phone">Teléfono (opcional)</string>
-    <string name="profile_monthly_income">Ingreso mensual</string>
-    <string name="profile_day_income">Día de ingreso mensual</string>
+    <string name="profile_monthly_income">Ingreso mensual (opcional)</string>
+    <string name="profile_day_income">Día de ingreso mensual (opcional)</string>
 
     <string name="save_changes">Guardar cambios</string>
     <string name="change_password">Cambiar contraseña</string>

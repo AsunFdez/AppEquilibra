@@ -3,6 +3,7 @@ package asunfdiez.com.equilibra.models;
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
+import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
@@ -43,6 +44,10 @@ public class Alternative {
     // Porcentaje estimado que el usuario podría ahorrar al seguir esta sugerencia
     private double savingsPercentage;
 
+    public Alternative() {
+    }
+
+    @Ignore
     public Alternative(long categoryId, String descriptionKeyword, String suggestion, double savingsPercentage) {
         this.categoryId = categoryId;
         this.descriptionKeyword = descriptionKeyword;

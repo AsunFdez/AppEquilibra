@@ -3,6 +3,7 @@ package asunfdiez.com.equilibra.models;
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
+import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
@@ -31,6 +32,7 @@ public class XPAuditLog {
         this.timestamp = System.currentTimeMillis();
     }
 
+    @Ignore
     public XPAuditLog(long userId, int xpAmount, String description) {
         this.userId = userId;
         this.xpAmount = xpAmount;

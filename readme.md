@@ -66,23 +66,24 @@ La sincronización con Firebase ya está integrada en el proyecto.
 
 - `CloudSyncRepository`
   - gestiona la autenticación;
-  - usa inicio de sesión anónimo si no hay usuario activo;
-  - sube datos locales a Firestore.
+  - sincroniza las 11 entidades de Room bajo el UID del usuario de Firebase;
+  - descarga datos remotos y sube las escrituras locales, esperando la confirmación de Firestore.
 
 - `CloudSyncWorker`
   - ejecuta la sincronización en segundo plano con WorkManager;
-  - reintenta la tarea cuando la red no está disponible.
+  - exige conectividad y reintenta las tareas que fallan.
 
 - `ExpenseRepository`
   - tras insertar, actualizar o eliminar un gasto, programa una sincronización inmediata.
 
 ### Flujo esperado
 
-1. El usuario crea, modifica o elimina un gasto.
-2. El repositorio local actualiza la base de datos.
-3. Se programa una sincronización con `CloudSyncRepository`.
-4. WorkManager ejecuta la tarea cuando hay red disponible.
-5. Firebase Auth / Firestore reciben los datos sincronizados.
+1. El usuario conecta voluntariamente su cuenta de Google y activa la sincronización.
+2. Los cambios se guardan en Room y programan una sincronización con `CloudSyncRepository`.
+3. WorkManager descarga los datos de las colecciones del usuario y los integra en Room.
+4. Se suben a Firestore perfil, gastos, categorías, presupuestos, metas, logros, alternativas, rachas, XP e historiales.
+
+La sincronización combina e inserta/actualiza registros. La propagación de eliminaciones entre dispositivos todavía no está implementada.
 
 ---
 

@@ -47,10 +47,8 @@ public class CloudSyncWorker extends ListenableWorker {
                             SharedPrefsManager.getInstance(getApplicationContext()).setLastSyncTime(System.currentTimeMillis());
                             completer.set(Result.success());
                         } catch (Exception e) {
-                            Log.e(TAG, "Error durante la sincronización síncrona", e);
-                            // Devolvemos failure para que la UI sepa que ha terminado (aunque sea con error)
-                            // y se detenga la animación. WorkManager no reintentará automáticamente.
-                            completer.set(Result.failure());
+                            Log.e(TAG, "Error durante la sincronización; se reintentará", e);
+                            completer.set(Result.retry());
                         }
                     });
                 }

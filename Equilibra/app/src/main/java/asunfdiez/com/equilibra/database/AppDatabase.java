@@ -116,66 +116,68 @@ public abstract class AppDatabase extends RoomDatabase {
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                                     AppDatabase.class, Constants.DATABASE_NAME)
                             .addMigrations(MIGRATION_14_15, MIGRATION_15_16)
-                            .allowMainThreadQueries()
                             .fallbackToDestructiveMigration()
                             .build();
-                    ensureInitialDataSync(context);
+                    Context appContext = context.getApplicationContext();
+                    INITIALIZATION_EXECUTOR.execute(() -> ensureInitialDataSync(appContext));
                 }
             }
         }
         return INSTANCE;
     }
 
-    public static void ensureInitialDataSync(Context context) {
+    public static synchronized void ensureInitialDataSync(Context context) {
         try {
             if (INSTANCE == null) return;
             Context ctx = context.getApplicationContext();
             mContext = ctx;
 
-            // Drop legacy tables if they exist
-            INSTANCE.query("DROP TABLE IF EXISTS daily_analysis", null).close();
-            INSTANCE.query("DROP TABLE IF EXISTS challenges", null).close();
+            INSTANCE.runInTransaction(() -> {
+                // Drop legacy tables if they exist
+                INSTANCE.query("DROP TABLE IF EXISTS daily_analysis", null).close();
+                INSTANCE.query("DROP TABLE IF EXISTS challenges", null).close();
 
-            // 1. User Profile
-            UserProfile profile = INSTANCE.userProfileDao().getUserProfileSync();
-            if (profile == null) {
-                profile = new UserProfile();
-                profile.setId(1);
-                INSTANCE.userProfileDao().insertOrUpdate(profile);
-                Log.d("AppDatabase", "Initial UserProfile created synchronously");
-            }
+                // 1. User Profile
+                UserProfile profile = INSTANCE.userProfileDao().getUserProfileSync();
+                if (profile == null) {
+                    profile = new UserProfile();
+                    profile.setId(1);
+                    INSTANCE.userProfileDao().insertOrUpdate(profile);
+                    Log.d("AppDatabase", "Initial UserProfile created synchronously");
+                }
 
-            // 2. User XP
-            UserXP userXP = INSTANCE.userXPDao().getUserXPByUserId(profile.getId());
-            if (userXP == null) {
-                insertInitialUserXP();
-                Log.d("AppDatabase", "Initial UserXP created synchronously");
-            }
+                // 2. User XP
+                UserXP userXP = INSTANCE.userXPDao().getUserXPByUserId(profile.getId());
+                if (userXP == null) {
+                    insertInitialUserXP();
+                    Log.d("AppDatabase", "Initial UserXP created synchronously");
+                }
 
-            // 3. Categories
-            if (INSTANCE.expenseCategoryDao().getCategories().isEmpty()) {
-                insertInitialCategories();
-                Log.d("AppDatabase", "Initial Categories inserted synchronously");
-            }
+                // 3. Categories
+                if (INSTANCE.expenseCategoryDao().getCategories().isEmpty()) {
+                    insertInitialCategories();
+                    Log.d("AppDatabase", "Initial Categories inserted synchronously");
+                }
 
-            // 4. Achievements
-            if (INSTANCE.achievementDao().getAchievementCountSync() == 0) {
-                insertInitialAchievements();
-                Log.d("AppDatabase", "Initial Achievements inserted synchronously");
-            }
+                // 4. Achievements
+                if (INSTANCE.achievementDao().getAchievementCountSync() == 0) {
+                    insertInitialAchievements();
+                    Log.d("AppDatabase", "Initial Achievements inserted synchronously");
+                }
 
-            // 5. Alternatives
-            if (INSTANCE.alternativeDao().getAllAlternatives().isEmpty()) {
-                insertInitialAlternatives();
-                Log.d("AppDatabase", "Initial Alternatives inserted synchronously");
-            }
+                // 5. Alternatives
+                if (INSTANCE.alternativeDao().getAllAlternatives().isEmpty()) {
+                    insertInitialAlternatives();
+                    Log.d("AppDatabase", "Initial Alternatives inserted synchronously");
+                }
 
-            // 6. Streaks
-            UserProfile currentUser = INSTANCE.userProfileDao().getUserProfileSync();
-            if (currentUser != null && INSTANCE.streakDao().getAllStreaks().isEmpty()) {
-                insertInitialStreaks();
-                Log.d("AppDatabase", "Initial Streaks inserted synchronously");
-            }
+                // 6. Streaks
+                UserProfile currentUser = INSTANCE.userProfileDao().getUserProfileSync();
+                if (currentUser != null && INSTANCE.streakDao().getAllStreaks().isEmpty()) {
+                    insertInitialStreaks();
+                    Log.d("AppDatabase", "Initial Streaks inserted synchronously");
+                }
+            });
         } catch (Exception e) {
             Log.e("AppDatabase", "Error in ensureInitialDataSync: " + e.getMessage(), e);
         }
@@ -450,6 +452,8 @@ public abstract class AppDatabase extends RoomDatabase {
     }
 
     public static void dummyData() {
+        ensureInitialDataSync(mContext);
+
         ExpenseDao dao = INSTANCE.expenseDao();
         ExpenseCategoryDao categoryDao = INSTANCE.expenseCategoryDao();
         UserProfileDao userDao = INSTANCE.userProfileDao();

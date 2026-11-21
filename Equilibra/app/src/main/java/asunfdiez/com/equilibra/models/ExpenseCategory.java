@@ -2,6 +2,7 @@ package asunfdiez.com.equilibra.models;
 
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 import asunfdiez.com.equilibra.utils.Constants;
@@ -36,6 +37,10 @@ public class ExpenseCategory {
     // Estado de selección en la interfaz de usuario
     private boolean isSelected;
 
+    public ExpenseCategory() {
+    }
+
+    @Ignore
     public ExpenseCategory(String name, int iconResId, String iconName, String color) {
         this.name = name;
         this.iconResId = iconResId;
