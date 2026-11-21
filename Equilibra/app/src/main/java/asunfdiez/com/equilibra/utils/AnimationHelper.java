@@ -1,13 +1,18 @@
 package asunfdiez.com.equilibra.utils;
 
+import android.Manifest;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.content.Context;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,7 +24,9 @@ import android.view.animation.ScaleAnimation;
 import android.view.animation.TranslateAnimation;
 import android.widget.ProgressBar;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresPermission;
 
 import asunfdiez.com.equilibra.R;
 
@@ -81,7 +88,7 @@ public class AnimationHelper {
         scale.setInterpolator(new AccelerateDecelerateInterpolator());
         scale.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override
-            public void onAnimationUpdate(ValueAnimator animation) {
+            public void onAnimationUpdate(@NonNull ValueAnimator animation) {
                 float scaleValue = (float) animation.getAnimatedValue();
                 view.setScaleX(scaleValue);
                 view.setScaleY(scaleValue);
@@ -724,17 +731,18 @@ public class AnimationHelper {
      * Celebración completa para logro de racha con efectos múltiples
      * @param container Contenedor que incluye el chip, progreso y titulo
      */
+    @RequiresPermission(Manifest.permission.VIBRATE)
     public static void celebrateStreakMilestone(ViewGroup container) {
         if (container == null) return;
 
         // Vibración (si está disponible)
-        android.os.Vibrator vibrator = (android.os.Vibrator) 
-            container.getContext().getSystemService(android.content.Context.VIBRATOR_SERVICE);
+        Vibrator vibrator = (Vibrator)
+            container.getContext().getSystemService(Context.VIBRATOR_SERVICE);
         if (vibrator != null && vibrator.hasVibrator()) {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 try {
-                    android.os.VibrationEffect effect = android.os.VibrationEffect.createOneShot(
-                            50, android.os.VibrationEffect.DEFAULT_AMPLITUDE);
+                    VibrationEffect effect = VibrationEffect.createOneShot(
+                            50, VibrationEffect.DEFAULT_AMPLITUDE);
                     vibrator.vibrate(effect);
                 } catch (Exception e) {
                     Log.e("AnimationHelper", "Error creating vibration effect", e);

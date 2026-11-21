@@ -9,6 +9,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -185,6 +186,14 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
         setupBottomNavigation();
         initAnimations();
         binding.executePendingBindings();
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                finish();
+                AnimationHelper.applyTransition(SettingsActivity.this, false, R.anim.slide_in_left, R.anim.slide_out_right);
+            }
+        });
 
     }
 
@@ -469,16 +478,10 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
+            getOnBackPressedDispatcher().onBackPressed();
             return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
-        AnimationHelper.applyTransition(this, false, R.anim.slide_in_left, R.anim.slide_out_right);
     }
 
     @Override

@@ -8,6 +8,7 @@ import android.view.animation.AnimationUtils;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.databinding.DataBindingUtil;
@@ -57,6 +58,14 @@ public class AppearanceSettingsActivity extends AppCompatActivity {
         setupToolbar();
         setupListeners();
         setupObservers();
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                finish();
+                AnimationHelper.applyTransition(AppearanceSettingsActivity.this, false, R.anim.slide_in_left, R.anim.slide_out_right);
+            }
+        });
 
         // Animación de entrada
         binding.getRoot().startAnimation(
@@ -249,16 +258,10 @@ public class AppearanceSettingsActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
+            getOnBackPressedDispatcher().onBackPressed();
             return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
-        AnimationHelper.applyTransition(this, false, R.anim.slide_in_left, R.anim.slide_out_right);
     }
 
     @Override
