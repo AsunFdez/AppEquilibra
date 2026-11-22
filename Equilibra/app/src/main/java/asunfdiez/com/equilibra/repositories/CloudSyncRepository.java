@@ -79,6 +79,13 @@ public class CloudSyncRepository {
      * @return Acción para retirar la observación antes de que finalice el trabajo.
      */
     public Runnable scheduleImmediateSync(OnSyncCompleteListener callback) {
+        if (!isAuthenticated()) {
+            if (callback != null) {
+                callback.onComplete(false);
+            }
+            return () -> { };
+        }
+
         Constraints constraints = new Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build();

@@ -204,7 +204,32 @@ public class AnalysisViewModel extends AndroidViewModel {
             }
 
             double totalExpenses = analyticsController.getTotalExpensesInRange(start, end);
-            double totalIncome = analyticsController.getTotalIncomeInRange(start, end);
+            double totalIncome;
+            if (weekly) {
+                Calendar monthCal;
+                if (index < periodStartDates.size()) {
+                    monthCal = (Calendar) periodStartDates.get(index).clone();
+                } else {
+                    monthCal = Calendar.getInstance();
+                }
+                monthCal.set(Calendar.DAY_OF_MONTH, 1);
+                monthCal.set(Calendar.HOUR_OF_DAY, 0);
+                monthCal.set(Calendar.MINUTE, 0);
+                monthCal.set(Calendar.SECOND, 0);
+                monthCal.set(Calendar.MILLISECOND, 0);
+                long monthStart = monthCal.getTimeInMillis();
+
+                monthCal.set(Calendar.DAY_OF_MONTH, monthCal.getActualMaximum(Calendar.DAY_OF_MONTH));
+                monthCal.set(Calendar.HOUR_OF_DAY, 23);
+                monthCal.set(Calendar.MINUTE, 59);
+                monthCal.set(Calendar.SECOND, 59);
+                monthCal.set(Calendar.MILLISECOND, 999);
+                long monthEnd = monthCal.getTimeInMillis();
+
+                totalIncome = analyticsController.getTotalIncomeInRange(monthStart, monthEnd);
+            } else {
+                totalIncome = analyticsController.getTotalIncomeInRange(start, end);
+            }
 
             // Si el totalIncome es 0, intentar usar el ingreso mensual del perfil
             if (totalIncome == 0) {
@@ -212,9 +237,8 @@ public class AnalysisViewModel extends AndroidViewModel {
                 if (profile != null && profile.getMonthlyIncome() != null) {
                     totalIncome = profile.getMonthlyIncome();
                 }
-                if (weekly) totalIncome = totalIncome /4;
             }
-
+            if (weekly) totalIncome = totalIncome /4;
             double savings = Math.max(0, totalIncome - totalExpenses);
 
             // Obtener todos los análisis de categoría para agrupar el "Resto"

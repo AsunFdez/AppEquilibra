@@ -33,6 +33,11 @@ public class CloudSyncWorker extends ListenableWorker {
         return CallbackToFutureAdapter.getFuture(completer -> {
             CloudSyncRepository syncRepository = new CloudSyncRepository(getApplicationContext());
 
+            if (!syncRepository.isAuthenticated()) {
+                completer.set(Result.success());
+                return "FirebaseSyncFuture";
+            }
+
             syncRepository.ensureAuthenticated(new CloudSyncRepository.OnAuthCompleteListener() {
                 @Override
                 public void onSuccess(String uid) {

@@ -231,7 +231,7 @@
                     android:id="@+id/etDescription"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/example_expense"
+                    android:hint="@{viewModel.isExpense ? @string/example_expense : @string/example_income}"
                     android:background="@drawable/bg_edittext"
                     android:padding="16dp"
                     android:textSize="14sp"

@@ -37,12 +37,21 @@ public class CsvExportImportUtils {
         try (OutputStream outputStream = context.getContentResolver().openOutputStream(uri);
              OutputStreamWriter writer = new OutputStreamWriter(outputStream, StandardCharsets.UTF_8)) {
 
+            AppDatabase db = AppDatabase.getInstance(context);
+
             writer.write("type,amount,category,description,date,time,timestamp\n");
             for (Expense e : expenses) {
-                writer.write(String.format(java.util.Locale.US, "%s,%.2f,%d,\"%s\",%s,%s,%d\n",
+                String categoryName = "Comida";
+                if (e.getCategory() != null) {
+                    ExpenseCategory cat = db.expenseCategoryDao().getCategoryById(e.getCategory());
+                    if (cat != null && cat.getName() != null) {
+                        categoryName = cat.getName();
+                    }
+                }
+                writer.write(String.format(java.util.Locale.US, "%s,%.2f,\"%s\",\"%s\",%s,%s,%d\n",
                         e.getType() != null ? e.getType() : "expense",
                         e.getAmount(),
-                        e.getCategory() != null ? e.getCategory() : 1L,
+                        categoryName.replace("\"", "\"\""),
                         e.getDescription() != null ? e.getDescription().replace("\"", "\"\"") : "",
                         e.getDate() != null ? e.getDate() : "",
                         e.getTime() != null ? e.getTime() : "12:00",
@@ -95,7 +104,7 @@ public class CsvExportImportUtils {
                 if (isHeader) {
                     isHeader = false;
                     String lower = line.toLowerCase();
-                    if (lower.contains("amount") || lower.contains("tipo")) {
+                    if (lower.contains("amount") || lower.contains("tipo") || lower.contains("category")) {
                         continue;
                     }
                 }
@@ -105,15 +114,23 @@ public class CsvExportImportUtils {
                     try {
                         String type = parts[0].trim();
                         double amount = Double.parseDouble(parts[1].trim());
-                        long categoryId = Long.parseLong(parts[2].trim());
+                        String categoryIdentifier = parts[2].trim().replace("\"", "");
                         String description = parts[3].trim().replace("\"", "");
                         String date = parts[4].trim();
                         String time = parts.length > 5 && !parts[5].trim().isEmpty() ? parts[5].trim() : "12:00";
 
-                        // Validar si la categoría existe en la base de datos
-                        ExpenseCategory cat = db.expenseCategoryDao().getCategoryById(categoryId);
-                        if (cat == null) {
-                            categoryId = defaultCategoryId;
+                        long categoryId = defaultCategoryId;
+                        try {
+                            long parsedId = Long.parseLong(categoryIdentifier);
+                            ExpenseCategory catById = db.expenseCategoryDao().getCategoryById(parsedId);
+                            if (catById != null) {
+                                categoryId = parsedId;
+                            }
+                        } catch (NumberFormatException nfe) {
+                            ExpenseCategory catByName = db.expenseCategoryDao().getCategoryByName(categoryIdentifier);
+                            if (catByName != null) {
+                                categoryId = catByName.getId();
+                            }
                         }
 
                         Expense expense = new Expense(type, amount, (int)categoryId, description, date);
