@@ -154,9 +154,6 @@ public class GamificationViewModel extends AndroidViewModel {
         userXpLiveData.observeForever(userXpObserver);
     }
 
-    private Integer previousRecDays = null;
-    private Integer previousBudDays = null;
-
     /**
      * Configura la lógica de decisión para el progreso principal.
      * 1. Si los gastos semanales < 7, mostrar progreso de registros.
@@ -166,38 +163,49 @@ public class GamificationViewModel extends AndroidViewModel {
         Runnable updateLogic = () -> {
             Streak rec = recordingStreak.getValue();
             Streak bud = budgetStreak.getValue();
+            int recordingProgress = rec == null ? 0 : rec.getCurrentProgress();
+            int recordingTarget = rec == null || rec.getTargetProgress() <= 0
+                    ? 7 : rec.getTargetProgress();
+            int budgetProgress = bud == null ? 0 : bud.getCurrentProgress();
+            int budgetTarget = bud == null || bud.getTargetProgress() <= 0
+                    ? 7 : bud.getTargetProgress();
 
-            if (rec != null) {
-                int currentRec = rec.getConsecutiveDays();
-                // Detectar hito de 7 registros
-                if (previousRecDays != null && previousRecDays < 7 && currentRec == 7) {
-                    _streakMilestoneReached.postValue(new StreakMilestone(StreakMilestone.Type.RECORDING, 7));
+            String periodStart = (rec != null && rec.getPeriodStartDate() != null)
+                    ? rec.getPeriodStartDate()
+                    : Streak.getPeriodStartDate(java.time.LocalDate.now());
+
+            SharedPrefsManager prefs = SharedPrefsManager.getInstance(app);
+
+            if (recordingProgress >= recordingTarget
+                    && !prefs.hasMilestoneBeenShown(Streak.TYPE_RECORDING, periodStart)) {
+                prefs.setMilestoneShown(Streak.TYPE_RECORDING, periodStart, true);
+                _streakMilestoneReached.postValue(
+                        new StreakMilestone(StreakMilestone.Type.RECORDING, recordingTarget));
+            }
+
+            if (recordingProgress < recordingTarget) {
+                mainProgressInfo.setValue(new MainProgressInfo(
+                        app.getString(asunfdiez.com.equilibra.R.string.weekly_expenses_title),
+                        recordingProgress,
+                        recordingTarget,
+                        app.getString(asunfdiez.com.equilibra.R.string.week_progress,
+                                recordingProgress, recordingTarget)
+                ));
+            } else {
+                if (budgetProgress >= budgetTarget
+                        && !prefs.hasMilestoneBeenShown(Streak.TYPE_BUDGET, periodStart)) {
+                    prefs.setMilestoneShown(Streak.TYPE_BUDGET, periodStart, true);
+                    _streakMilestoneReached.postValue(
+                            new StreakMilestone(StreakMilestone.Type.BUDGET, budgetTarget));
                 }
-                previousRecDays = currentRec;
 
-                if (rec.getConsecutiveDays() < 7) {
-                    mainProgressInfo.setValue(new MainProgressInfo(
-                            app.getString(asunfdiez.com.equilibra.R.string.weekly_expenses_title),
-                            rec.getConsecutiveDays(),
-                            7,
-                            app.getString(asunfdiez.com.equilibra.R.string.week_progress, rec.getConsecutiveDays(), 7)
-                    ));
-                } else {
-                    int budDays = (bud != null) ? bud.getConsecutiveDays() : 0;
-                    
-                    // Detectar hito de 7 días bajo presupuesto
-                    if (previousBudDays != null && previousBudDays < 7 && budDays == 7) {
-                        _streakMilestoneReached.postValue(new StreakMilestone(StreakMilestone.Type.BUDGET, 7));
-                    }
-                    previousBudDays = budDays;
-
-                    mainProgressInfo.setValue(new MainProgressInfo(
-                            app.getString(asunfdiez.com.equilibra.R.string.weekly_budget_title),
-                            budDays,
-                            7,
-                            app.getString(asunfdiez.com.equilibra.R.string.week_budget_progress, budDays, 7)
-                    ));
-                }
+                mainProgressInfo.setValue(new MainProgressInfo(
+                        app.getString(asunfdiez.com.equilibra.R.string.weekly_budget_title),
+                        budgetProgress,
+                        budgetTarget,
+                        app.getString(asunfdiez.com.equilibra.R.string.week_budget_progress,
+                                budgetProgress, budgetTarget)
+                ));
             }
         };
 
@@ -264,20 +272,6 @@ public class GamificationViewModel extends AndroidViewModel {
                 android.util.Log.e("GamificationVM", "Error checking achievements", e);
             }
         }).start();
-    }
-
-    /**
-     * Incrementar racha de registro de gastos
-     */
-    public void recordActivity() {
-        streakController.recordActivity();
-    }
-
-    /**
-     * Incrementar racha de presupuesto
-     */
-    public void recordBudgetDay() {
-        streakController.recordBudgetDay();
     }
 
     // ===== GETTERS =====

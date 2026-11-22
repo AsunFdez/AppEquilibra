@@ -274,6 +274,14 @@ public final class SharedPrefsManager {
         return sharedPreferences.getString("pending_achievement_key", null);
     }
 
+    public boolean hasMilestoneBeenShown(String type, String periodStartDate) {
+        return sharedPreferences.getBoolean("milestone_shown_" + type + "_" + periodStartDate, false);
+    }
+
+    public void setMilestoneShown(String type, String periodStartDate, boolean shown) {
+        editor.putBoolean("milestone_shown_" + type + "_" + periodStartDate, shown).apply();
+    }
+
     /**
      * Limpia todas las preferencias (excepto onboarding)
      */

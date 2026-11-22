@@ -15,9 +15,12 @@ import androidx.lifecycle.LiveData;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.WriteBatch;
 import com.google.android.gms.tasks.Tasks;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -191,7 +194,7 @@ public class CloudSyncRepository {
                 downloadCollection(uid, "interventionLogs", InterventionLog.class);
         List<SavingGoal> savingGoals =
                 downloadCollection(uid, "savingGoals", SavingGoal.class);
-        List<Streak> streaks = downloadCollection(uid, "streaks", Streak.class);
+        List<Streak> streaks = downloadStreaks(uid);
         List<UserXP> userXpRecords = downloadCollection(uid, "userXP", UserXP.class);
         List<XPAuditLog> xpAuditLogs =
                 downloadCollection(uid, "xpAuditLogs", XPAuditLog.class);
@@ -232,7 +235,19 @@ public class CloudSyncRepository {
             }
             for (Streak streak : streaks) {
                 streak.setUserId(localUserId);
-                dbLocal.streakDao().insertStreak(streak);
+                Streak localStreak = dbLocal.streakDao()
+                        .getStreakByTypeAndPeriodSync(
+                                localUserId, streak.getType(), streak.getPeriodStartDate());
+                if (localStreak == null) {
+                    streak.setId(0);
+                    long localId = dbLocal.streakDao().insertStreak(streak);
+                    if (localId != -1) {
+                        streak.setId(localId);
+                    }
+                } else {
+                    mergeStreakProgress(localStreak, streak);
+                    dbLocal.streakDao().updateStreak(localStreak);
+                }
             }
             for (UserXP userXP : userXpRecords) {
                 userXP.setUserId(localUserId);
@@ -270,6 +285,99 @@ public class CloudSyncRepository {
                 expense.setCategory(null);
             }
         }
+
+    }
+
+    private List<Streak> downloadStreaks(String uid) throws Exception {
+        com.google.firebase.firestore.QuerySnapshot snapshot = Tasks.await(
+                db.collection("users").document(uid).collection("streaks").get());
+        List<Streak> streaks = new ArrayList<>();
+        for (DocumentSnapshot document : snapshot.getDocuments()) {
+            Streak streak = document.toObject(Streak.class);
+            if (streak == null) {
+                continue;
+            }
+
+            if (!Streak.TYPE_RECORDING.equals(streak.getType())
+                    && !Streak.TYPE_BUDGET.equals(streak.getType())) {
+                Log.w(TAG, "Ignoring streak with unsupported type in document " + document.getId());
+                continue;
+            }
+
+            Object progress = document.get("currentProgress");
+            if (!(progress instanceof Number)) {
+                progress = document.get("consecutiveDays");
+            }
+            if (progress instanceof Number) {
+                streak.setCurrentProgress(((Number) progress).intValue());
+            }
+
+            String lastActivityDate = document.getString("lastQualifyingActivityDate");
+            if (lastActivityDate == null) {
+                lastActivityDate = document.getString("lastActivityDate");
+                streak.setLastQualifyingActivityDate(lastActivityDate);
+            }
+            if (streak.getPeriodStartDate() == null) {
+                String periodReference = lastActivityDate;
+                if (periodReference == null) {
+                    periodReference = document.getString("startDate");
+                }
+                LocalDate referenceDate = periodReference == null
+                        ? LocalDate.now() : LocalDate.parse(periodReference);
+                streak.setPeriodStartDate(Streak.getPeriodStartDate(referenceDate));
+            }
+            boolean hasPeriodInCloud = document.getString("periodStartDate") != null;
+            boolean hasCurrentProgressInCloud = document.contains("currentProgress");
+            if (streak.getTargetProgress() <= 0) {
+                streak.setTargetProgress(7);
+            }
+            streak.setActive(streak.getPeriodStartDate()
+                    .equals(Streak.getPeriodStartDate(LocalDate.now())));
+            if (!hasPeriodInCloud && !hasCurrentProgressInCloud
+                    && streak.getCurrentProgress() <= 0 && streak.getMaxStreakRecord() <= 0) {
+                continue;
+            }
+            streaks.add(streak);
+        }
+        return streaks;
+    }
+
+    private static void mergeStreakProgress(Streak localStreak, Streak remoteStreak) {
+        int dateComparison = compareDates(
+                remoteStreak.getLastQualifyingActivityDate(),
+                localStreak.getLastQualifyingActivityDate());
+        if (dateComparison > 0) {
+            long localId = localStreak.getId();
+            remoteStreak.setId(localId);
+            remoteStreak.setUserId(localStreak.getUserId());
+            copyStreakState(remoteStreak, localStreak);
+        }
+        localStreak.setCurrentProgress(Math.max(
+                localStreak.getCurrentProgress(), remoteStreak.getCurrentProgress()));
+        localStreak.setTargetProgress(Math.max(
+                localStreak.getTargetProgress(), remoteStreak.getTargetProgress()));
+        localStreak.setMaxStreakRecord(Math.max(
+                localStreak.getMaxStreakRecord(), remoteStreak.getMaxStreakRecord()));
+        localStreak.setActive(localStreak.getPeriodStartDate()
+                .equals(Streak.getPeriodStartDate(LocalDate.now())));
+    }
+
+    private static void copyStreakState(Streak source, Streak target) {
+        target.setId(source.getId());
+        target.setUserId(source.getUserId());
+        target.setType(source.getType());
+        target.setPeriodStartDate(source.getPeriodStartDate());
+        target.setLastQualifyingActivityDate(source.getLastQualifyingActivityDate());
+        target.setActive(source.isActive());
+        target.setCurrentProgress(source.getCurrentProgress());
+        target.setTargetProgress(source.getTargetProgress());
+        target.setMaxStreakRecord(source.getMaxStreakRecord());
+    }
+
+    private static int compareDates(String left, String right) {
+        if (left == null) return right == null ? 0 : -1;
+        if (right == null) return 1;
+        return left.compareTo(right);
     }
 
     public void pushAllSync(String uid) throws Exception {
@@ -359,7 +467,8 @@ public class CloudSyncRepository {
      */
     public void syncStreaksSync(String uid) throws Exception {
         List<Streak> streaks = AppDatabase.getInstance(context).streakDao().getAllStreaks();
-        uploadCollection(uid, "streaks", streaks, item -> String.valueOf(item.getId()));
+        uploadCollection(uid, "streaks", streaks,
+                item -> item.getType() + "_" + item.getPeriodStartDate());
     }
 
     /**

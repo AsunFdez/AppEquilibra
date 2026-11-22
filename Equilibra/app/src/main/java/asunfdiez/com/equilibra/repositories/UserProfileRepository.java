@@ -179,6 +179,13 @@ public class UserProfileRepository {
         executorService.execute(userProfileDao::incrementWeekProgress);
     }
 
+    /**
+     * Incrementa el progreso semanal antes de regresar. Debe invocarse desde un hilo de trabajo.
+     */
+    public void incrementWeekProgressSync() {
+        userProfileDao.incrementWeekProgress();
+    }
+
 
     public double getUserMonthlyIncome() {
         return userProfileDao.getUserMonthlyIncome();

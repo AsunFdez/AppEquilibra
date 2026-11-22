@@ -3,6 +3,7 @@ package asunfdiez.com.equilibra.controllers;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 
 import androidx.annotation.Nullable;
 
@@ -42,6 +43,7 @@ import asunfdiez.com.equilibra.repositories.UserProfileRepository;
  * Actúa como el orquestador principal de la actividad económica del usuario.</p>
  */
 public class ExpenseController {
+    private static final String TAG = "ExpenseController";
 
     // Repositorio principal para la gestión de transacciones
     private final ExpenseRepository expenseRepository;
@@ -77,26 +79,49 @@ public class ExpenseController {
      * Guarda un nuevo gasto o actualiza uno existente
      */
     public void saveExpense(Expense expense) {
-        executor.execute(()-> {
-            if (expense.getId() == 0) {
-                expenseRepository.insertExpenseSync(expense);
-                // Incrementar el contador de la semana solo si es nuevo y es un gasto (no ingreso)
-                if (expense.isExpense()) {
-                    userProfileRepository.incrementWeekProgress();
-                }
-            } else {
-                expenseRepository.updateExpensesSync(expense);
+        executor.execute(() -> saveExpenseSync(expense));
+    }
+
+    /**
+     * Persiste un gasto o una actualización en el hilo de trabajo que invoque el método.
+     */
+    public void saveExpenseSync(Expense expense) {
+        if (expense.getId() == 0) {
+            expenseRepository.insertExpenseSync(expense);
+            if (expense.isExpense()) {
+                userProfileRepository.incrementWeekProgressSync();
+                recordExpenseStreak(expense);
             }
-            checkAchievements();
-        });
+        } else {
+            Expense previousExpense = expenseRepository.getExpenseById(expense.getId());
+            UserProfile currentUser = userProfileRepository.getUserProfileSync();
+            expenseRepository.updateExpensesSync(expense);
+            if (previousExpense != null && currentUser != null
+                    && previousExpense.getUserId() == currentUser.getId()) {
+                if (previousExpense.isExpense()) {
+                    decrementExpenseStreak(previousExpense);
+                }
+                if (expense.isExpense()) {
+                    recordExpenseStreak(expense);
+                }
+            }
+        }
+        checkAchievementsSync();
     }
 
     public long insertExpenseSync(Expense expense) {
         long id = expenseRepository.insertExpenseSync(expense);
         if (expense.isExpense()) {
-            userProfileRepository.incrementWeekProgress();
+            userProfileRepository.incrementWeekProgressSync();
+            recordExpenseStreak(expense);
         }
+        checkAchievementsSync();
         return id;
+    }
+
+    public void checkAchievementsSync() {
+        AchievementController achievementCtrl = new AchievementController(context);
+        achievementCtrl.checkAndUnlockAchievementsSync();
     }
 
     /**
@@ -110,7 +135,7 @@ public class ExpenseController {
             // Decrementar el contador de la semana si era un gasto (opcional, según lógica de negocio)
             if (expense.isExpense()) {
                 userProfileRepository.decrementWeekProgress();
-                streakController.decrementActivity();
+                decrementExpenseStreak(expense);
             }
             if (onComplete != null) {
                 mainHandler.post(onComplete);
@@ -129,6 +154,22 @@ public class ExpenseController {
 
     public ExpenseWithCategory getExpenseWithCategoryById(long expenseId) {
         return expenseRepository.getExpenseWithCategoryById(expenseId);
+    }
+
+    private void recordExpenseStreak(Expense expense) {
+        try {
+            streakController.recordExpenseActivity(expense.getUserId(), expense.getTimestamp());
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Expense was saved but its streak could not be updated", e);
+        }
+    }
+
+    private void decrementExpenseStreak(Expense expense) {
+        try {
+            streakController.decrementActivity(expense.getUserId(), expense.getTimestamp());
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Expense was removed or edited but its streak could not be updated", e);
+        }
     }
 
     /**

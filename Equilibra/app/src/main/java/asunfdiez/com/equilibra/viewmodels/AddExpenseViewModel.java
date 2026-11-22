@@ -435,7 +435,7 @@ public class AddExpenseViewModel extends AndroidViewModel {
         String desc = description.getValue();
         Boolean isExpenseValue = isExpense.getValue();
 
-        if (amount == null) {
+        if (amount == null || amount.isEmpty()) {
             errorMessage.setValue(getApplication().getString(R.string.complete_all_fields));
             return;
         }
@@ -457,8 +457,15 @@ public class AddExpenseViewModel extends AndroidViewModel {
             expense.setTime(sdfTime.format( (calendar != null) ? calendar.getTime() : null ));
             expense.setTimestamp( (calendar!=null) ? calendar.getTimeInMillis() : null );
 
-            expenseController.saveExpense(expense);
-            expenseSaved.postValue(true);
+            executor.execute(() -> {
+                try {
+                    expenseController.saveExpenseSync(expense);
+                    expenseSaved.postValue(true);
+                } catch (RuntimeException e) {
+                    Log.e("AddExpenseViewModel", "Error al guardar gasto", e);
+                    errorMessage.postValue(getApplication().getString(R.string.saving_expense_error));
+                }
+            });
 
         } catch (NumberFormatException e) {
             errorMessage.setValue(getApplication().getString(R.string.invalid_input_number));
@@ -552,5 +559,9 @@ public class AddExpenseViewModel extends AndroidViewModel {
 
     public void consumeExpenseSavedEvent() {
         expenseSaved.setValue(null);
+    }
+
+    public void consumeErrorMessage() {
+        errorMessage.setValue(null);
     }
 }

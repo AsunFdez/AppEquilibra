@@ -94,8 +94,8 @@ public final class Constants {
     // DATABASE CONSTANTS
     // ========================================
     public static final String DATABASE_NAME = "equilibra.db";
-    public static final int DATABASE_VERSION = 16;
-    public static final int DATABASE_PREVIOUS_VERSION = 15;
+    public static final int DATABASE_VERSION = 18;
+    public static final int DATABASE_PREVIOUS_VERSION = 17;
 
     //Tabla UserProfile
     public static final String TABLE_USER_PROFILE = "user_profile";
@@ -177,9 +177,11 @@ public final class Constants {
     public static final String TABLE_STREAK = "streak";
     public static final String COLUMN_STREAK_ID = "id";
     public static final String COLUMN_STREAK_USER_ID = "userId";
-    public static final String COLUMN_STREAK_CONSECUTIVE_DAYS = "consecutiveDays";
-    public static final String COLUMN_STREAK_START_DATE = "startDate";
-    public static final String COLUMN_STREAK_LAST_ACTIVITY_DATE = "lastActivityDate";
+    public static final String COLUMN_STREAK_CURRENT_PROGRESS = "currentProgress";
+    public static final String COLUMN_STREAK_PERIOD_START_DATE = "periodStartDate";
+    public static final String COLUMN_STREAK_LAST_QUALIFYING_ACTIVITY_DATE =
+            "lastQualifyingActivityDate";
+    public static final String COLUMN_STREAK_TARGET_PROGRESS = "targetProgress";
     public static final String COLUMN_STREAK_MAX_RECORD = "maxStreakRecord";
     public static final String COLUMN_STREAK_IS_ACTIVE = "isActive";
 

@@ -24,6 +24,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
+            android:baselineAligned="false"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -64,7 +65,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:alpha="0.8"
-                        android:text='@{@string/day_count(user.dayCount)}'
+                        android:text='@{user.dayCount > 1 ? @string/days_count(user.dayCount): @string/day_count(user.dayCount)}'
                         android:textColor="@android:color/white"
                         android:textSize="14sp" />
                 </LinearLayout>

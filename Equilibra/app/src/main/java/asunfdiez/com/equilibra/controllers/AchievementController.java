@@ -130,6 +130,66 @@ public class AchievementController {
         });
     }
 
+    public void checkAndUnlockAchievementsSync() {
+        try {
+            checkExpenseCountAchievementsSync();
+            checkStreakAchievements();
+            checkBudgetAchievements();
+            checkCategoryAchievements();
+            checkSavingsAchievements();
+            Log.d(TAG, "Achievements checked successfully (sync)");
+        } catch (Exception e) {
+            Log.e(TAG, "Error checking achievements sync: " + e.getMessage(), e);
+        }
+    }
+
+    private void checkExpenseCountAchievementsSync() {
+        int totalExpenses = expenseRepository.getTotalExpenseCount();
+        if (totalExpenses >= 1) {
+            unlockAchievementIfNotUnlockedSync(Constants.ACHIEVEMENT_FIRST_EXPENSE);
+        }
+        if (totalExpenses >= 10) {
+            unlockAchievementIfNotUnlockedSync(Constants.ACHIEVEMENT_10_EXPENSES);
+        }
+        if (totalExpenses >= 50) {
+            unlockAchievementIfNotUnlockedSync(Constants.ACHIEVEMENT_50_EXPENSES);
+        }
+        if (totalExpenses >= 100) {
+            unlockAchievementIfNotUnlockedSync(Constants.ACHIEVEMENT_100_EXPENSES);
+        }
+        if (totalExpenses >= 500) {
+            unlockAchievementIfNotUnlockedSync(Constants.ACHIEVEMENT_500_EXPENSES);
+        }
+    }
+
+    private void unlockAchievementIfNotUnlockedSync(String achievementKey) {
+        try {
+            boolean isUnlocked = achievementRepository.isAchievementUnlocked(achievementKey);
+
+            if (!isUnlocked) {
+                long timestamp = System.currentTimeMillis();
+                achievementRepository.unlockAchievementSync(achievementKey, timestamp);
+
+                Achievement achievement = achievementRepository.getAchievementByKey(achievementKey);
+                if (achievement != null) {
+                    AchievementRepository.newlyUnlockedAchievement.postValue(achievement);
+                    SharedPrefsManager.getInstance(context).setPendingAchievementKey(achievement.getKey());
+
+                    UserProfile user = userProfileRepository.getUserProfileSync();
+                    if (user != null) {
+                        new UserXPRepository(context).addXp(user.getId(), achievement.getPoints(), "Logro desbloqueado: " + achievement.getTitle());
+                        new UserXPRepository(context).incrementAchievementsUnlocked(user.getId());
+                    }
+
+                    NotificationManager.sendAchievementNotification(context, achievement);
+                    Log.d(TAG, "Achievement unlocked (sync): " + achievementKey);
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error unlocking achievement sync: " + achievementKey, e);
+        }
+    }
+
 
     /**
      * Logros por cantidad de gastos registrados

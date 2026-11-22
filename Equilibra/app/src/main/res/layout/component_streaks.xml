@@ -97,13 +97,13 @@
                             android:textSize="12sp" />
                     </LinearLayout>
 
-                    <!-- Contador de días -->
+                    <!-- Gastos registrados esta semana -->
                     <com.google.android.material.chip.Chip
                         android:id="@+id/recordingStreakChip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:clickable="false"
-                        android:text="@{gamificationViewModel.recordingStreak.consecutiveDays + @string/days_short}"
+                        android:text="@{gamificationViewModel.recordingStreak.currentProgress + @string/expenses_short}"
                         android:textColor="@android:color/white"
                         android:textSize="13sp"
                         android:textStyle="bold"
@@ -111,7 +111,7 @@
                         app:chipIcon="@drawable/ic_fea_lightbulb"
                         app:chipIconSize="18dp"
                         app:chipIconTint="@android:color/white"
-                        app:streakDays="@{gamificationViewModel.recordingStreak.consecutiveDays}"
+                        app:streakProgressValue="@{gamificationViewModel.recordingStreak.currentProgress}"
                         app:chipPopIn="@{gamificationViewModel.recordingStreak}"
                         tools:text="45 d" />
                 </LinearLayout>
@@ -124,9 +124,10 @@
                     android:layout_height="6dp"
                     android:indeterminate="false"
                     android:max="100"
-                    android:progress="@{Math.min((gamificationViewModel.recordingStreak.consecutiveDays % 30) * 3, 100)}"
+                    android:progress="@{Math.min(gamificationViewModel.recordingStreak.currentProgress * 100 / Math.max(gamificationViewModel.recordingStreak.targetProgress, 1), 100)}"
                     android:progressDrawable="@drawable/progress_streak_recording"
-                    app:streakProgress="@{gamificationViewModel.recordingStreak.consecutiveDays}"
+                    app:streakProgress="@{gamificationViewModel.recordingStreak.currentProgress}"
+                    app:streakTarget="@{gamificationViewModel.recordingStreak.targetProgress}"
                     android:layout_marginStart="48dp"
                     android:layout_marginTop="8dp" />
 
@@ -135,7 +136,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="end"
-                    android:text="@{@string/streak_goal_30(Math.min(gamificationViewModel.recordingStreak.consecutiveDays, 30))}"
+                    android:text="@{@string/streak_goal_progress(gamificationViewModel.recordingStreak.currentProgress, gamificationViewModel.recordingStreak.targetProgress)}"
                     android:textColor="@color/gray_600"
                     android:textSize="11sp"
                     android:layout_marginTop="4dp"
@@ -210,7 +211,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:clickable="false"
-                        android:text="@{gamificationViewModel.budgetStreak.consecutiveDays + @string/days_short}"
+                        android:text="@{gamificationViewModel.budgetStreak.currentProgress + @string/days_short}"
                         android:textColor="@android:color/white"
                         android:textSize="13sp"
                         android:textStyle="bold"
@@ -218,7 +219,7 @@
                         app:chipIcon="@drawable/ic_ach_target"
                         app:chipIconSize="18dp"
                         app:chipIconTint="@android:color/white"
-                        app:streakDays="@{gamificationViewModel.budgetStreak.consecutiveDays}"
+                        app:streakProgressValue="@{gamificationViewModel.budgetStreak.currentProgress}"
                         app:chipPopIn="@{gamificationViewModel.budgetStreak}"
                         tools:text="12 d" />
                 </LinearLayout>
@@ -231,9 +232,10 @@
                     android:layout_height="6dp"
                     android:indeterminate="false"
                     android:max="100"
-                    android:progress="@{Math.min((gamificationViewModel.budgetStreak.consecutiveDays % 30) * 3, 100)}"
+                    android:progress="@{Math.min(gamificationViewModel.budgetStreak.currentProgress * 100 / Math.max(gamificationViewModel.budgetStreak.targetProgress, 1), 100)}"
                     android:progressDrawable="@drawable/progress_streak_budget"
-                    app:streakProgress="@{gamificationViewModel.budgetStreak.consecutiveDays}"
+                    app:streakProgress="@{gamificationViewModel.budgetStreak.currentProgress}"
+                    app:streakTarget="@{gamificationViewModel.budgetStreak.targetProgress}"
                     android:layout_marginStart="48dp"
                     android:layout_marginTop="8dp" />
 
@@ -242,7 +244,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="end"
-                    android:text="@{@string/streak_goal_30(Math.min(gamificationViewModel.budgetStreak.consecutiveDays, 30))}"
+                    android:text="@{@string/streak_goal_progress(gamificationViewModel.budgetStreak.currentProgress, gamificationViewModel.budgetStreak.targetProgress)}"
                     android:textColor="@color/gray_600"
                     android:textSize="11sp"
                     android:layout_marginTop="4dp"

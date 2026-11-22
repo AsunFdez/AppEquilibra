@@ -676,8 +676,7 @@ graph TD
   - `getActiveBudget()` - Recupera el presupuesto activo
   - `updateCurrency()` - Cambia la moneda del presupuesto
   - `setBudgetEnabled()` - Activa o desactiva el presupuesto
-  - `checkDailyBudgetStreak()` - Verifica si el usuario mantiene racha de presupuesto
-  - `recordBudgetDay()` - Registra el cumplimiento del presupuesto diario
+  - `checkDailyBudgetStreak()` - Registra el día anterior solo si hubo gastos y el total no superó el límite; los días sin gastos no cuentan
 
 #### AnalyticsController.java
 - **Ubicación:** `/AnalyticsController.java`
@@ -712,12 +711,10 @@ graph TD
   - `getStreakByType()` - Obtiene la racha de un tipo concreto
   - `getStreakByTypeSync()` - Versión síncrona
   - `updateStreak()` - Actualiza una racha
-  - `recordActivity()` - Registra actividad del usuario
+  - `recordExpenseActivity()` - Registra un gasto en el periodo semanal correspondiente
   - `decrementActivity()` - Descuenta actividad si se elimina un gasto
-  - `recordBudgetDay()` - Registra día cumplido de presupuesto
-  - `resetWeeklyStreaks()` - Reinicia rachas semanales
-  - `ensureStreaksExist()` - Verifica que existan rachas básicas
-  - `initializeDefaultStreaks()` - Inicializa las rachas por defecto
+  - `resetWeeklyStreaks()` - Archiva los periodos semanales anteriores
+  - Las filas se crean al registrarse actividad, no al crear el perfil
 
 ### **3. MODELS (20 archivos)**
 
@@ -804,11 +801,15 @@ graph TD
   - `id`
   - `userId`
   - `type`
-  - `consecutiveDays`
-  - `startDate`
-  - `lastActivityDate`
+  - `currentProgress`
+  - `targetProgress`
+  - `periodStartDate`
+  - `lastQualifyingActivityDate`
   - `maxStreakRecord`
   - `isActive`
+- Cada registro representa un tipo de racha y una semana; el índice único es `(userId, type, periodStartDate)`.
+- `recording` cuenta gastos; `budget` cuenta días consecutivos con gastos bajo presupuesto. Una fecha sin gastos no incrementa la racha de presupuesto.
+- Solo se persisten semanas con actividad. Al avanzar de semana, las filas anteriores se conservan como inactivas.
 - **Tipos principales:**
   - `TYPE_RECORDING`
   - `TYPE_BUDGET`
@@ -1077,11 +1078,11 @@ graph TD
 - **Ubicación:** `/database/AppDatabase.java`
 - **Tecnología:** Room Database (SQLite local)
 - **Base de datos:** `equilibra.db`
-- **Versión:** `14`
+- **Versión:** `18`
 - **Propósito:** Centraliza toda la persistencia local de la aplicación y define las entidades y DAOs principales.
 - **Características:**
   - Patrón Singleton para una única instancia global
-  - Inicializa datos básicos de categorías, logros, alternativas y rachas al primer arranque
+  - Inicializa datos básicos de categorías, logros y alternativas al primer arranque; las rachas se crean al registrarse actividad
   - Usa `TypeConverters` para convertir tipos no nativos
 
 
@@ -1112,6 +1113,7 @@ graph TD
 #### Funcionalidad actual
 - Persistencia local con Room en vez de `SQLiteOpenHelper`
 - Relaciones con claves foráneas para perfil, categorías, presupuestos y logros
+- Índice único por usuario, tipo y semana; la migración conserva el historial semanal disponible y deduplica filas de la misma semana
 - Índices para búsquedas eficientes y unicidad de elementos clave
 - Separación clara entre entidades, DAO y lógica de negocio
 - Preparado para sincronización con la nube y recuperación de datos del usuario

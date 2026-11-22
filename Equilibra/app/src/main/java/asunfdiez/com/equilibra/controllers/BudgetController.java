@@ -5,6 +5,7 @@ import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 
+import java.time.LocalDate;
 import java.util.Calendar;
 import java.util.List;
 
@@ -17,7 +18,6 @@ import asunfdiez.com.equilibra.repositories.ExpenseRepository;
 import asunfdiez.com.equilibra.repositories.StreakRepository;
 import asunfdiez.com.equilibra.repositories.UserProfileRepository;
 import asunfdiez.com.equilibra.utils.Constants;
-import asunfdiez.com.equilibra.utils.DateUtils;
 
 /**
  * Controlador que orquesta las operaciones relacionadas con el presupuesto del usuario.
@@ -84,9 +84,8 @@ public class BudgetController {
     }
 
     /**
-     * Verifica si el usuario se mantiene dentro del presupuesto diario
-     * Si es un nuevo día y se mantuvo dentro del presupuesto del día anterior,
-     * registra la racha de presupuesto
+     * Evalúa el gasto del día anterior de forma idempotente para actualizar la racha.
+     * Los días sin gastos no cuentan como días bajo presupuesto.
      */
     public void checkDailyBudgetStreak() {
         new Thread(() -> {
@@ -94,18 +93,12 @@ public class BudgetController {
                 UserProfile profile = userProfileRepository.getUserProfileSync();
                 if (profile == null) return;
 
-                // Verificar si es un nuevo día
-                if (!DateUtils.isNewDay(profile.getLastConnectionTimestamp())) {
-                    return; // No es un nuevo día, no hacer nada
-                }
-
-                // Es un nuevo día - verificar si el usuario se mantuvo dentro del presupuesto ayer
                 Budget budget = budgetRepository.getActiveBudgetSync();
                 if (budget == null || budget.getDailyBudget() <= 0) {
                     return; // No hay presupuesto diario configurado
                 }
 
-                // Obtener gastos del día anterior
+                LocalDate yesterday = LocalDate.now().minusDays(1);
                 Calendar yesterdayStart = Calendar.getInstance();
                 yesterdayStart.add(Calendar.DAY_OF_YEAR, -1);
                 yesterdayStart.set(Calendar.HOUR_OF_DAY, 0);
@@ -123,40 +116,23 @@ public class BudgetController {
                 List<Expense> yesterdayExpenses =
                         expenseRepository.getExpensesInRange(yesterdayStart.getTimeInMillis(), yesterdayEnd.getTimeInMillis());
 
-                // Calcular gastos del día anterior
                 double totalYesterday = 0;
+                boolean hasExpenses = false;
                 for (Expense expense : yesterdayExpenses) {
                     if (Constants.TYPE_EXPENSE.equals(expense.getType())) {
                         totalYesterday += expense.getAmount();
+                        hasExpenses = true;
                     }
                 }
 
-                // Si se mantuvo dentro del presupuesto, registrar la racha
-                if (totalYesterday <= budget.getDailyBudget()) {
-                    recordBudgetDay(profile);
-                }
+                streakRepository.recordBudgetResult(
+                        profile.getId(),
+                        yesterday,
+                        hasExpenses,
+                        hasExpenses && totalYesterday <= budget.getDailyBudget());
 
             } catch (Exception e) {
                 Log.e("BudgetController", "Error checking daily budget streak", e);
-            }
-        }).start();
-    }
-
-    /**
-     * Incrementar racha de presupuesto
-     */
-    public void recordBudgetDay(UserProfile user) {
-        new Thread(() -> {
-            try {
-                if (user != null) {
-                    Streak streak = streakRepository.getStreakByTypeSync(user.getId(), Streak.TYPE_BUDGET);
-                    if (streak != null) {
-                        streak.recordActivity();
-                        streakRepository.updateStreak(streak);
-                    }
-                }
-            } catch (Exception e) {
-                Log.e("BudgetController", "Error recording budget day", e);
             }
         }).start();
     }

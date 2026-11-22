@@ -108,6 +108,10 @@ public class AchievementRepository {
         });
     }
 
+    public void unlockAchievementSync(String achievementKey, long timestamp) {
+        achievementDao.unlockAchievement(achievementKey, timestamp);
+    }
+
     /**
      * Obtiene un logro por su clave
      * @param achievementKey Clave del logro

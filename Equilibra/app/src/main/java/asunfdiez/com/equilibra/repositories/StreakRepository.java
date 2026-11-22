@@ -5,6 +5,7 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 
+import java.time.LocalDate;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -16,13 +17,11 @@ import asunfdiez.com.equilibra.models.Streak;
  * Repositorio dedicado a la gestión y persistencia de las rachas de uso del usuario.
  *
  * <p>Se encarga de abstraer las operaciones de acceso a datos para las rachas,
- * permitiendo su consulta reactiva por tipo y asegurando que los contadores
- * de días consecutivos se almacenen correctamente en la base de datos local.</p>
+ * permitiendo consultar y persistir el historial semanal en la base de datos local.</p>
  */
 public class StreakRepository {
 
-    private final Context context;
-
+    private final AppDatabase database;
     // DAO para la gestión de las rachas en la base de datos Room
     private final StreakDao streakDAO;
 
@@ -33,8 +32,12 @@ public class StreakRepository {
      * Constructor que inicializa el repositorio de rachas.
      */
     public StreakRepository(@NonNull Context context) {
-        this.context = context;
-        this.streakDAO =  AppDatabase.getInstance(context).streakDao();
+        this(AppDatabase.getInstance(context));
+    }
+
+    StreakRepository(@NonNull AppDatabase database) {
+        this.database = database;
+        this.streakDAO = database.streakDao();
         this.executorService = Executors.newSingleThreadExecutor();
     }
 
@@ -45,7 +48,8 @@ public class StreakRepository {
      * @return LiveData con la racha
      */
     public LiveData<Streak> getStreakByType(long userId, String type) {
-        return streakDAO.getStreakByType(userId, type);
+        return streakDAO.getStreakByTypeAndPeriod(
+                userId, type, Streak.getPeriodStartDate(LocalDate.now()));
     }
 
     /**
@@ -56,7 +60,13 @@ public class StreakRepository {
      * @return Streak o null
      */
     public Streak getStreakByTypeSync(long userId, String type) {
-        return streakDAO.getStreakByTypeSync(userId, type);
+        return streakDAO.getStreakByTypeAndPeriodSync(
+                userId, type, Streak.getPeriodStartDate(LocalDate.now()));
+    }
+
+    public Streak getStreakByTypeAndPeriodSync(
+            long userId, String type, @NonNull String periodStartDate) {
+        return streakDAO.getStreakByTypeAndPeriodSync(userId, type, periodStartDate);
     }
 
     /**
@@ -66,6 +76,133 @@ public class StreakRepository {
      */
     public long insertStreak(@NonNull Streak streak) {
         return streakDAO.insertStreak(streak);
+    }
+
+    /**
+     * Registra una actividad y crea la racha de registro si aún no existe.
+     */
+    public Streak recordExpenseActivity(long userId) {
+        return recordExpenseActivity(userId, LocalDate.now());
+    }
+
+    public Streak recordExpenseActivity(long userId, @NonNull LocalDate activityDate) {
+        return recordActivityStreak(userId, Streak.TYPE_RECORDING, activityDate);
+    }
+
+    public void decrementExpenseActivity(long userId, @NonNull LocalDate activityDate) {
+        String periodStartDate = Streak.getPeriodStartDate(activityDate);
+        database.runInTransaction(() -> {
+            Streak streak = streakDAO.getStreakByTypeAndPeriodSync(
+                    userId, Streak.TYPE_RECORDING, periodStartDate);
+            if (streak != null) {
+                streak.decrementProgress();
+                streakDAO.updateStreak(streak);
+            }
+        });
+    }
+
+    /**
+     * Registra un día de presupuesto y crea la racha si aún no existe.
+     */
+    public Streak recordBudgetActivity(long userId) {
+        return recordBudgetActivity(userId, LocalDate.now());
+    }
+
+    public Streak recordBudgetActivity(long userId, @NonNull LocalDate activityDate) {
+        return recordBudgetResult(userId, activityDate, true, true);
+    }
+
+    public Streak recordBudgetResult(
+            long userId,
+            @NonNull LocalDate activityDate,
+            boolean hasExpenses,
+            boolean withinBudget) {
+        Streak[] updatedStreak = new Streak[1];
+        String periodStartDate = Streak.getPeriodStartDate(activityDate);
+        String currentPeriodStartDate = Streak.getPeriodStartDate(LocalDate.now());
+        database.runInTransaction(() -> {
+            streakDAO.archiveExpiredPeriods(userId, currentPeriodStartDate);
+            Streak streak = streakDAO.getStreakByTypeAndPeriodSync(
+                    userId, Streak.TYPE_BUDGET, periodStartDate);
+            if (!hasExpenses && streak == null) {
+                return;
+            }
+            if (streak == null) {
+                streak = createStreak(userId, Streak.TYPE_BUDGET, periodStartDate,
+                        currentPeriodStartDate.equals(periodStartDate));
+            }
+
+            if (hasExpenses && withinBudget) {
+                streak.recordQualifyingBudgetDay(activityDate);
+            } else {
+                streak.breakBudgetSequence();
+            }
+            streak.setActive(currentPeriodStartDate.equals(periodStartDate));
+            persistStreak(streak);
+            updatedStreak[0] = streak;
+        });
+        return updatedStreak[0];
+    }
+
+    private Streak recordActivityStreak(
+            long userId, String type, @NonNull LocalDate activityDate) {
+        Streak[] updatedStreak = new Streak[1];
+        String periodStartDate = Streak.getPeriodStartDate(activityDate);
+        String currentPeriodStartDate = Streak.getPeriodStartDate(LocalDate.now());
+        database.runInTransaction(() -> {
+            streakDAO.archiveExpiredPeriods(userId, currentPeriodStartDate);
+            Streak streak = streakDAO.getStreakByTypeAndPeriodSync(
+                    userId, type, periodStartDate);
+            if (streak == null) {
+                streak = createStreak(
+                        userId, type, periodStartDate,
+                        currentPeriodStartDate.equals(periodStartDate));
+            }
+
+            streak.incrementProgress(activityDate);
+            streak.setActive(currentPeriodStartDate.equals(periodStartDate));
+            persistStreak(streak);
+            updatedStreak[0] = streak;
+        });
+        return updatedStreak[0];
+    }
+
+    private Streak createStreak(
+            long userId, String type, String periodStartDate, boolean activePeriod) {
+        Streak streak = new Streak();
+        streak.setUserId(userId);
+        streak.setType(type);
+        streak.setPeriodStartDate(periodStartDate);
+        streak.setTargetProgress(7);
+        streak.setActive(activePeriod);
+        return streak;
+    }
+
+    private void persistStreak(Streak streak) {
+        if (streak.getId() == 0) {
+            long id = streakDAO.insertStreak(streak);
+            if (id == -1) {
+                Streak existing = streakDAO.getStreakByTypeAndPeriodSync(
+                        streak.getUserId(), streak.getType(), streak.getPeriodStartDate());
+                if (existing == null) {
+                    throw new IllegalStateException("Unable to create the streak period");
+                }
+                existing.setCurrentProgress(streak.getCurrentProgress());
+                existing.setLastQualifyingActivityDate(streak.getLastQualifyingActivityDate());
+                existing.setTargetProgress(streak.getTargetProgress());
+                existing.setMaxStreakRecord(streak.getMaxStreakRecord());
+                existing.setActive(streak.isActive());
+                streakDAO.updateStreak(existing);
+            } else {
+                streak.setId(id);
+            }
+        } else {
+            streakDAO.updateStreak(streak);
+        }
+    }
+
+    public void archiveExpiredPeriods(long userId, @NonNull String currentPeriodStartDate) {
+        streakDAO.archiveExpiredPeriods(userId, currentPeriodStartDate);
     }
 
     /**
@@ -85,13 +222,13 @@ public class StreakRepository {
     }
 
     /**
-     * Resetear racha del usuario en background.
+     * Archivar la racha del periodo actual sin borrar su progreso histórico.
      * @param userId ID del usuario
      * @param type Tipo de racha a resetear
      */
     public void resetStreak(long userId, String type) {
         executorService.execute(() -> {
-            Streak streak = streakDAO.getStreakByTypeSync(userId, type);
+            Streak streak = getStreakByTypeSync(userId, type);
             if (streak != null) {
                 streak.reset();
                 streakDAO.updateStreak(streak);

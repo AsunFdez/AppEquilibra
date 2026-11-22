@@ -42,7 +42,7 @@ import asunfdiez.com.equilibra.utils.Constants;
  * <p>Define todas las entidades que componen el esquema de persistencia local y 
  * proporciona los métodos abstractos para acceder a sus respectivos DAO. Implementa
  * el patrón Singleton para garantizar una única instancia de la base de datos y 
- * gestiona la inicialización de datos de configuración (categorías, logros, alternativas, rachas) en la
+ * gestiona la inicialización de datos de configuración (categorías, logros y alternativas) en la
  * primera ejecución.</p>
  */
 @Database(
@@ -81,6 +81,68 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    static final Migration MIGRATION_16_18 = new Migration(16, 18) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            migrateStreakHistory(database);
+        }
+    };
+
+    static final Migration MIGRATION_17_18 = new Migration(17, 18) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            migrateStreakHistory(database);
+        }
+    };
+
+    private static void migrateStreakHistory(SupportSQLiteDatabase database) {
+        database.execSQL("ALTER TABLE streak RENAME TO streak_legacy");
+        database.execSQL("DROP INDEX IF EXISTS index_streak_userId");
+        database.execSQL("DROP INDEX IF EXISTS index_streak_userId_type");
+        database.execSQL("DROP INDEX IF EXISTS index_streak_userId_type_periodStartDate");
+        database.execSQL(
+                "CREATE TABLE streak (" +
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "userId INTEGER NOT NULL, " +
+                        "currentProgress INTEGER NOT NULL, " +
+                        "type TEXT, " +
+                        "periodStartDate TEXT, " +
+                        "lastQualifyingActivityDate TEXT, " +
+                        "targetProgress INTEGER NOT NULL, " +
+                        "maxStreakRecord INTEGER NOT NULL, " +
+                        "isActive INTEGER NOT NULL, " +
+                        "FOREIGN KEY(userId) REFERENCES user_profile(id) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE)");
+
+        String activityDate = "COALESCE(lastActivityDate, startDate, date('now', 'localtime'))";
+        String currentWeekStart =
+                "date('now', 'localtime', '-' || "
+                        + "((CAST(strftime('%w', 'now', 'localtime') AS INTEGER) + 6) % 7) "
+                        + "|| ' days')";
+        String periodStartDate = "COALESCE(date(" + activityDate + ", '-' || "
+                + "((CAST(strftime('%w', " + activityDate + ") AS INTEGER) + 6) % 7) "
+                + "|| ' days'), " + currentWeekStart + ")";
+        database.execSQL(
+                "INSERT INTO streak (id, userId, currentProgress, type, periodStartDate, "
+                        + "lastQualifyingActivityDate, targetProgress, maxStreakRecord, isActive) "
+                        + "SELECT MIN(id), userId, MAX(consecutiveDays), type, periodStartDate, "
+                        + "MAX(lastActivityDate), 7, MAX(maxStreakRecord), "
+                        + "MAX(CASE WHEN periodStartDate = " + currentWeekStart
+                        + " THEN isActive ELSE 0 END) "
+                        + "FROM (SELECT id, userId, consecutiveDays, type, "
+                        + periodStartDate + " AS periodStartDate, lastActivityDate, "
+                        + "maxStreakRecord, isActive FROM streak_legacy "
+                        + "WHERE type IS NOT NULL AND "
+                        + "(COALESCE(consecutiveDays, 0) > 0 OR "
+                        + "COALESCE(maxStreakRecord, 0) > 0)) "
+                        + "GROUP BY userId, type, periodStartDate");
+        database.execSQL("DROP TABLE streak_legacy");
+        database.execSQL("CREATE INDEX index_streak_userId ON streak(userId)");
+        database.execSQL(
+                "CREATE UNIQUE INDEX index_streak_userId_type_periodStartDate "
+                        + "ON streak(userId, type, periodStartDate)");
+    }
+
 
     // Instancia única de la base de datos (Patrón Singleton)
     private static volatile AppDatabase INSTANCE;
@@ -115,7 +177,9 @@ public abstract class AppDatabase extends RoomDatabase {
                     mContext = context.getApplicationContext();
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                                     AppDatabase.class, Constants.DATABASE_NAME)
-                            .addMigrations(MIGRATION_14_15, MIGRATION_15_16)
+                                    .addMigrations(
+                                            MIGRATION_14_15, MIGRATION_15_16,
+                                            MIGRATION_16_18, MIGRATION_17_18)
                             .fallbackToDestructiveMigration()
                             .build();
                     Context appContext = context.getApplicationContext();
@@ -171,12 +235,7 @@ public abstract class AppDatabase extends RoomDatabase {
                     Log.d("AppDatabase", "Initial Alternatives inserted synchronously");
                 }
 
-                // 6. Streaks
-                UserProfile currentUser = INSTANCE.userProfileDao().getUserProfileSync();
-                if (currentUser != null && INSTANCE.streakDao().getAllStreaks().isEmpty()) {
-                    insertInitialStreaks();
-                    Log.d("AppDatabase", "Initial Streaks inserted synchronously");
-                }
+                // Streak rows are created only after qualifying activity.
             });
         } catch (Exception e) {
             Log.e("AppDatabase", "Error in ensureInitialDataSync: " + e.getMessage(), e);
@@ -224,42 +283,7 @@ public abstract class AppDatabase extends RoomDatabase {
      * Inserta las rachas iniciales por defecto en la base de datos
      */
     public static void insertInitialStreaks() {
-        StreakDao dao = INSTANCE.streakDao();
-        UserProfile user = INSTANCE.userProfileDao().getUserProfileSync();
-        if (user == null) {
-            Log.i("AppDatabase", "Skipping initial streaks until a user profile exists");
-            return;
-        }
-        long userId = user.getId();
-
-        String today = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-
-        List<Streak> streaks = new ArrayList<>();
-
-        // Racha de registro de gastos
-        Streak recordingStreak = new Streak();
-        recordingStreak.setUserId(userId);
-        recordingStreak.setType(Streak.TYPE_RECORDING);
-        recordingStreak.setConsecutiveDays(0);
-        recordingStreak.setStartDate(today);
-        recordingStreak.setLastActivityDate(today);
-        recordingStreak.setMaxStreakRecord(0);
-        recordingStreak.setActive(true);
-
-        // Racha de cumplimiento de presupuesto
-        Streak budgetStreak = new Streak();
-        budgetStreak.setUserId(userId);
-        budgetStreak.setType(Streak.TYPE_BUDGET);
-        budgetStreak.setConsecutiveDays(0);
-        budgetStreak.setStartDate(today);
-        budgetStreak.setLastActivityDate(today);
-        budgetStreak.setMaxStreakRecord(0);
-        budgetStreak.setActive(true);
-
-        streaks.add(recordingStreak);
-        streaks.add(budgetStreak);
-
-        dao.insertListOfStreak(streaks);
+        Log.d("AppDatabase", "Streak rows are created on qualifying activity");
     }
 
     public static void insertInitialUserXP() {
@@ -529,22 +553,25 @@ public abstract class AppDatabase extends RoomDatabase {
         try {
             streakDao.deleteAll();
             String todayStr = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+            String periodStart = Streak.getPeriodStartDate(LocalDate.now());
 
             Streak recordingStreak = new Streak();
             recordingStreak.setUserId(profile.getId());
             recordingStreak.setType(Streak.TYPE_RECORDING);
-            recordingStreak.setConsecutiveDays(5);
-            recordingStreak.setStartDate(LocalDate.now().minusDays(5).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
-            recordingStreak.setLastActivityDate(todayStr);
+            recordingStreak.setCurrentProgress(5);
+            recordingStreak.setPeriodStartDate(periodStart);
+            recordingStreak.setLastQualifyingActivityDate(todayStr);
+            recordingStreak.setTargetProgress(7);
             recordingStreak.setMaxStreakRecord(12);
             recordingStreak.setActive(true);
 
             Streak budgetStreak = new Streak();
             budgetStreak.setUserId(profile.getId());
             budgetStreak.setType(Streak.TYPE_BUDGET);
-            budgetStreak.setConsecutiveDays(4);
-            budgetStreak.setStartDate(LocalDate.now().minusDays(4).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
-            budgetStreak.setLastActivityDate(todayStr);
+            budgetStreak.setCurrentProgress(4);
+            budgetStreak.setPeriodStartDate(periodStart);
+            budgetStreak.setLastQualifyingActivityDate(todayStr);
+            budgetStreak.setTargetProgress(7);
             budgetStreak.setMaxStreakRecord(10);
             budgetStreak.setActive(true);
 

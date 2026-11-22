@@ -16,14 +16,18 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import asunfdiez.com.equilibra.database.AppDatabase;
 import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.models.DatabaseBackupDto;
 import asunfdiez.com.equilibra.models.InterventionLog;
 import asunfdiez.com.equilibra.models.SavingGoal;
+import asunfdiez.com.equilibra.models.Streak;
 import asunfdiez.com.equilibra.models.UserProfile;
 import asunfdiez.com.equilibra.models.UserXP;
 import asunfdiez.com.equilibra.models.XPAuditLog;
@@ -150,8 +154,9 @@ public class DatabaseBackupHelper {
                     if (dto.getAchievements() != null && !dto.getAchievements().isEmpty()) {
                         db.achievementDao().insertListOfAchievements(dto.getAchievements());
                     }
-                    if (dto.getStreaks() != null && !dto.getStreaks().isEmpty()) {
-                        db.streakDao().insertListOfStreak(dto.getStreaks());
+                    List<Streak> streaks = normalizeStreaks(dto.getStreaks());
+                    if (!streaks.isEmpty()) {
+                        db.streakDao().insertListOfStreak(streaks);
                     }
                     if (dto.getUserXPs() != null && !dto.getUserXPs().isEmpty()) {
                         for (UserXP xp : dto.getUserXPs()) {
@@ -183,5 +188,56 @@ public class DatabaseBackupHelper {
             Log.e(TAG, "Error importing database from file", e);
             return false;
         }
+    }
+
+    private static List<Streak> normalizeStreaks(List<Streak> importedStreaks) {
+        Map<String, Streak> normalized = new LinkedHashMap<>();
+        if (importedStreaks == null) {
+            return new ArrayList<>();
+        }
+
+        String currentPeriodStart = Streak.getPeriodStartDate(LocalDate.now());
+        for (Streak streak : importedStreaks) {
+            if (!Streak.TYPE_RECORDING.equals(streak.getType())
+                    && !Streak.TYPE_BUDGET.equals(streak.getType())) {
+                continue;
+            }
+            String referenceDate = streak.getLastQualifyingActivityDate();
+            if (referenceDate == null) {
+                referenceDate = streak.getPeriodStartDate();
+            }
+            if (referenceDate == null) {
+                continue;
+            }
+
+            String periodStart = Streak.getPeriodStartDate(LocalDate.parse(referenceDate));
+            streak.setPeriodStartDate(periodStart);
+            if (streak.getTargetProgress() <= 0) {
+                streak.setTargetProgress(7);
+            }
+            streak.setActive(currentPeriodStart.equals(periodStart));
+
+            String key = streak.getUserId() + ":" + streak.getType() + ":" + periodStart;
+            Streak existing = normalized.get(key);
+            if (existing == null) {
+                normalized.put(key, streak);
+                continue;
+            }
+
+            existing.setCurrentProgress(Math.max(
+                    existing.getCurrentProgress(), streak.getCurrentProgress()));
+            existing.setMaxStreakRecord(Math.max(
+                    existing.getMaxStreakRecord(), streak.getMaxStreakRecord()));
+            existing.setTargetProgress(Math.max(
+                    existing.getTargetProgress(), streak.getTargetProgress()));
+            if (streak.getLastQualifyingActivityDate() != null
+                    && (existing.getLastQualifyingActivityDate() == null
+                    || streak.getLastQualifyingActivityDate()
+                    .compareTo(existing.getLastQualifyingActivityDate()) > 0)) {
+                existing.setLastQualifyingActivityDate(
+                        streak.getLastQualifyingActivityDate());
+            }
+        }
+        return new ArrayList<>(normalized.values());
     }
 }

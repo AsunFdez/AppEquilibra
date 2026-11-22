@@ -17,7 +17,8 @@
     <string name="hello_user">¡Hola %1$s!</string>
     <string name="user_tenure_advanced">+3 meses</string>
     <string name="user_tenure_intermediate">1-3 meses</string>
-    <string name="day_count">Día %1$d</string>
+    <string name="day_count">Llevas %1$d día usando Equilibra</string>
+    <string name="days_count">Llevas %1$d días usando Equilibra</string>
     <string name="week_progress">%1$d/%2$d gastos registrados</string>
 
     <!-- Botones del bottom_navigation -->
@@ -141,16 +142,17 @@
     <string name="goal_percent">Objetivo</string>
     <string name="custom_insights">Insights Personalizados:</string>
     <string name="active_streaks">Rachas activas:</string>
-    <string name="streak_days_recording">%1$d días registrando gastos</string>
-    <string name="streak_days_budget">%1$d días bajo presupuesto</string>
+    <string name="streak_days_recording">%1$d gastos esta semana</string>
+    <string name="streak_days_budget">%1$d días consecutivos bajo presupuesto</string>
     <string name="recording_streak_title">Registro de Gastos</string>
-    <string name="recording_streak_description">Días consecutivos registrando</string>
+    <string name="recording_streak_description">Gastos registrados esta semana</string>
     <string name="recording_streak_icon">Icono racha registro</string>
     <string name="budget_streak_title">Control de Presupuesto</string>
-    <string name="budget_streak_description">Días bajo presupuesto</string>
+    <string name="budget_streak_description">Días consecutivos con gastos bajo presupuesto</string>
     <string name="budget_streak_icon">Icono racha presupuesto</string>
     <string name="days_short">d</string>
-    <string name="streak_goal_30">Meta: %d de 30 días</string>
+    <string name="expenses_short"> gastos</string>
+    <string name="streak_goal_progress">Meta: %1$d de %2$d</string>
     <string name="pattern_title">Patrón:</string>
     <string name="pattern_desc">Gastas más los viernes (+40%%)</string>
     <string name="suggestion_title">Sugerencia:</string>

@@ -15,8 +15,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
 
-import java.util.Calendar;
-
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.adapters.CategoryAdapter;
 import asunfdiez.com.equilibra.databinding.ActivityAddExpenseBinding;
@@ -24,10 +22,11 @@ import asunfdiez.com.equilibra.databinding.DialogConfirmExpenseBinding;
 import asunfdiez.com.equilibra.databinding.DialogHousingExpenseBinding;
 import asunfdiez.com.equilibra.databinding.DialogImportantExpenseBinding;
 import asunfdiez.com.equilibra.databinding.DialogSmartReminderBinding;
+import asunfdiez.com.equilibra.models.Achievement;
 import asunfdiez.com.equilibra.models.SmartReminder;
+import asunfdiez.com.equilibra.utils.AchievementUnlockHelper;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.utils.DatePickerHelper;
-import asunfdiez.com.equilibra.utils.AchievementUnlockHelper;
 import asunfdiez.com.equilibra.viewmodels.AddExpenseViewModel;
 import asunfdiez.com.equilibra.viewmodels.GamificationViewModel;
 
@@ -162,9 +161,6 @@ public class AddExpenseActivity extends AppCompatActivity {
 
 
     private void initDateTimePickers() {
-        // Obtenemos el calendario actual del ViewModel
-        Calendar currentCal = viewModel.getSelectedDateTime().getValue();
-
         datePickerHelper = new DatePickerHelper(this);
 
         // Listener para FECHA
@@ -250,28 +246,26 @@ public class AddExpenseActivity extends AppCompatActivity {
      * Configura los observadores de LiveData
      */
     private void setupObservers() {
-        gamificationViewModel.getAchievementUnlocked().observe(this, achievement -> {
-            if (achievement != null) {
-                AchievementUnlockHelper.showUnlockDialog(AddExpenseActivity.this, achievement, null);
-                gamificationViewModel.consumeAchievementUnlockedEvent();
-            }
-        });
-
         // Observar cuando se guarda el gasto
         viewModel.getExpenseSaved().observe(this, saved -> {
             if (saved != null && saved) {
                 boolean isExpense = viewModel.getIsExpense().getValue() != null && viewModel.getIsExpense().getValue();
-                boolean isEditMode = getIntent().getLongExtra("expense_id", -1) != -1;
                 int messageRes = isExpense ? R.string.expense_saved_ok : R.string.income_saved_ok;
                 Toast.makeText(this, messageRes, Toast.LENGTH_SHORT).show();
-                // Registrar actividad en racha de registro solo si es nuevo y es un gasto (no ingreso y no edición)
-                if (isExpense && !isEditMode) {
-                    gamificationViewModel.recordActivity();
-                }
                 // Limpiar el estado en el ViewModel para que no se dispare otra vez
                 viewModel.consumeExpenseSavedEvent();
-                finish();
-                AnimationHelper.applyTransition(this, false, R.anim.slide_in_left, R.anim.slide_out_right);
+
+                Achievement achievement = gamificationViewModel.getAchievementUnlocked().getValue();
+                if (achievement != null) {
+                    gamificationViewModel.consumeAchievementUnlockedEvent();
+                    AchievementUnlockHelper.showUnlockDialog(this, achievement, () -> {
+                        finish();
+                        AnimationHelper.applyTransition(this, false, R.anim.slide_in_left, R.anim.slide_out_right);
+                    });
+                } else {
+                    finish();
+                    AnimationHelper.applyTransition(this, false, R.anim.slide_in_left, R.anim.slide_out_right);
+                }
             }
         });
 
@@ -279,6 +273,7 @@ public class AddExpenseActivity extends AppCompatActivity {
         viewModel.getErrorMessage().observe(this, error -> {
             if (error != null && !error.isEmpty()) {
                 Toast.makeText(this, error, Toast.LENGTH_SHORT).show();
+                viewModel.consumeErrorMessage();
             }
         });
 

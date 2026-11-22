@@ -6,17 +6,20 @@ import androidx.room.ForeignKey;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+import com.google.gson.annotations.SerializedName;
+
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAdjusters;
 
 import asunfdiez.com.equilibra.utils.Constants;
 
 /**
- * Modelo de datos que representa la racha de uso consecutivo del usuario.
+ * Modelo de datos que representa el progreso semanal de una racha del usuario.
  * 
- * <p>Mantiene el conteo de días seguidos que el usuario ha interactuado con la 
- * aplicación (por ejemplo, registrando gastos). Se utiliza para incentivar la 
- * constancia mediante el sistema de gamificación.</p>
+ * <p>Guarda el progreso de registro de gastos o de días consecutivos bajo presupuesto
+ * para una semana concreta.</p>
  */
 @Entity(
         tableName = Constants.TABLE_STREAK,
@@ -26,7 +29,10 @@ import asunfdiez.com.equilibra.utils.Constants;
                 childColumns = "userId",
                 onDelete = ForeignKey.CASCADE
         ),
-        indices = {@Index("userId")}
+        indices = {
+                @Index("userId"),
+                @Index(value = {"userId", "type", "periodStartDate"}, unique = true)
+        }
 )
 public class Streak {
 
@@ -37,14 +43,18 @@ public class Streak {
     // ID del usuario asociado a la racha
     private long userId;
     
-    // Número de días consecutivos registrados
-    private int consecutiveDays;
+    // Progreso semanal: gastos registrados o días consecutivos bajo presupuesto.
+    @SerializedName(value = "currentProgress", alternate = {"consecutiveDays"})
+    private int currentProgress;
 
-    // Tipo de racha (ej. "daily_register", "saving_streak")
+    // Tipo de racha (registro de gastos o cumplimiento de presupuesto).
     private String type;
 
-    private String startDate; // Formato: yyyy-MM-dd
-    private String lastActivityDate; // Formato: yyyy-MM-dd
+    @SerializedName(value = "periodStartDate", alternate = {"startDate"})
+    private String periodStartDate; // Lunes de la semana, formato yyyy-MM-dd
+    @SerializedName(value = "lastQualifyingActivityDate", alternate = {"lastActivityDate"})
+    private String lastQualifyingActivityDate; // Formato: yyyy-MM-dd
+    private int targetProgress = 7;
     private int maxStreakRecord;
     private boolean isActive;
 
@@ -75,12 +85,12 @@ public class Streak {
         this.userId = userId;
     }
 
-    public int getConsecutiveDays() {
-        return consecutiveDays;
+    public int getCurrentProgress() {
+        return currentProgress;
     }
 
-    public void setConsecutiveDays(int consecutiveDays) {
-        this.consecutiveDays = consecutiveDays;
+    public void setCurrentProgress(int currentProgress) {
+        this.currentProgress = currentProgress;
     }
 
     public String getType() {
@@ -91,20 +101,28 @@ public class Streak {
         this.type = type;
     }
 
-    public String getStartDate() {
-        return startDate;
+    public String getPeriodStartDate() {
+        return periodStartDate;
     }
 
-    public void setStartDate(String startDate) {
-        this.startDate = startDate;
+    public void setPeriodStartDate(String periodStartDate) {
+        this.periodStartDate = periodStartDate;
     }
 
-    public String getLastActivityDate() {
-        return lastActivityDate;
+    public String getLastQualifyingActivityDate() {
+        return lastQualifyingActivityDate;
     }
 
-    public void setLastActivityDate(String lastActivityDate) {
-        this.lastActivityDate = lastActivityDate;
+    public void setLastQualifyingActivityDate(String lastQualifyingActivityDate) {
+        this.lastQualifyingActivityDate = lastQualifyingActivityDate;
+    }
+
+    public int getTargetProgress() {
+        return targetProgress;
+    }
+
+    public void setTargetProgress(int targetProgress) {
+        this.targetProgress = targetProgress;
     }
 
     public int getMaxStreakRecord() {
@@ -127,69 +145,61 @@ public class Streak {
      * Incrementa el contador de la racha sin aplicar lógica de días consecutivos.
      * Útil para conteos semanales (ej. número de gastos).
      */
-    public void incrementCounter() {
-        consecutiveDays++;
-        lastActivityDate = today();
-        if (consecutiveDays > maxStreakRecord) {
-            maxStreakRecord = consecutiveDays;
+    public void incrementProgress(LocalDate activityDate) {
+        currentProgress++;
+        lastQualifyingActivityDate = activityDate.format(DATE_FORMATTER);
+        updateMaxRecord();
+    }
+
+    /**
+     * Registra un día que cumplió el presupuesto, sin contar dos veces la misma fecha.
+     */
+    public void recordQualifyingBudgetDay(LocalDate activityDate) {
+        String activityDateValue = activityDate.format(DATE_FORMATTER);
+        if (activityDateValue.equals(lastQualifyingActivityDate)) {
+            return;
+        }
+
+        LocalDate previousQualifyingDate = parseDate(lastQualifyingActivityDate);
+        if (currentProgress > 0 && previousQualifyingDate != null
+                && previousQualifyingDate.plusDays(1).equals(activityDate)) {
+            currentProgress++;
+        } else {
+            currentProgress = 1;
+        }
+        lastQualifyingActivityDate = activityDateValue;
+        updateMaxRecord();
+    }
+
+    /**
+     * Decrementa el progreso de gastos al eliminar un gasto.
+     */
+    public void decrementProgress() {
+        if (currentProgress > 0) {
+            currentProgress--;
         }
     }
 
     /**
-     * Decrementa el contador de la racha (ej. al borrar un gasto).
+     * Rompe la secuencia de días bajo presupuesto sin borrar el historial de la semana.
      */
-    public void decrementCounter() {
-        if (consecutiveDays > 0) {
-            consecutiveDays--;
-        }
+    public void breakBudgetSequence() {
+        currentProgress = 0;
     }
 
-    /**
-     * Registra una actividad y actualiza la racha
-     */
-    public void recordActivity() {
-        String today = LocalDate.now().format(DATE_FORMATTER);
-        String yesterday = LocalDate.now().minusDays(1).format(DATE_FORMATTER);
-
-        if (!isActive) {
-            // Iniciar nueva racha
-            startDate = today;
-            consecutiveDays = 1;
-            isActive = true;
-        } else if (lastActivityDate.equals(yesterday)) {
-            // Continuar racha
-            consecutiveDays++;
-        } else if (!lastActivityDate.equals(today)) {
-            // Día saltado, reiniciar racha
-            startDate = today;
-            consecutiveDays = 1;
-        }
-
-        lastActivityDate = today;
-
-        // Actualizar récord
-        if (consecutiveDays > maxStreakRecord) {
-            maxStreakRecord = consecutiveDays;
-        }
+    public static String getPeriodStartDate(LocalDate date) {
+        return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+                .format(DATE_FORMATTER);
     }
 
-    /**
-     * Verifica si la racha se ha roto
-     */
-    public void checkStreakBreak() {
-        String yesterday = LocalDate.now().minusDays(1).format(DATE_FORMATTER);
-
-        if (isActive && !lastActivityDate.equals(today()) && !lastActivityDate.equals(yesterday)) {
-            isActive = false;
-            consecutiveDays = 0;
-        }
+    private static LocalDate parseDate(String value) {
+        return value == null ? null : LocalDate.parse(value, DATE_FORMATTER);
     }
 
-    /**
-     * Obtiene la fecha de hoy en formato yyyy-MM-dd
-     */
-    private static String today() {
-        return LocalDate.now().format(DATE_FORMATTER);
+    private void updateMaxRecord() {
+        if (currentProgress > maxStreakRecord) {
+            maxStreakRecord = currentProgress;
+        }
     }
 
     @Override
@@ -198,16 +208,17 @@ public class Streak {
                 "id=" + id +
                 ", userId=" + userId +
                 ", type='" + type + '\'' +
-                ", startDate='" + startDate + '\'' +
-                ", lastActivityDate='" + lastActivityDate + '\'' +
-                ", consecutiveDays=" + consecutiveDays +
+                ", periodStartDate='" + periodStartDate + '\'' +
+                ", lastQualifyingActivityDate='" + lastQualifyingActivityDate + '\'' +
+                ", currentProgress=" + currentProgress +
+                ", targetProgress=" + targetProgress +
                 ", maxRecord=" + maxStreakRecord +
                 ", isActive=" + isActive +
                 '}';
     }
 
+    /** Marca el periodo como inactivo sin borrar el progreso histórico. */
     public void reset() {
-        consecutiveDays = 0;
         isActive = false;
     }
 }
