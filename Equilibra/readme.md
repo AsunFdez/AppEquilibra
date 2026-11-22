@@ -1089,7 +1089,7 @@ graph TD
 - **Ubicación:** `/database/AppDatabase.java`
 - **Tecnología:** Room Database (SQLite local)
 - **Base de datos:** `equilibra.db`
-- **Versión:** `14`
+- **Versión:** `1`
 - **Propósito:** Centraliza toda la persistencia local de la aplicación y define las entidades y DAOs principales.
 - **Características:**
   - Patrón Singleton para una única instancia global

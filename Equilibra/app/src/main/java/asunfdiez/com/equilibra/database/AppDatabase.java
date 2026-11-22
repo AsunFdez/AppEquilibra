@@ -3,13 +3,10 @@ package asunfdiez.com.equilibra.database;
 import android.content.Context;
 import android.util.Log;
 
-import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.room.TypeConverters;
-import androidx.room.migration.Migration;
-import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -58,92 +55,6 @@ import asunfdiez.com.equilibra.utils.Constants;
 @TypeConverters({Converters.class})
 public abstract class AppDatabase extends RoomDatabase {
 
-    static final Migration MIGRATION_14_15 = new Migration(14, 15) {
-        @Override
-        public void migrate(@NonNull SupportSQLiteDatabase database) {
-            database.execSQL(
-                    "CREATE TABLE IF NOT EXISTS xp_audit_log (" +
-                            "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                            "userId INTEGER NOT NULL, " +
-                            "xpAmount INTEGER NOT NULL, " +
-                            "description TEXT, " +
-                            "timestamp INTEGER NOT NULL, " +
-                            "FOREIGN KEY(userId) REFERENCES user_profile(id) " +
-                            "ON UPDATE NO ACTION ON DELETE CASCADE)");
-            database.execSQL("CREATE INDEX index_xp_audit_log_userId ON xp_audit_log(userId)");
-        }
-    };
-
-    static final Migration MIGRATION_15_16 = new Migration(15, 16) {
-        @Override
-        public void migrate(@NonNull SupportSQLiteDatabase database) {
-            database.execSQL("ALTER TABLE user_profile ADD COLUMN termsAcceptedDate INTEGER");
-        }
-    };
-
-    static final Migration MIGRATION_16_18 = new Migration(16, 18) {
-        @Override
-        public void migrate(@NonNull SupportSQLiteDatabase database) {
-            migrateStreakHistory(database);
-        }
-    };
-
-    static final Migration MIGRATION_17_18 = new Migration(17, 18) {
-        @Override
-        public void migrate(@NonNull SupportSQLiteDatabase database) {
-            migrateStreakHistory(database);
-        }
-    };
-
-    private static void migrateStreakHistory(SupportSQLiteDatabase database) {
-        database.execSQL("ALTER TABLE streak RENAME TO streak_legacy");
-        database.execSQL("DROP INDEX IF EXISTS index_streak_userId");
-        database.execSQL("DROP INDEX IF EXISTS index_streak_userId_type");
-        database.execSQL("DROP INDEX IF EXISTS index_streak_userId_type_periodStartDate");
-        database.execSQL(
-                "CREATE TABLE streak (" +
-                        "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                        "userId INTEGER NOT NULL, " +
-                        "currentProgress INTEGER NOT NULL, " +
-                        "type TEXT, " +
-                        "periodStartDate TEXT, " +
-                        "lastQualifyingActivityDate TEXT, " +
-                        "targetProgress INTEGER NOT NULL, " +
-                        "maxStreakRecord INTEGER NOT NULL, " +
-                        "isActive INTEGER NOT NULL, " +
-                        "FOREIGN KEY(userId) REFERENCES user_profile(id) " +
-                        "ON UPDATE NO ACTION ON DELETE CASCADE)");
-
-        String activityDate = "COALESCE(lastActivityDate, startDate, date('now', 'localtime'))";
-        String currentWeekStart =
-                "date('now', 'localtime', '-' || "
-                        + "((CAST(strftime('%w', 'now', 'localtime') AS INTEGER) + 6) % 7) "
-                        + "|| ' days')";
-        String periodStartDate = "COALESCE(date(" + activityDate + ", '-' || "
-                + "((CAST(strftime('%w', " + activityDate + ") AS INTEGER) + 6) % 7) "
-                + "|| ' days'), " + currentWeekStart + ")";
-        database.execSQL(
-                "INSERT INTO streak (id, userId, currentProgress, type, periodStartDate, "
-                        + "lastQualifyingActivityDate, targetProgress, maxStreakRecord, isActive) "
-                        + "SELECT MIN(id), userId, MAX(consecutiveDays), type, periodStartDate, "
-                        + "MAX(lastActivityDate), 7, MAX(maxStreakRecord), "
-                        + "MAX(CASE WHEN periodStartDate = " + currentWeekStart
-                        + " THEN isActive ELSE 0 END) "
-                        + "FROM (SELECT id, userId, consecutiveDays, type, "
-                        + periodStartDate + " AS periodStartDate, lastActivityDate, "
-                        + "maxStreakRecord, isActive FROM streak_legacy "
-                        + "WHERE type IS NOT NULL AND "
-                        + "(COALESCE(consecutiveDays, 0) > 0 OR "
-                        + "COALESCE(maxStreakRecord, 0) > 0)) "
-                        + "GROUP BY userId, type, periodStartDate");
-        database.execSQL("DROP TABLE streak_legacy");
-        database.execSQL("CREATE INDEX index_streak_userId ON streak(userId)");
-        database.execSQL(
-                "CREATE UNIQUE INDEX index_streak_userId_type_periodStartDate "
-                        + "ON streak(userId, type, periodStartDate)");
-    }
-
-
     // Instancia única de la base de datos (Patrón Singleton)
     private static volatile AppDatabase INSTANCE;
     private static Context mContext;
@@ -177,9 +88,6 @@ public abstract class AppDatabase extends RoomDatabase {
                     mContext = context.getApplicationContext();
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                                     AppDatabase.class, Constants.DATABASE_NAME)
-                                    .addMigrations(
-                                            MIGRATION_14_15, MIGRATION_15_16,
-                                            MIGRATION_16_18, MIGRATION_17_18)
                             .fallbackToDestructiveMigration()
                             .build();
                     Context appContext = context.getApplicationContext();
@@ -552,32 +460,37 @@ public abstract class AppDatabase extends RoomDatabase {
         // Actualizar tabla Streak, comprobar logros y actualizar userXP
         try {
             streakDao.deleteAll();
-            String todayStr = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-            String periodStart = Streak.getPeriodStartDate(LocalDate.now());
-
-            Streak recordingStreak = new Streak();
-            recordingStreak.setUserId(profile.getId());
-            recordingStreak.setType(Streak.TYPE_RECORDING);
-            recordingStreak.setCurrentProgress(5);
-            recordingStreak.setPeriodStartDate(periodStart);
-            recordingStreak.setLastQualifyingActivityDate(todayStr);
-            recordingStreak.setTargetProgress(7);
-            recordingStreak.setMaxStreakRecord(12);
-            recordingStreak.setActive(true);
-
-            Streak budgetStreak = new Streak();
-            budgetStreak.setUserId(profile.getId());
-            budgetStreak.setType(Streak.TYPE_BUDGET);
-            budgetStreak.setCurrentProgress(4);
-            budgetStreak.setPeriodStartDate(periodStart);
-            budgetStreak.setLastQualifyingActivityDate(todayStr);
-            budgetStreak.setTargetProgress(7);
-            budgetStreak.setMaxStreakRecord(10);
-            budgetStreak.setActive(true);
-
             List<Streak> streaks = new ArrayList<>();
-            streaks.add(recordingStreak);
-            streaks.add(budgetStreak);
+            LocalDate now = LocalDate.now();
+
+            for (int w = 0; w < 12; w++) {
+                LocalDate weekDate = now.minusWeeks(w);
+                String periodStart = Streak.getPeriodStartDate(weekDate);
+                String activityDate = weekDate.plusDays(3).format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+
+                Streak recordingStreak = new Streak();
+                recordingStreak.setUserId(profile.getId());
+                recordingStreak.setType(Streak.TYPE_RECORDING);
+                recordingStreak.setCurrentProgress(w == 0 ? 5 : (w % 2 == 0 ? 7 : 6));
+                recordingStreak.setPeriodStartDate(periodStart);
+                recordingStreak.setLastQualifyingActivityDate(activityDate);
+                recordingStreak.setTargetProgress(7);
+                recordingStreak.setMaxStreakRecord(7);
+                recordingStreak.setActive(w == 0);
+                streaks.add(recordingStreak);
+
+                Streak budgetStreak = new Streak();
+                budgetStreak.setUserId(profile.getId());
+                budgetStreak.setType(Streak.TYPE_BUDGET);
+                budgetStreak.setCurrentProgress(w == 0 ? 4 : (w % 3 == 0 ? 7 : 5));
+                budgetStreak.setPeriodStartDate(periodStart);
+                budgetStreak.setLastQualifyingActivityDate(activityDate);
+                budgetStreak.setTargetProgress(7);
+                budgetStreak.setMaxStreakRecord(7);
+                budgetStreak.setActive(w == 0);
+                streaks.add(budgetStreak);
+            }
+
             streakDao.insertListOfStreak(streaks);
 
             AchievementController achievementController = new AchievementController(mContext);

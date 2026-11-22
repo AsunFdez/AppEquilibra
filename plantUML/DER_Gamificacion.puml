@@ -44,15 +44,16 @@ TABLENAME(Streak) {
     <b>PK: id</b> : INTEGER (autogenerado)
     --
     <b>FK: userId</b> : INTEGER
-    consecutiveDays : INTEGER
+    currentProgress : INTEGER
     type : TEXT
-    startDate : TEXT (yyyy-MM-dd)
-    lastActivityDate : TEXT (yyyy-MM-dd)
+    periodStartDate : TEXT (yyyy-MM-dd)
+    lastQualifyingActivityDate : TEXT (yyyy-MM-dd)
+    targetProgress: INTEGER
     maxStreakRecord : INTEGER
     isActive : INTEGER (boolean)
 }
 
-UserProfile "1" -- "0..*" UserXP : userId
+UserProfile "1" -- "1" UserXP : userId
 UserProfile "1" -- "0..*" Streak : userId
 UserProfile "1" -- "0..*" Achievement : userId
 
@@ -71,6 +72,6 @@ end note
 note bottom of Streak
   Contabilidad de días de uso consecutivos (rachas)
   Para fomentar el hábito
-  Se definen dos: registro de gastos
+  Se definen dos rachas semanales: registro de gastos
   y cumplimiento de presupuesto
 end note
