@@ -32,6 +32,7 @@ import asunfdiez.com.equilibra.repositories.ExpenseCategoryRepository;
 import asunfdiez.com.equilibra.repositories.ExpenseRepository;
 import asunfdiez.com.equilibra.repositories.InterventionLogRepository;
 import asunfdiez.com.equilibra.repositories.SavingGoalRepository;
+import asunfdiez.com.equilibra.repositories.StreakRepository;
 import asunfdiez.com.equilibra.repositories.UserProfileRepository;
 
 /**
@@ -106,6 +107,7 @@ public class ExpenseController {
                 }
             }
         }
+        recalculateBudgetStreak(expense.getUserId());
         checkAchievementsSync();
     }
 
@@ -115,6 +117,7 @@ public class ExpenseController {
             userProfileRepository.incrementWeekProgressSync();
             recordExpenseStreak(expense);
         }
+        recalculateBudgetStreak(expense.getUserId());
         checkAchievementsSync();
         return id;
     }
@@ -122,6 +125,14 @@ public class ExpenseController {
     public void checkAchievementsSync() {
         AchievementController achievementCtrl = new AchievementController(context);
         achievementCtrl.checkAndUnlockAchievementsSync();
+    }
+
+    private void recalculateBudgetStreak(long userId) {
+        try {
+            new StreakRepository(context).recalculateCurrentBudgetStreak(userId);
+        } catch (Exception e) {
+            Log.e(TAG, "Error recalculating budget streak", e);
+        }
     }
 
     /**
@@ -137,6 +148,7 @@ public class ExpenseController {
                 userProfileRepository.decrementWeekProgress();
                 decrementExpenseStreak(expense);
             }
+            recalculateBudgetStreak(expense.getUserId());
             if (onComplete != null) {
                 mainHandler.post(onComplete);
             }
@@ -558,12 +570,24 @@ public class ExpenseController {
      * @return número entero del porcentaje
      */
     public int calculateBudgetPercentage(double amount) {
-        double weeklyIncome = getTotalIncomeThisMonth() / 4.0; // Ingreso semanal estimado
-        double weeklyExpenses = getTotalExpensesThisMonth() / 4.0;
-        double weeklyBudget = weeklyIncome - weeklyExpenses;
+        Budget activeBudget = budgetRepository.getActiveBudgetSync();
+        double weeklyBudget = 0;
+        if (activeBudget != null && activeBudget.isEnabled()) {
+            if (activeBudget.getWeeklyBudget() > 0) {
+                weeklyBudget = activeBudget.getWeeklyBudget();
+            } else if (activeBudget.getMonthlyBudget() > 0) {
+                weeklyBudget = activeBudget.getMonthlyBudget() / 4.0;
+            }
+        }
 
         if (weeklyBudget <= 0) {
-            return 100; // Ya se gastó todo el presupuesto
+            double weeklyIncome = getTotalIncomeThisMonth() / 4.0; // Ingreso semanal estimado
+            double weeklyExpenses = getTotalExpensesThisMonth() / 4.0;
+            weeklyBudget = weeklyIncome - weeklyExpenses;
+        }
+
+        if (weeklyBudget <= 0) {
+            return 100; // Ya se gastó todo el presupuesto o no hay límite definido
         }
 
         return (int) ((amount / weeklyBudget) * 100);

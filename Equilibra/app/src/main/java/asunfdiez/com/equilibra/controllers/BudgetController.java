@@ -11,7 +11,6 @@ import java.util.List;
 
 import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.models.Expense;
-import asunfdiez.com.equilibra.models.Streak;
 import asunfdiez.com.equilibra.models.UserProfile;
 import asunfdiez.com.equilibra.repositories.BudgetRepository;
 import asunfdiez.com.equilibra.repositories.ExpenseRepository;
@@ -47,6 +46,10 @@ public class BudgetController {
      */
     public void saveBudget(Budget budget) {
         budgetRepository.saveBudget(budget);
+        UserProfile profile = userProfileRepository.getUserProfileSync();
+        if (profile != null) {
+            streakRepository.recalculateCurrentBudgetStreak(profile.getId());
+        }
     }
 
     /**
@@ -55,6 +58,10 @@ public class BudgetController {
      */
     public void updateBudget(Budget budget) {
         budgetRepository.updateBudget(budget);
+        UserProfile profile = userProfileRepository.getUserProfileSync();
+        if (profile != null) {
+            streakRepository.recalculateCurrentBudgetStreak(profile.getId());
+        }
     }
 
     /**
@@ -85,7 +92,7 @@ public class BudgetController {
 
     /**
      * Evalúa el gasto del día anterior de forma idempotente para actualizar la racha.
-     * Los días sin gastos no cuentan como días bajo presupuesto.
+     * Los días sin gastos cuentan como días dentro del presupuesto.
      */
     public void checkDailyBudgetStreak() {
         new Thread(() -> {
@@ -129,7 +136,7 @@ public class BudgetController {
                         profile.getId(),
                         yesterday,
                         hasExpenses,
-                        hasExpenses && totalYesterday <= budget.getDailyBudget());
+                        totalYesterday <= budget.getDailyBudget());
 
             } catch (Exception e) {
                 Log.e("BudgetController", "Error checking daily budget streak", e);

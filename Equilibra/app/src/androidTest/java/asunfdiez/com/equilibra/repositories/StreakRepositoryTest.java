@@ -3,7 +3,6 @@ package asunfdiez.com.equilibra.repositories;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -106,21 +105,25 @@ public class StreakRepositoryTest {
     }
 
     @Test
-    public void budgetDaysRequireExpensesAndConsecutiveQualifyingDates() {
+    public void budgetDaysCountExpenseFreeDatesAndRequireConsecutiveQualifyingDates() {
         LocalDate monday = LocalDate.of(2026, 11, 16);
-        assertNull(repository.recordBudgetResult(1, monday, false, false));
-
-        Streak streak = repository.recordBudgetResult(1, monday, true, true);
+        Streak streak = repository.recordBudgetResult(1, monday, false, false);
         assertEquals(1, streak.getCurrentProgress());
 
-        streak = repository.recordBudgetResult(1, monday.plusDays(1), false, false);
+        streak = repository.recordBudgetResult(1, monday.plusDays(1), true, true);
+        assertEquals(2, streak.getCurrentProgress());
+
+        streak = repository.recordBudgetResult(1, monday.plusDays(2), false, false);
+        assertEquals(3, streak.getCurrentProgress());
+
+        streak = repository.recordBudgetResult(1, monday.plusDays(3), true, false);
         assertEquals(0, streak.getCurrentProgress());
 
-        streak = repository.recordBudgetResult(1, monday.plusDays(2), true, true);
+        streak = repository.recordBudgetResult(1, monday.plusDays(4), true, true);
         assertEquals(1, streak.getCurrentProgress());
 
-        streak = repository.recordBudgetResult(1, monday.plusDays(3), true, true);
-        assertEquals(2, streak.getCurrentProgress());
+        streak = repository.recordBudgetResult(1, monday.plusDays(4), true, true);
+        assertEquals(1, streak.getCurrentProgress());
         assertEquals(1, database.streakDao().getAllStreaks().size());
     }
 

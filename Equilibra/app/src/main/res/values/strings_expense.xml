@@ -61,14 +61,14 @@
     <string name="target_impact">⚠️ Impacto en objetivo:</string>
     <string name="alternatives">💡 Alternativas:</string>
     <string name="what_decides">❓ ¿Qué decides?</string>
-    <string name="purchase_answer">Comprar igual</string>
-    <string name="think_answer">Pensarlo</string>
+    <string name="purchase_answer">Lo Compro igual</string>
+    <string name="think_answer">Prefiero pensarlo</string>
     <string name="alternatives_answer">Buscar alternativas</string>
 
     <string name="smart_reminder_title">Recordatorio Inteligente</string>
 
-    <string name="percentage_budget">Este gasto representa el %1$d%% de tu presupuesto semanal</string>
-    <string name="can_not_save">No podrás ahorrar este mes</string>
+    <string name="percentage_budget">Este gasto equivale al %1$d%% de tu presupuesto semanal, tenlo en cuenta para el resto de la semana sin culpas.</string>
+    <string name="can_not_save">Con esta compra dejarías en pausa tu ahorro de este mes, pero tú decides qué priorizar ahora</string>
     <string name="delay_from_saving">Se retrasa %d %s tu objetivo</string>
     <string name="delay_target">Tu objetivo %s se retrasará %s</string>
 

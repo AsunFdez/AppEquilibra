@@ -148,7 +148,7 @@
     <string name="recording_streak_description">Gastos registrados esta semana</string>
     <string name="recording_streak_icon">Icono racha registro</string>
     <string name="budget_streak_title">Control de Presupuesto</string>
-    <string name="budget_streak_description">Días consecutivos con gastos bajo presupuesto</string>
+    <string name="budget_streak_description">Días consecutivos dentro del presupuesto diario</string>
     <string name="budget_streak_icon">Icono racha presupuesto</string>
     <string name="days_short">d</string>
     <string name="expenses_short"> gastos</string>

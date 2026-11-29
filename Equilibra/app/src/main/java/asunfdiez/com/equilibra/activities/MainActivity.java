@@ -366,10 +366,6 @@ protected void onResume() {
     // Refrescar datos a través del ViewModel (dispara checkWellbeing en 2º plano)
     if (viewModel != null) {
         viewModel.refreshData();
-        // Verificar si se mantiene dentro del presupuesto diario y registrar racha
-        if (budgetController != null) {
-            budgetController.checkDailyBudgetStreak();
-        }
     }
     if (adviceViewModel != null) {
         adviceViewModel.refreshAdvice();

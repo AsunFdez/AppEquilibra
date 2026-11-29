@@ -6,12 +6,16 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import asunfdiez.com.equilibra.database.AppDatabase;
 import asunfdiez.com.equilibra.database.StreakDao;
+import asunfdiez.com.equilibra.models.Budget;
+import asunfdiez.com.equilibra.models.Expense;
 import asunfdiez.com.equilibra.models.Streak;
+import asunfdiez.com.equilibra.utils.Constants;
 
 /**
  * Repositorio dedicado a la gestión y persistencia de las rachas de uso del usuario.
@@ -102,7 +106,7 @@ public class StreakRepository {
     }
 
     /**
-     * Registra un día de presupuesto y crea la racha si aún no existe.
+     * Registra un día dentro del presupuesto, incluyendo los días sin gastos.
      */
     public Streak recordBudgetActivity(long userId) {
         return recordBudgetActivity(userId, LocalDate.now());
@@ -124,15 +128,12 @@ public class StreakRepository {
             streakDAO.archiveExpiredPeriods(userId, currentPeriodStartDate);
             Streak streak = streakDAO.getStreakByTypeAndPeriodSync(
                     userId, Streak.TYPE_BUDGET, periodStartDate);
-            if (!hasExpenses && streak == null) {
-                return;
-            }
             if (streak == null) {
                 streak = createStreak(userId, Streak.TYPE_BUDGET, periodStartDate,
                         currentPeriodStartDate.equals(periodStartDate));
             }
 
-            if (hasExpenses && withinBudget) {
+            if (!hasExpenses || withinBudget) {
                 streak.recordQualifyingBudgetDay(activityDate);
             } else {
                 streak.breakBudgetSequence();
@@ -142,6 +143,51 @@ public class StreakRepository {
             updatedStreak[0] = streak;
         });
         return updatedStreak[0];
+    }
+
+    /**
+     * Recalcula la racha de presupuesto para la semana actual desde el lunes hasta hoy,
+     * teniendo en cuenta la adición, edición o borrado de gastos con fechas pasadas.
+     */
+    public void recalculateCurrentBudgetStreak(long userId) {
+        LocalDate monday = LocalDate.now().with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+        LocalDate today = LocalDate.now();
+
+        database.runInTransaction(() -> {
+            String periodStartDate = Streak.getPeriodStartDate(today);
+            Streak existing = streakDAO.getStreakByTypeAndPeriodSync(userId, Streak.TYPE_BUDGET, periodStartDate);
+            if (existing != null) {
+                streakDAO.deleteStreak(existing);
+            }
+
+            Budget budget = database.budgetDao().getActiveBudgetSync();
+            if (budget == null || budget.getDailyBudget() <= 0) {
+                return;
+            }
+
+            LocalDate cursor = monday;
+            while (!cursor.isAfter(today)) {
+                long dayStart = cursor.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+                long dayEnd = cursor.atTime(23, 59, 59, 999_000_000).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+
+                List<Expense> dayExpenses = database.expenseDao().getExpensesInRange(dayStart, dayEnd);
+                double dayTotal = 0;
+                boolean hasExpenses = false;
+                if (dayExpenses != null) {
+                    for (Expense e : dayExpenses) {
+                        if (Constants.TYPE_EXPENSE.equals(e.getType())) {
+                            dayTotal += e.getAmount();
+                            hasExpenses = true;
+                        }
+                    }
+                }
+
+                boolean withinBudget = (dayTotal <= budget.getDailyBudget());
+                recordBudgetResult(userId, cursor, hasExpenses, withinBudget);
+
+                cursor = cursor.plusDays(1);
+            }
+        });
     }
 
     private Streak recordActivityStreak(

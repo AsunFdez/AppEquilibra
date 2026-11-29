@@ -6,9 +6,9 @@ import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
-import androidx.credentials.GetCredentialResponse;
-import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
 import androidx.lifecycle.LiveData;
 
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import asunfdiez.com.equilibra.database.AppDatabase;
 import asunfdiez.com.equilibra.models.Advice;
 import asunfdiez.com.equilibra.models.Budget;
+import asunfdiez.com.equilibra.models.Expense;
 import asunfdiez.com.equilibra.models.SavingGoal;
 import asunfdiez.com.equilibra.models.UserProfile;
 import asunfdiez.com.equilibra.repositories.BudgetRepository;
@@ -199,13 +200,20 @@ public class UserProfileController {
         Budget activeBudget = budgetRepository.getActiveBudgetSync();
         boolean hasBudget = activeBudget != null && activeBudget.isEnabled();
 
+        java.time.LocalDate monday = java.time.LocalDate.now().with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+        long startOfWeek = monday.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        long endOfWeek = System.currentTimeMillis();
+        ExpenseRepository expenseRepository = new ExpenseRepository(context);
+        List<Expense> weekExpenses = expenseRepository.getExpensesInRange(startOfWeek, endOfWeek);
+        boolean hasExpensesThisWeek = weekExpenses != null && !weekExpenses.isEmpty();
+
         if (!hasProfile) {
             advices.add(Advice.getCompleteUserProfile(context));
         }
         if (!hasBudget) {
             advices.add(Advice.getCompleteBudget(context));
         }
-        if (advices.size() < 2) {
+        if (!hasExpensesThisWeek && advices.size() < 2) {
             advices.add(Advice.getRegisterBlankWeek(context));
         }
         if (advices.size() < 2) {
