@@ -52,6 +52,8 @@ public class BudgetNotificationWorker extends Worker {
 
             ExpenseController expenseController = new ExpenseController(context);
             double monthlyExpenses = expenseController.getTotalExpensesThisMonth();
+            asunfdiez.com.equilibra.utils.NotificationManager.notifyBudgetThresholdReached(
+                    context, activeBudget, monthlyExpenses);
 
             Calendar todayStart = Calendar.getInstance();
             todayStart.set(Calendar.HOUR_OF_DAY, 0);

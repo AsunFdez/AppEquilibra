@@ -191,6 +191,50 @@ public class ViewModelRepositorySmokeTest {
     }
 
     @Test
+    public void mainViewModelPublishesWellbeingAfterBackgroundCheck() throws Exception {
+        AppDatabase db = AppDatabase.getInstance(context);
+        UserProfile profile = db.userProfileDao().getUserProfileSync();
+        long categoryId = db.expenseCategoryDao().getCategories().get(0).getId();
+        long timestamp = System.currentTimeMillis();
+
+        Expense income = new Expense();
+        income.setUserId(profile.getId());
+        income.setType(Constants.TYPE_INCOME);
+        income.setAmount(1000);
+        income.setTimestamp(timestamp);
+        db.expenseDao().insertExpense(income);
+
+        Expense expenses = new Expense();
+        expenses.setUserId(profile.getId());
+        expenses.setType(Constants.TYPE_EXPENSE);
+        expenses.setAmount(800);
+        expenses.setCategory(categoryId);
+        expenses.setTimestamp(timestamp);
+        db.expenseDao().insertExpense(expenses);
+
+        context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .remove(Constants.KEY_INTERVENTION_LAST_SEEN)
+                .apply();
+
+        MainViewModel viewModel = new MainViewModel((Application) context);
+        CountDownLatch latch = new CountDownLatch(1);
+        AtomicReference<Boolean> interventionRef = new AtomicReference<>();
+        Observer<Boolean> observer = shouldShow -> {
+            if (shouldShow != null) {
+                interventionRef.set(shouldShow);
+                latch.countDown();
+            }
+        };
+        viewModel.getShouldShowIntervention().observeForever(observer);
+
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
+        assertTrue(Boolean.TRUE.equals(interventionRef.get()));
+
+        viewModel.getShouldShowIntervention().removeObserver(observer);
+    }
+
+    @Test
     public void gamificationViewModel_exposesProgressState() throws Exception {
         GamificationViewModel viewModel = new GamificationViewModel((Application) context);
 

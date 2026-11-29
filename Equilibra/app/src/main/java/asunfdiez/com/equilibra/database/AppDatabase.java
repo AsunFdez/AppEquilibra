@@ -50,7 +50,7 @@ import asunfdiez.com.equilibra.utils.Constants;
                     SavingGoal.class, Streak.class,
                     UserProfile.class, UserXP.class, XPAuditLog.class },
         version = Constants.DATABASE_VERSION,
-        exportSchema = true
+        exportSchema = false
 )
 @TypeConverters({Converters.class})
 public abstract class AppDatabase extends RoomDatabase {
@@ -88,7 +88,6 @@ public abstract class AppDatabase extends RoomDatabase {
                     mContext = context.getApplicationContext();
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                                     AppDatabase.class, Constants.DATABASE_NAME)
-                            .fallbackToDestructiveMigration()
                             .build();
                     Context appContext = context.getApplicationContext();
                     INITIALIZATION_EXECUTOR.execute(() -> ensureInitialDataSync(appContext));
@@ -105,10 +104,6 @@ public abstract class AppDatabase extends RoomDatabase {
             mContext = ctx;
 
             INSTANCE.runInTransaction(() -> {
-                // Drop legacy tables if they exist
-                INSTANCE.query("DROP TABLE IF EXISTS daily_analysis", null).close();
-                INSTANCE.query("DROP TABLE IF EXISTS challenges", null).close();
-
                 // 1. User Profile
                 UserProfile profile = INSTANCE.userProfileDao().getUserProfileSync();
                 if (profile == null) {

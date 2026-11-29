@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.credentials.CustomCredential;
 import androidx.credentials.GetCredentialRequest;
@@ -18,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 import asunfdiez.com.equilibra.database.AppDatabase;
 import asunfdiez.com.equilibra.models.Advice;
@@ -139,20 +140,20 @@ public class UserProfileController {
     }
 
     /**
-     * Comprueba el bienestar financiero del usuario
-     * @return true si necesita una intervención, false en caso contrario
+     * Comprueba el bienestar financiero del usuario en segundo plano.
      */
-
-    public boolean checkWellbeing() {
-        AtomicBoolean shouldShow = new AtomicBoolean(false);
+    public void checkWellbeing(
+            @NonNull Consumer<Boolean> onResult,
+            @NonNull Runnable onError) {
         executor.execute(() -> {
             try {
-                shouldShow.set(wellbeingController.shouldShowIntervention());
+                boolean shouldShow = wellbeingController.shouldShowIntervention();
+                new Handler(Looper.getMainLooper()).post(() -> onResult.accept(shouldShow));
             } catch (Exception e) {
                 Log.e(TAG, "Error al comprobar bienestar", e);
+                new Handler(Looper.getMainLooper()).post(onError);
             }
         });
-        return shouldShow.get();
     }
 
     /**

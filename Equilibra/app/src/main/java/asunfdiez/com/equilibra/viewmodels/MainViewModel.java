@@ -45,6 +45,7 @@ public class MainViewModel extends AndroidViewModel {
     // Estados internos de la interfaz de usuario
     private final MutableLiveData<String> _currentView = new MutableLiveData<>();
     private final MutableLiveData<Boolean> _shouldShowIntervention = new MutableLiveData<>();
+    private boolean wellbeingCheckInProgress;
 
     // Información financiera activa
     private final LiveData<Budget> activeBudget;
@@ -206,9 +207,16 @@ public class MainViewModel extends AndroidViewModel {
     }
 
     public void checkWellbeing() {
-        if (_shouldShowIntervention.getValue() == null || _shouldShowIntervention.getValue() != userProfileController.checkWellbeing() ) {
-            _shouldShowIntervention.postValue(userProfileController.checkWellbeing());
-        }
+        if (wellbeingCheckInProgress) return;
+
+        wellbeingCheckInProgress = true;
+        userProfileController.checkWellbeing(
+                shouldShow -> {
+                    wellbeingCheckInProgress = false;
+                    _shouldShowIntervention.setValue(shouldShow);
+                },
+                () -> wellbeingCheckInProgress = false
+        );
     }
     public void checkDailyBudgetStreak() {
         budgetController.checkDailyBudgetStreak();

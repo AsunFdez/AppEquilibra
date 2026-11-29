@@ -1113,7 +1113,7 @@ graph TD
 #### Funcionalidad actual
 - Persistencia local con Room en vez de `SQLiteOpenHelper`
 - Relaciones con claves foráneas para perfil, categorías, presupuestos y logros
-- Índice único por usuario, tipo y semana; la migración conserva el historial semanal disponible y deduplica filas de la misma semana
+- Índice único que evita duplicar rachas por usuario, tipo y semana.
 - Índices para búsquedas eficientes y unicidad de elementos clave
 - Separación clara entre entidades, DAO y lógica de negocio
 - Preparado para sincronización con la nube y recuperación de datos del usuario

@@ -126,6 +126,10 @@
     <string name="specific_notifications">Notificaciones Específicas</string>
     <string name="budget_notifications">Alertas de Presupuesto</string>
     <string name="budget_notifications_desc">Notificar cuando superes tu presupuesto</string>
+    <string name="budget_threshold_notification_title">Has alcanzado el 80 % de tu presupuesto</string>
+    <string name="budget_threshold_notification_message">Has gastado %1$.2f %2$s de tu presupuesto mensual de %3$.2f %2$s.</string>
+    <string name="budget_threshold_notification_channel">Alertas de presupuesto</string>
+    <string name="budget_threshold_notification_channel_description">Aviso al alcanzar el 80 % del presupuesto mensual</string>
     <string name="achievement_notifications">Notificaciones de Logros</string>
     <string name="achievement_notifications_desc">Notificar cuando consigas un logro</string>
     <string name="quick_actions">Acciones Rápidas</string>

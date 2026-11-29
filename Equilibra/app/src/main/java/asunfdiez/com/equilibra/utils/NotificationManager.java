@@ -2,21 +2,29 @@ package asunfdiez.com.equilibra.utils;
 
 import android.app.NotificationChannel;
 import android.app.PendingIntent;
+import android.content.pm.PackageManager;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
 import java.util.Calendar;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.activities.AchievementsActivity;
+import asunfdiez.com.equilibra.activities.MainActivity;
 import asunfdiez.com.equilibra.models.Achievement;
+import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.workers.BudgetNotificationWorker;
 import asunfdiez.com.equilibra.workers.InactivityNotificationWorker;
 import asunfdiez.com.equilibra.workers.NotificationWorker;
@@ -28,6 +36,10 @@ public class NotificationManager {
     private static final String DAILY_ADVICE_WORK_NAME = "daily_advice_notification";
     private static final String BUDGET_WORK_NAME = "budget_summary_notification";
     private static final String INACTIVITY_WORK_NAME = "inactivity_reminder_notification";
+    private static final String BUDGET_THRESHOLD_CHANNEL_ID = "equilibra_budget_threshold";
+    private static final String BUDGET_THRESHOLD_LAST_ALERT = "budget_threshold_last_alert";
+    private static final int BUDGET_THRESHOLD_NOTIFICATION_ID = 1004;
+    private static final double BUDGET_THRESHOLD_RATIO = 0.8;
 
     public static void scheduleDailyNotifications(@NonNull Context context) {
         NotificationWorker.createNotificationChannel(context);
@@ -100,6 +112,87 @@ public class NotificationManager {
         if (notificationManager != null) {
             createAchievementChannel(context);
             notificationManager.notify((int) System.currentTimeMillis(), builder.build());
+        }
+    }
+
+    public static synchronized void notifyBudgetThresholdReached(
+            @NonNull Context context,
+            @Nullable Budget budget,
+            double monthlyExpenses) {
+        if (budget == null || !budget.isEnabled()
+                || !isBudgetThresholdReached(monthlyExpenses, budget.getMonthlyBudget())) {
+            return;
+        }
+
+        android.content.SharedPreferences preferences = context.getSharedPreferences(
+                Constants.PREFS_NAME, Context.MODE_PRIVATE);
+        if (!preferences.getBoolean(Constants.PREF_NOTIFICATIONS_ENABLED, true)
+                || !preferences.getBoolean(Constants.PREF_BUDGET_NOTIFICATIONS, true)) {
+            return;
+        }
+
+        Calendar now = Calendar.getInstance();
+        String alertPeriod = String.format(
+                Locale.ROOT, "%d:%04d-%02d",
+                budget.getId(), now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1);
+        if (alertPeriod.equals(preferences.getString(BUDGET_THRESHOLD_LAST_ALERT, null))) {
+            return;
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+
+        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(context);
+        if (!notificationManager.areNotificationsEnabled()) {
+            return;
+        }
+
+        createBudgetThresholdChannel(context);
+        Intent intent = new Intent(context, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        PendingIntent pendingIntent = PendingIntent.getActivity(
+                context,
+                0,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        String message = context.getString(
+                R.string.budget_threshold_notification_message,
+                monthlyExpenses,
+                budget.getCurrencySymbol(),
+                budget.getMonthlyBudget());
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, BUDGET_THRESHOLD_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_fea_receipt_euro)
+                .setContentTitle(context.getString(R.string.budget_threshold_notification_title))
+                .setContentText(message)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(message))
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH);
+
+        notificationManager.notify(BUDGET_THRESHOLD_NOTIFICATION_ID, builder.build());
+        preferences.edit().putString(BUDGET_THRESHOLD_LAST_ALERT, alertPeriod).apply();
+    }
+
+    static boolean isBudgetThresholdReached(double monthlyExpenses, double monthlyBudget) {
+        return monthlyBudget > 0 && monthlyExpenses >= monthlyBudget * BUDGET_THRESHOLD_RATIO;
+    }
+
+    private static void createBudgetThresholdChannel(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+
+        NotificationChannel channel = new NotificationChannel(
+                BUDGET_THRESHOLD_CHANNEL_ID,
+                context.getString(R.string.budget_threshold_notification_channel),
+                android.app.NotificationManager.IMPORTANCE_HIGH);
+        channel.setDescription(context.getString(R.string.budget_threshold_notification_channel_description));
+        android.app.NotificationManager notificationManager =
+                (android.app.NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (notificationManager != null) {
+            notificationManager.createNotificationChannel(channel);
         }
     }
 

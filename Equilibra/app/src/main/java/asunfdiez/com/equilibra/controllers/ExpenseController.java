@@ -34,6 +34,7 @@ import asunfdiez.com.equilibra.repositories.InterventionLogRepository;
 import asunfdiez.com.equilibra.repositories.SavingGoalRepository;
 import asunfdiez.com.equilibra.repositories.StreakRepository;
 import asunfdiez.com.equilibra.repositories.UserProfileRepository;
+import asunfdiez.com.equilibra.utils.NotificationManager;
 
 /**
  * Controlador de alto nivel que gestiona la lógica de negocio para gastos e ingresos.
@@ -109,6 +110,7 @@ public class ExpenseController {
         }
         recalculateBudgetStreak(expense.getUserId());
         checkAchievementsSync();
+        notifyBudgetThresholdReached(expense);
     }
 
     public long insertExpenseSync(Expense expense) {
@@ -125,6 +127,18 @@ public class ExpenseController {
     public void checkAchievementsSync() {
         AchievementController achievementCtrl = new AchievementController(context);
         achievementCtrl.checkAndUnlockAchievementsSync();
+    }
+
+    private void notifyBudgetThresholdReached(Expense expense) {
+        if (!expense.isExpense()) return;
+
+        try {
+            Budget activeBudget = budgetRepository.getActiveBudgetSync();
+            double monthlyExpenses = expenseRepository.getTotalExpensesThisMonth();
+            NotificationManager.notifyBudgetThresholdReached(context, activeBudget, monthlyExpenses);
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Expense was saved but its budget threshold notification failed", e);
+        }
     }
 
     private void recalculateBudgetStreak(long userId) {
