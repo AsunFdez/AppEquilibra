@@ -657,6 +657,14 @@ public class ExpenseController {
         return expenseRepository.getTopExpenseCategoryThisMonth();
     }
 
+    public long getSecondExpenseCategoryThisMonth() {
+        return expenseRepository.getSecondTopExpenseCategoryThisMonth();
+    }
+
+    public String getCategoryNameById(long categoryId) {
+        return expenseCategoryRepository.getCategoryNameById(categoryId);
+    }
+
     public double getCategoryExpensesThisMonth(long topCategoryId) {
         return expenseRepository.getCategoryExpensesThisMonth(topCategoryId);
     }

@@ -31,6 +31,7 @@ public class SoftInterventionViewModel extends AndroidViewModel {
 
     // Datos financieros principales
     private final MutableLiveData<FinancialData> financialData = new MutableLiveData<>();
+    private final MutableLiveData<FinancialData> secondFinancialData = new MutableLiveData<>();
     private final MutableLiveData<InterventionMessage> interventionMessage = new MutableLiveData<>();
 
     // Análisis avanzado
@@ -101,20 +102,38 @@ public class SoftInterventionViewModel extends AndroidViewModel {
         double expenses = expenseController.getTotalExpensesThisMonth();
         double percentage = (income > 0) ? (expenses / income) * 100 : 0;
         long topCategoryId = expenseController.getTopExpenseCategoryThisMonth();
+        long secondCategoryId = expenseController.getSecondExpenseCategoryThisMonth();
+        String topCategory = null;
+        String secondCategory = null;
         double topCategoryAmount = 0;
+        double secondCategoryAmount = 0;
 
         if (topCategoryId != 0) {
+            topCategory = expenseController.getCategoryNameById(topCategoryId);
             topCategoryAmount = expenseController.getCategoryExpensesThisMonth(topCategoryId);
+        }
+        if (secondCategoryId != 0) {
+            secondCategory = expenseController.getCategoryNameById(secondCategoryId);
+            secondCategoryAmount = expenseController.getCategoryExpensesThisMonth(secondCategoryId);
         }
 
         FinancialData data = new FinancialData(
                 income,
                 expenses,
                 percentage,
-                String.valueOf(topCategoryId),
+                topCategory,
                 topCategoryAmount
         );
         financialData.postValue(data);
+
+        FinancialData second = new FinancialData(
+                income,
+                expenses,
+                percentage,
+                secondCategory,
+                secondCategoryAmount
+        );
+        secondFinancialData.postValue(second);
     }
 
     /**
@@ -324,6 +343,10 @@ public class SoftInterventionViewModel extends AndroidViewModel {
 
     public LiveData<FinancialData> getFinancialData() {
         return financialData;
+    }
+
+    public LiveData<FinancialData> getSecondFinancialData() {
+        return secondFinancialData;
     }
 
     public LiveData<InterventionMessage> getInterventionMessage() {

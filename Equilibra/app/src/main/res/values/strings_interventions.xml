@@ -15,7 +15,7 @@
     <!-- Estadísticas -->
     <string name="intervention_spent">Has gastado</string>
     <string name="intervention_percentage">%1$d%% de tu presupuesto mensual</string>
-    <string name="intervention_remaining">Te quedan $%1$.2f este mes</string>
+    <string name="intervention_remaining">Te quedan %1$.2f € este mes</string>
 
     <!-- Mensajes motivacionales -->
     <string name="intervention_motivation_1">Pequeños cambios pueden hacer una gran diferencia en tus finanzas</string>

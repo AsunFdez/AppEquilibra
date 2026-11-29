@@ -1,6 +1,7 @@
 package asunfdiez.com.equilibra;
 
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -32,6 +33,7 @@ import asunfdiez.com.equilibra.database.AppDatabase;
 import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.models.Expense;
 import asunfdiez.com.equilibra.models.ExpenseCategory;
+import asunfdiez.com.equilibra.models.FinancialData;
 import asunfdiez.com.equilibra.models.UserProfile;
 import asunfdiez.com.equilibra.repositories.CloudSyncRepository;
 import asunfdiez.com.equilibra.repositories.ExpenseRepository;
@@ -39,6 +41,7 @@ import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.viewmodels.AddExpenseViewModel;
 import asunfdiez.com.equilibra.viewmodels.GamificationViewModel;
 import asunfdiez.com.equilibra.viewmodels.MainViewModel;
+import asunfdiez.com.equilibra.viewmodels.SoftInterventionViewModel;
 
 @RunWith(AndroidJUnit4.class)
 public class ViewModelRepositorySmokeTest {
@@ -232,6 +235,37 @@ public class ViewModelRepositorySmokeTest {
         assertTrue(Boolean.TRUE.equals(interventionRef.get()));
 
         viewModel.getShouldShowIntervention().removeObserver(observer);
+    }
+
+    @Test
+    public void softInterventionViewModelPublishesTopCategoryName() throws Exception {
+        AppDatabase db = AppDatabase.getInstance(context);
+        UserProfile profile = db.userProfileDao().getUserProfileSync();
+        ExpenseCategory category = db.expenseCategoryDao().getCategories().get(0);
+
+        Expense expense = new Expense();
+        expense.setUserId(profile.getId());
+        expense.setType(Constants.TYPE_EXPENSE);
+        expense.setAmount(100);
+        expense.setCategory(category.getId());
+        expense.setTimestamp(System.currentTimeMillis());
+        db.expenseDao().insertExpense(expense);
+
+        SoftInterventionViewModel viewModel = new SoftInterventionViewModel((Application) context);
+        CountDownLatch latch = new CountDownLatch(1);
+        AtomicReference<FinancialData> financialDataRef = new AtomicReference<>();
+        Observer<FinancialData> observer = data -> {
+            if (data != null) {
+                financialDataRef.set(data);
+                latch.countDown();
+            }
+        };
+        viewModel.getFinancialData().observeForever(observer);
+
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
+        assertEquals(category.getName(), financialDataRef.get().topCategory);
+
+        viewModel.getFinancialData().removeObserver(observer);
     }
 
     @Test

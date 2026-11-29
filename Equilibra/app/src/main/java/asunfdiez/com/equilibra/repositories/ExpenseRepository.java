@@ -270,6 +270,15 @@ public class ExpenseRepository {
     }
 
     /**
+     * Obtiene la segunda categoria con más gastos en el mes actual
+     * @return ID de la categoría
+     */
+    public long getSecondTopExpenseCategoryThisMonth() {
+        return expenseDao.getSecondTopExpenseCategoryInRange(DateUtils.getStartOfMonth(), DateUtils.getEndOfMonth());
+    }
+
+
+    /**
      * Obtiene el total gastado en una categoría específica este mes
      * @param category ID de la categoría
      * @return Total gastado

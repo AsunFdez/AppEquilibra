@@ -137,10 +137,18 @@ public interface ExpenseDao {
     int getExpenseCount();
 
     @Query("SELECT " + Constants.COLUMN_EXPENSE_CATEGORY + " FROM " + Constants.TABLE_EXPENSES +
-            " WHERE " + Constants.COLUMN_EXPENSE_TIMESTAMP + " BETWEEN :startTime AND :endTime " +
+            " WHERE " + Constants.COLUMN_EXPENSE_TYPE + " = '" + Constants.TYPE_EXPENSE + "'" +
+            " AND " + Constants.COLUMN_EXPENSE_TIMESTAMP + " BETWEEN :startTime AND :endTime " +
             "AND userId = (SELECT id FROM " + Constants.TABLE_USER_PROFILE + " LIMIT 1) " +
             "GROUP BY " + Constants.COLUMN_EXPENSE_CATEGORY + " ORDER BY SUM(" + Constants.COLUMN_EXPENSE_AMOUNT + ") DESC LIMIT 1")
     long getTopExpenseCategoryInRange(long startTime, long endTime);
+
+    @Query("SELECT " + Constants.COLUMN_EXPENSE_CATEGORY + " FROM " + Constants.TABLE_EXPENSES +
+            " WHERE " + Constants.COLUMN_EXPENSE_TYPE + " = '" + Constants.TYPE_EXPENSE + "'" +
+            " AND " + Constants.COLUMN_EXPENSE_TIMESTAMP + " BETWEEN :startTime AND :endTime " +
+            "AND userId = (SELECT id FROM " + Constants.TABLE_USER_PROFILE + " LIMIT 1) " +
+            "GROUP BY " + Constants.COLUMN_EXPENSE_CATEGORY + " ORDER BY SUM(" + Constants.COLUMN_EXPENSE_AMOUNT + ") DESC LIMIT 1 OFFSET 1")
+    long getSecondTopExpenseCategoryInRange(long startTime, long endTime);
 
     @Query("SELECT SUM(" + Constants.COLUMN_EXPENSE_AMOUNT + ") FROM " + Constants.TABLE_EXPENSES +
             " WHERE " + Constants.COLUMN_EXPENSE_CATEGORY + " = :category AND " +

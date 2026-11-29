@@ -54,13 +54,18 @@ public class SoftInterventionActivity extends AppCompatActivity {
     private void setupObservers() {
         // Observar datos financieros
         viewModel.getFinancialData().observe(this, data -> {
-            binding.tvExpenseAmount.setText(String.format("$%,.2f", data.expenses));
+            binding.tvExpenseAmount.setText(String.format("%,.2f €", data.expenses));
             int percentage = (int) Math.round(data.percentage);
             binding.tvExpensePercentage.setText(data.income > 0 ?
                     percentage + "% de tu presupuesto mensual" : "No hay datos de ingresos");
 
             AnimationHelper.animateProgressBar(binding.progressExpense, percentage);
-            updateSuggestions(data);
+            updateFirstSuggestion(data);
+        });
+
+
+        viewModel.getSecondFinancialData().observe(this, data -> {
+            updateSecondSuggestion(data);
         });
 
         // Observar mensajes de intervención
@@ -73,11 +78,17 @@ public class SoftInterventionActivity extends AppCompatActivity {
         });
     }
 
-    private void updateSuggestions(FinancialData data) {
-        if (data.topCategory != null) {
-            binding.tvSuggestion1Title.setText("Revisa tus gastos en " + data.topCategory);
-            binding.tvSuggestion1Description.setText(String.format("Has gastado $%.2f en esta categoría", data.topCategoryAmount));
-            binding.tvSuggestion2Description.setText(String.format("Podrías ahorrar hasta $%.2f este mes", data.topCategoryAmount * 0.3));
+    private void updateFirstSuggestion(FinancialData data) {
+        if (data.topCategory != null && !data.topCategory.isEmpty()) {
+            binding.tvSuggestion1Title.setText(getString(R.string.suggestion_review_category, data.topCategory));
+            binding.tvSuggestion1Description.setText(getString(R.string.total_expense_in_category, data.topCategoryAmount) );
+        }
+    }
+
+    private void updateSecondSuggestion(FinancialData data) {
+        if (data.topCategory != null && !data.topCategory.isEmpty()) {
+            binding.tvSuggestion2Title.setText(getString(R.string.suggestion_review_category, data.topCategory));
+            binding.tvSuggestion2Description.setText(getString(R.string.total_expense_in_category, data.topCategoryAmount) );
         }
     }
 
