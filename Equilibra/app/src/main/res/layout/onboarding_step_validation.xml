@@ -34,7 +34,7 @@
                 android:layout_height="64dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_onb_sparkles"
-                android:tint="@android:color/white" />
+                app:tint="@android:color/white" />
         </FrameLayout>
 
         <!-- Message Card -->

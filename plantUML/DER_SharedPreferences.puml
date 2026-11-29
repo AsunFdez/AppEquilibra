@@ -5,28 +5,42 @@ title Almacenamiento local de preferencias - AppEquilibra
 skinparam classAttributeIconSize 0
 
 class "SharedPreferences\nEquilibraPrefs" as EquilibraPrefs <<key-value>> {
-  --
+  -- Preferencias de la aplicación
   notifications_enabled : BOOLEAN = true
   budget_notifications : BOOLEAN = true
   achievement_notifications : BOOLEAN = true
   view : STRING = "beginner"
+  theme : STRING = "dark"
   language : STRING = "es"
   dark_mode : BOOLEAN = false
+  currency_symbol : STRING = "€"
   --
+  -- Recorridos interactivos (ofrecimiento mostrado)
+  home_guide_offered : BOOLEAN = false
+  expense_guide_offered : BOOLEAN = false
+  budget_guide_offered : BOOLEAN = false
+  --
+  -- Onboarding, sincronización e intervenciones
   onboardingComplete : BOOLEAN = false
   onboardingCompletedAt : LONG = 0
   last_sync_time : LONG = 0
   intervention_last_seen : LONG = 0
+  pending_achievement_key : STRING = null
   --
-  currency_symbol : STRING = "€"
+  -- Gamificación
+  totalXP : INT = 0
+  currentMission : STRING = ""
+  missionsCompleted : INT = 0
+  milestone_shown_type_periodStartDate : BOOLEAN = false
 }
 
 note right of EquilibraPrefs
   Almacenamiento clave-valor Android,
   creado con Context.MODE_PRIVATE.
 
-  Los defaults se aplican al leer si
-  una clave aún no existe.
+  Los valores tras "=" son los defaults
+  usados al leer una clave inexistente;
+  no se escriben hasta guardar un valor.
 
 
 end note

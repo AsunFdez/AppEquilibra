@@ -19,10 +19,8 @@ public class ExpenseCategoryRepository {
 
     // DAO para la gestión de categorías
     private final ExpenseCategoryDao expenseCategoryDao;
-    private final Context context;
 
     public ExpenseCategoryRepository(Context context) {
-        this.context = context;
         this.expenseCategoryDao = AppDatabase.getInstance(context).expenseCategoryDao();
     }
 

@@ -175,12 +175,13 @@ public class BudgetSettingsViewModel extends AndroidViewModel {
 
         isSaving.setValue(true);
         isEditing = false; // Al guardar, permitimos que la DB refresque los valores si es necesario
-        budgetController.saveBudget(budget);
-
-        new android.os.Handler().postDelayed(() -> {
-            isSaving.setValue(false);
-            saveMessage.setValue(getApplication().getString(R.string.save_budget_success));
-        }, 500);
+        budgetController.saveBudget(budget, saved -> {
+            isSaving.postValue(false);
+            int messageRes = saved
+                    ? R.string.save_budget_success
+                    : R.string.save_budget_error;
+            saveMessage.postValue(getApplication().getString(messageRes));
+        });
     }
 
     // ========== VALIDACIÓN ==========

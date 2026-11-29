@@ -53,12 +53,6 @@ public class MainActivity extends AppCompatActivity implements BottomNavigationH
     private GamificationViewModel gamificationViewModel;
 
     private InterventionHistoryViewModel interventionHistoryViewModel;
-    
-    // Controlador de presupuesto para chequeos diarios
-    private BudgetController budgetController;
-    
-    // Controlador de lógica de bienestar
-    private WellbeingController wellbeingController;
 
     // Tarjeta para ver todos los gastos
     private CardView viewAllExpensesCard;
@@ -96,7 +90,8 @@ public class MainActivity extends AppCompatActivity implements BottomNavigationH
         binding.setGamificationViewModel(gamificationViewModel);
 
         // Inicializar controller de presupuesto
-        budgetController = new BudgetController(this);
+        // Controlador de presupuesto para chequeos diarios
+        BudgetController budgetController = new BudgetController(this);
 
         // Establecer user inicial para evitar parpadeo
         UserProfile initialUser = viewModel.getUserProfile().getValue();
@@ -105,7 +100,8 @@ public class MainActivity extends AppCompatActivity implements BottomNavigationH
             lastUserProfile = initialUser;
         }
 
-        wellbeingController = new WellbeingController(this);
+        // Controlador de lógica de bienestar
+        WellbeingController wellbeingController = new WellbeingController(this);
 
         setupObservers();
         updateBottomNavigationBinding("home");

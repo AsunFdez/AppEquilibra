@@ -31,7 +31,6 @@ public class AnalyticsController {
 
     private final Context context;
     private final ExpenseRepository expenseRepository;
-    private final UserProfileRepository userProfileRepository;
 
     /**
      * Constructor que inicializa el controlador con las dependencias necesarias.
@@ -39,7 +38,7 @@ public class AnalyticsController {
     public AnalyticsController(Application application) {
         this.context = application.getApplicationContext();
         this.expenseRepository = new ExpenseRepository(application);
-        this.userProfileRepository = new UserProfileRepository(application);
+        UserProfileRepository userProfileRepository = new UserProfileRepository(application);
     }
 
     /**

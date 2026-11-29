@@ -26,16 +26,11 @@ import asunfdiez.com.equilibra.models.ExpenseWithCategory;
  */
 public class ExpenseAdapter extends RecyclerView.Adapter<ExpenseViewHolder> {
 
-    private final Context context;
-    
     // Lista de transacciones enriquecidas con información de categoría
     private List<ExpenseWithCategory> expenses;
     
     // Escuchador para acciones sobre los elementos de la lista
     private final OnExpenseClickListener listener;
-    
-    // Formateador de moneda configurado para la región local
-    private final NumberFormat currencyFormat;
 
     /**
      * Interfaz para la gestión de eventos de usuario sobre los gastos.
@@ -47,10 +42,10 @@ public class ExpenseAdapter extends RecyclerView.Adapter<ExpenseViewHolder> {
     }
 
     public ExpenseAdapter(Context context, OnExpenseClickListener listener) {
-        this.context = context;
         this.expenses = new ArrayList<>();
         this.listener = listener;
-        this.currencyFormat = NumberFormat.getCurrencyInstance(new Locale("es", "MX"));
+        // Formateador de moneda configurado para la región local
+        NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(new Locale("es", "MX"));
     }
 
     @NonNull

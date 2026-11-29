@@ -5,9 +5,6 @@
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
-# Keep the R8 RecordTag if it's being incorrectly stripped
--keep class com.android.tools.r8.RecordTag { *; }
-
 # If using Room, prevent obfuscation of generated implementation classes
 -keep class * extends androidx.room.RoomDatabase { *; }
 -keep class * implements androidx.room.RoomDatabase { *; }

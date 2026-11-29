@@ -7,6 +7,7 @@ import androidx.lifecycle.LiveData;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 import asunfdiez.com.equilibra.controllers.AchievementController;
 import asunfdiez.com.equilibra.database.AppDatabase;
@@ -77,7 +78,12 @@ public class BudgetRepository {
      * @param budget Presupuesto a guardar
      */
     public void saveBudget(Budget budget) {
+        saveBudget(budget, null);
+    }
+
+    public void saveBudget(Budget budget, Consumer<Boolean> onComplete) {
         executorService.execute(() -> {
+            boolean saved = false;
             try {
                 budget.setUserId(requireUserProfileId());
                 // Desactivar todos los presupuestos anteriores
@@ -85,6 +91,7 @@ public class BudgetRepository {
                 budget.setUpdatedAt(System.currentTimeMillis());
 
                 long id = budgetDao.insert(budget);
+                saved = id > 0;
                 Log.d(TAG, "Budget saved with ID: " + id);
                 if (budget.isEnabled()) {
                     new AchievementController(context).unlockAchievement(Constants.ACHIEVEMENT_CREATE_BUDGET);
@@ -94,6 +101,9 @@ public class BudgetRepository {
             } catch (Exception e) {
                 Log.e(TAG, "Error saving budget: " + e.getMessage(), e);
             }
+            if (onComplete != null) {
+                onComplete.accept(saved);
+            }
         });
     }
 
@@ -102,28 +112,35 @@ public class BudgetRepository {
      * @param budget Presupuesto a actualizar
      */
     public void updateBudget(Budget budget) {
+        updateBudget(budget, null);
+    }
+
+    public void updateBudget(Budget budget, Consumer<Boolean> onComplete) {
         executorService.execute(() -> {
+            boolean updated = false;
             try {
                 budget.setUserId(requireUserProfileId());
                 Budget current = budgetDao.getBudgetById(budget.getId());
                 if (current == null) {
                     Log.w(TAG, "Cannot update a budget that does not belong to the current user");
-                    return;
+                } else if (isSameBudget(current, budget)) {
+                    updated = true;
+                } else {
+                    budgetDao.deactivateAll();
+                    budget.setUpdatedAt(System.currentTimeMillis());
+                    budgetDao.update(budget);
+                    Log.d(TAG, "Budget updated");
+                    if (budget.isEnabled()) {
+                        new AchievementController(context).unlockAchievement(Constants.ACHIEVEMENT_CREATE_BUDGET);
+                    }
+                    syncRepository.scheduleImmediateSync();
+                    updated = true;
                 }
-                // Si los valores son idénticos, no actualizamos
-                if (isSameBudget(current, budget)) {
-                    return;
-                }
-                budgetDao.deactivateAll();
-                budget.setUpdatedAt(System.currentTimeMillis());
-                budgetDao.update(budget);
-                Log.d(TAG, "Budget updated");
-                if (budget.isEnabled()) {
-                    new AchievementController(context).unlockAchievement(Constants.ACHIEVEMENT_CREATE_BUDGET);
-                }
-                syncRepository.scheduleImmediateSync();
             } catch (Exception e) {
                 Log.e(TAG, "Error updating budget: " + e.getMessage(), e);
+            }
+            if (onComplete != null) {
+                onComplete.accept(updated);
             }
         });
     }

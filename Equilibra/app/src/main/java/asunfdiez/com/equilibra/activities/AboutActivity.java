@@ -36,7 +36,7 @@ public class AboutActivity extends AppCompatActivity {
     private static final String PRIVATE_POLICY ="https://github.com/AsunFdez/AppEquilibra/blob/main/politica_privacidad.md";
     private static final String COOKIES_POLICY ="https://github.com/AsunFdez/AppEquilibra/blob/main/cookies_y_tecnologias.md";
     private static final String TERMS_CONDITIONS ="https://github.com/AsunFdez/AppEquilibra/blob/main/terminos_y_condiciones.md";
-    String SUPPORT_EMAIL = "asunfdezdiez@gmail.com";
+    private static final String SUPPORT_EMAIL = "asunfdezdiez@gmail.com";
 
     // Vinculación de Datos (Data Binding)
     private ActivityAboutBinding binding;

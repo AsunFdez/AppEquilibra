@@ -16,11 +16,9 @@ import asunfdiez.com.equilibra.models.InterventionLog;
 
 public class InterventionLogAdapter extends RecyclerView.Adapter<InterventionLogViewHolder> {
     private List<InterventionLog> interventionLogs = new ArrayList<>();
-    private final Context context;
     private final InterventionLogAdapter.OnLogClickListener listener;
 
     public InterventionLogAdapter(Context context, InterventionLogAdapter.OnLogClickListener listener) {
-        this.context = context;
         this.interventionLogs = new ArrayList<>();
         this.listener = listener;
     }

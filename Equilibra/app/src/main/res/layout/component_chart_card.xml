@@ -65,8 +65,8 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:src="@drawable/ic_nav_chevron_right"
-                    android:tint="@color/text_secondary"
-                    android:visibility="visible" />
+                    android:visibility="visible"
+                    app:tint="@color/text_secondary" />
 
             </LinearLayout>
 

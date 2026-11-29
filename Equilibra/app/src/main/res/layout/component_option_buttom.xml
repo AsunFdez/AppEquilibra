@@ -40,9 +40,9 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:src="@drawable/ic_uti_check"
-            android:tint="@color/secondary"
             android:layout_marginEnd="16dp"
-            android:visibility="visible" />
+            android:visibility="visible"
+            app:tint="@color/secondary" />
 
         <!-- Texto de la opción -->
         <LinearLayout
@@ -77,8 +77,8 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@drawable/ic_uti_check"
-            android:tint="@color/primary"
-            android:visibility="gone" />
+            android:visibility="gone"
+            app:tint="@color/primary" />
 
     </LinearLayout>
 

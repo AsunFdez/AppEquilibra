@@ -251,7 +251,9 @@ public class AddExpenseViewModel extends AndroidViewModel {
                     // Si llegamos aquí es un gasto (isExpenseValue es true) y category no es null
                     // Detectar si es gasto de Vivienda importante
                     if (isHousingCategory(category) && expenseController.isImportantExpense(amountValue)) {
+                        String impact = expenseController.calculateGoalImpact(amountValue);
                         String expenseType = detectHousingExpenseType(description.getValue());
+                        goalImpact.postValue(impact);
                         housingExpenseType.postValue(expenseType);
                         showHousingExpenseDialog.postValue(true);
                         return;
@@ -394,33 +396,9 @@ public class AddExpenseViewModel extends AndroidViewModel {
      * @param isNecessary true si el usuario confirma que es necesario
      */
     public void handleHousingExpenseResponse(boolean isNecessary) {
+        resetDialogStates();
         if (isNecessary) {
-            // Es un gasto necesario, guardar directamente
             saveExpenseDirectly();
-        } else {
-            // No es necesario, mostrar el diálogo de gasto importante
-            // Importante: No llamar a resetDialogStates aquí porque resetearía showImportantExpense después de ponerlo a true
-            showHousingExpenseDialog.postValue(false);
-
-            String amount = currentAmount.getValue();
-            ExpenseCategory category = selectedCategory.getValue();
-
-            if (amount != null && category != null) {
-                try {
-                    double amountValue = Double.parseDouble(amount.replace(',', '.'));
-                    executor.execute(() -> {
-                        String impact = expenseController.calculateGoalImpact(amountValue);
-                        List<String> alts = expenseController.generateAlternatives(
-                                category.getId(), amountValue, description.getValue()
-                        );
-                        goalImpact.postValue(impact);
-                        alternatives.postValue(alts);
-                        showImportantExpense.postValue(true);
-                    });
-                } catch (NumberFormatException e) {
-                    Log.e("AddExpenseViewModel", "Error: " + e.getMessage());
-                }
-            }
         }
     }
 

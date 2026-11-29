@@ -21,7 +21,6 @@ public class SavingGoalValidator {
     
     // Botón de confirmación que se habilita según la validez del input
     private final MaterialButton submitButton;
-    private final Handler handler;
 
     public SavingGoalValidator(TextInputEditText goalInput,
                                TextInputEditText amountInput,
@@ -30,7 +29,6 @@ public class SavingGoalValidator {
         this.goalInput = goalInput;
         this.amountInput = amountInput;
         this.submitButton = submitButton;
-        this.handler = handler;
     }
 
     public void setupValidation() {

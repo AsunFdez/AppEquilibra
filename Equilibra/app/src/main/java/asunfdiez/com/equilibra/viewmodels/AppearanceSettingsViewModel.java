@@ -3,7 +3,6 @@ package asunfdiez.com.equilibra.viewmodels;
 import android.app.Application;
 import android.os.Handler;
 import android.os.Looper;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -101,7 +100,6 @@ public class AppearanceSettingsViewModel extends AndroidViewModel {
                         if (!hasActiveBudget) {
                             prefsManager.setViewMode(Constants.USER_LEVEL_BEGINNER);
                             String warningMsg = getApplication().getString(R.string.budget_required_for_advanced_view);
-                            Toast.makeText(getApplication(), warningMsg, Toast.LENGTH_LONG).show();
                             statusMessage.setValue(warningMsg);
                         } else {
                             applyViewMode(viewModeValue);

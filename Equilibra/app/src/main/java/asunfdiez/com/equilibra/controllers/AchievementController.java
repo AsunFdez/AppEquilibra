@@ -326,7 +326,7 @@ public class AchievementController {
                     // Obtener el logro completo para notificar
                     Achievement achievement = achievementRepository.getAchievementByKey(achievementKey);
                     if (achievement != null) {
-                        achievementRepository.newlyUnlockedAchievement.postValue(achievement);
+                        AchievementRepository.newlyUnlockedAchievement.postValue(achievement);
                         SharedPrefsManager.getInstance(context).setPendingAchievementKey(achievement.getKey());
 
                         UserProfile user = userProfileRepository.getUserProfileSync();

@@ -233,9 +233,9 @@
                             android:text="@string/budget_auto_calc_info"
                             android:textSize="12sp"
                             android:textColor="@color/text_hint"
-                            android:drawableStart="@drawable/ic_info_small"
                             android:drawablePadding="6dp"
-                            android:drawableTint="@color/text_hint" />
+                            app:drawableStartCompat="@drawable/ic_info_small"
+                            app:drawableTint="@color/text_hint" />
 
                     </LinearLayout>
 

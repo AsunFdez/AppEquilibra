@@ -32,8 +32,6 @@ import asunfdiez.com.equilibra.utils.SharedPrefsManager;
  */
 public class GamificationViewModel extends AndroidViewModel {
 
-    // Controlador para la lógica compleja de desbloqueo de logros
-    private final UserProfileController userProfileController;
     private final AchievementController achievementController;
     private final StreakController streakController;
 
@@ -115,7 +113,8 @@ public class GamificationViewModel extends AndroidViewModel {
      */
     public GamificationViewModel(@NonNull Application application) {
         super(application);
-        this.userProfileController = new UserProfileController(application);
+        // Controlador para la lógica compleja de desbloqueo de logros
+        UserProfileController userProfileController = new UserProfileController(application);
         this.achievementController = new AchievementController(application);
         this.streakController = new StreakController(application);
         this.userProfile = userProfileController.getCurrentUser();

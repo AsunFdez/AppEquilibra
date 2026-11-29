@@ -1,5 +1,6 @@
 package asunfdiez.com.equilibra;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -9,8 +10,10 @@ import android.content.Context;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.work.WorkManager;
 
 import org.junit.After;
@@ -24,12 +27,16 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
+import asunfdiez.com.equilibra.controllers.BudgetController;
 import asunfdiez.com.equilibra.database.AppDatabase;
+import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.models.Expense;
+import asunfdiez.com.equilibra.models.ExpenseCategory;
 import asunfdiez.com.equilibra.models.UserProfile;
 import asunfdiez.com.equilibra.repositories.CloudSyncRepository;
 import asunfdiez.com.equilibra.repositories.ExpenseRepository;
 import asunfdiez.com.equilibra.utils.Constants;
+import asunfdiez.com.equilibra.viewmodels.AddExpenseViewModel;
 import asunfdiez.com.equilibra.viewmodels.GamificationViewModel;
 import asunfdiez.com.equilibra.viewmodels.MainViewModel;
 
@@ -95,6 +102,73 @@ public class ViewModelRepositorySmokeTest {
         );
 
         assertTrue(exception.getMessage().contains("category"));
+    }
+
+    @Test
+    public void budgetController_savesBudgetWhenCalledFromMainThread() throws Exception {
+        BudgetController controller = new BudgetController(context);
+        Budget budget = new Budget();
+        budget.setMonthlyBudget(1200);
+        budget.setWeeklyBudget(300);
+        budget.setDailyBudget(40);
+        budget.setCurrency(Constants.CURRENCY_EUR);
+        budget.setEnabled(false);
+
+        CountDownLatch latch = new CountDownLatch(1);
+        AtomicReference<Boolean> savedRef = new AtomicReference<>();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
+                controller.saveBudget(budget, saved -> {
+                    savedRef.set(saved);
+                    latch.countDown();
+                }));
+
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
+        assertTrue(Boolean.TRUE.equals(savedRef.get()));
+        assertNotNull(AppDatabase.getInstance(context).budgetDao().getActiveOrLastBudgetSync());
+    }
+
+    @Test
+    public void housingExpenseShowsGoalImpactAndReviewDoesNotOpenAnotherDialog() throws Exception {
+        AddExpenseViewModel viewModel = new AddExpenseViewModel((Application) context);
+        ExpenseCategory housing = new ExpenseCategory();
+        housing.setName(context.getString(R.string.category_home));
+
+        CountDownLatch housingDialogShown = new CountDownLatch(1);
+        CountDownLatch importantDialogShown = new CountDownLatch(1);
+        AtomicReference<String> impactWhenHousingDialogShown = new AtomicReference<>();
+        Observer<Boolean> housingDialogObserver = show -> {
+            if (Boolean.TRUE.equals(show)) {
+                impactWhenHousingDialogShown.set(viewModel.getGoalImpact().getValue());
+                housingDialogShown.countDown();
+            }
+        };
+        Observer<Boolean> importantDialogObserver = show -> {
+            if (Boolean.TRUE.equals(show)) {
+                importantDialogShown.countDown();
+            }
+        };
+
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            viewModel.getShowHousingExpenseDialog().observeForever(housingDialogObserver);
+            viewModel.getShowImportantExpense().observeForever(importantDialogObserver);
+            viewModel.getCurrentAmount().setValue("500");
+            viewModel.selectCategory(housing);
+            viewModel.saveExpense();
+        });
+
+        assertTrue(housingDialogShown.await(5, TimeUnit.SECONDS));
+        assertNotNull(impactWhenHousingDialogShown.get());
+        assertFalse(impactWhenHousingDialogShown.get().isEmpty());
+
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
+                viewModel.handleHousingExpenseResponse(false));
+        assertFalse(Boolean.TRUE.equals(viewModel.getShowHousingExpenseDialog().getValue()));
+        assertFalse(importantDialogShown.await(1, TimeUnit.SECONDS));
+
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            viewModel.getShowHousingExpenseDialog().removeObserver(housingDialogObserver);
+            viewModel.getShowImportantExpense().removeObserver(importantDialogObserver);
+        });
     }
 
     @Test

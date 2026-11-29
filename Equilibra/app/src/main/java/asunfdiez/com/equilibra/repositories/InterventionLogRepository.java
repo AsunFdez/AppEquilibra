@@ -15,14 +15,12 @@ import asunfdiez.com.equilibra.models.InterventionLog;
 public class InterventionLogRepository {
 
     private final InterventionLogDao interventionLogDao;
-    private final Context context;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     /**
      * Constructor que inicializa el repositorio con el contexto de la aplicación.
      */
     public InterventionLogRepository(Context context) {
-        this.context = context;
         this.interventionLogDao = AppDatabase.getInstance(context).interventionLogDao();
     }
 

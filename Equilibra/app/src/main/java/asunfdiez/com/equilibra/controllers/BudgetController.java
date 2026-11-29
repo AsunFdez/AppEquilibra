@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData;
 import java.time.LocalDate;
 import java.util.Calendar;
 import java.util.List;
+import java.util.function.Consumer;
 
 import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.models.Expense;
@@ -45,11 +46,12 @@ public class BudgetController {
      * @param budget El objeto presupuesto a guardar.
      */
     public void saveBudget(Budget budget) {
-        budgetRepository.saveBudget(budget);
-        UserProfile profile = userProfileRepository.getUserProfileSync();
-        if (profile != null) {
-            streakRepository.recalculateCurrentBudgetStreak(profile.getId());
-        }
+        saveBudget(budget, null);
+    }
+
+    public void saveBudget(Budget budget, Consumer<Boolean> onComplete) {
+        budgetRepository.saveBudget(budget, saved ->
+                completeBudgetChange(saved, onComplete));
     }
 
     /**
@@ -57,10 +59,27 @@ public class BudgetController {
      * @param budget El objeto presupuesto con los cambios a aplicar.
      */
     public void updateBudget(Budget budget) {
-        budgetRepository.updateBudget(budget);
-        UserProfile profile = userProfileRepository.getUserProfileSync();
-        if (profile != null) {
-            streakRepository.recalculateCurrentBudgetStreak(profile.getId());
+        updateBudget(budget, null);
+    }
+
+    public void updateBudget(Budget budget, Consumer<Boolean> onComplete) {
+        budgetRepository.updateBudget(budget, updated ->
+                completeBudgetChange(updated, onComplete));
+    }
+
+    private void completeBudgetChange(boolean persisted, Consumer<Boolean> onComplete) {
+        if (persisted) {
+            try {
+                UserProfile profile = userProfileRepository.getUserProfileSync();
+                if (profile != null) {
+                    streakRepository.recalculateCurrentBudgetStreak(profile.getId());
+                }
+            } catch (Exception e) {
+                Log.e("BudgetController", "Error recalculating the budget streak", e);
+            }
+        }
+        if (onComplete != null) {
+            onComplete.accept(persisted);
         }
     }
 

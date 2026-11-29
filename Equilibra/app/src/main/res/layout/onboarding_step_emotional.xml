@@ -33,7 +33,7 @@
                     android:layout_height="40dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_piggy_bank"
-                    android:tint="@color/primary" />
+                    app:tint="@color/primary" />
             </FrameLayout>
 
             <!-- Icon Container -->
@@ -56,7 +56,7 @@
                     android:layout_height="48dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_onb_heart"
-                    android:tint="@android:color/white" />
+                    app:tint="@android:color/white" />
             </FrameLayout>
 
             <!-- Title -->

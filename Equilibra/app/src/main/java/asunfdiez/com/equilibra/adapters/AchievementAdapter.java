@@ -22,8 +22,7 @@ import asunfdiez.com.equilibra.models.Achievement;
  * Soporta clics en los elementos a través de una interfaz de escucha.</p>
  */
 public class AchievementAdapter extends RecyclerView.Adapter<AchievementViewHolder> {
-    private final Context context;
-    
+
     // Lista de logros a visualizar
     private List<Achievement> achievements;
     
@@ -31,7 +30,6 @@ public class AchievementAdapter extends RecyclerView.Adapter<AchievementViewHold
     private OnAchievementClickListener listener;
 
     public AchievementAdapter(Context context, OnAchievementClickListener listener) {
-        this.context = context;
         this.achievements = new ArrayList<>();
         this.listener = listener;
     }

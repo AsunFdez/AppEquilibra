@@ -59,9 +59,6 @@ public class AddExpenseActivity extends AppCompatActivity {
     private AddExpenseViewModel viewModel;
     private GamificationViewModel gamificationViewModel;
 
-    // Adaptador para las categorías (Adapter)
-    private CategoryAdapter categoryAdapter;
-
     // Diálogos de intervención y confirmación
     private Dialog smartReminderDialog;
     private Dialog confirmExpenseDialog;
@@ -134,7 +131,9 @@ public class AddExpenseActivity extends AppCompatActivity {
         PagerSnapHelper snapHelper = new PagerSnapHelper();
         snapHelper.attachToRecyclerView(binding.rvCategories);
 
-        categoryAdapter = new CategoryAdapter(this, category -> {
+        // Al hacer click en una categoría
+        // Adaptador para las categorías (Adapter)
+        CategoryAdapter categoryAdapter = new CategoryAdapter(this, category -> {
             // Al hacer click en una categoría
             viewModel.selectCategory(category);
             AnimationHelper.applyScaleAnimation(binding.rvCategories);
@@ -673,7 +672,7 @@ public class AddExpenseActivity extends AppCompatActivity {
         // Botón: No, quiero revisarlo
         dialogBinding.btnNoReview.setOnClickListener(v -> {
             housingExpenseDialog.dismiss();
-            viewModel.handleHousingExpenseResponse(false); // Mostrar dialog importante
+            viewModel.handleHousingExpenseResponse(false); // Dejar que el usuario revise el formulario
         });
 
         housingExpenseDialog.show();

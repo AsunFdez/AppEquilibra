@@ -42,7 +42,6 @@ public final class CoachMarkOverlay extends FrameLayout {
     private final TextView stepCounter;
     private final TextView titleView;
     private final TextView descriptionView;
-    private final TextView skipButton;
     private final TextView previousButton;
     private final TextView nextButton;
     private final OnBackPressedCallback backPressedCallback;
@@ -94,7 +93,7 @@ public final class CoachMarkOverlay extends FrameLayout {
         stepCounter.setTextSize(13);
         progressRow.addView(stepCounter, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
 
-        skipButton = createTextButton(R.string.tour_skip, R.color.text_secondary);
+        TextView skipButton = createTextButton(R.string.tour_skip, R.color.text_secondary);
         progressRow.addView(skipButton);
         panel.addView(progressRow);
 
