@@ -65,24 +65,26 @@ public class BindingAdapters {
     @BindingAdapter("customBackgroundTint")
     public static void setCustomBackgroundTint(View view, int color) {
         if (color != 0) {
-            try {
-                int resolvedColor = androidx.core.content.ContextCompat.getColor(view.getContext(), color);
-                view.setBackgroundTintList(ColorStateList.valueOf(resolvedColor));
-            } catch (Exception e) {
-                view.setBackgroundTintList(ColorStateList.valueOf(color));
+            int resolvedColor = color;
+            if ((color & 0xFF000000) == 0 || color >= 0x7F000000) {
+                try {
+                    resolvedColor = androidx.core.content.ContextCompat.getColor(view.getContext(), color);
+                } catch (Exception ignored) {}
             }
+            view.setBackgroundTintList(ColorStateList.valueOf(resolvedColor));
         }
     }
 
     @BindingAdapter("tint")
     public static void setImageViewTint(ImageView imageView, int color) {
         if (color != 0) {
-            try {
-                int resolvedColor = androidx.core.content.ContextCompat.getColor(imageView.getContext(), color);
-                ImageViewCompat.setImageTintList(imageView, ColorStateList.valueOf(resolvedColor));
-            } catch (Exception e) {
-                ImageViewCompat.setImageTintList(imageView, ColorStateList.valueOf(color));
+            int resolvedColor = color;
+            if ((color & 0xFF000000) == 0 || color >= 0x7F000000) {
+                try {
+                    resolvedColor = androidx.core.content.ContextCompat.getColor(imageView.getContext(), color);
+                } catch (Exception ignored) {}
             }
+            ImageViewCompat.setImageTintList(imageView, ColorStateList.valueOf(resolvedColor));
         }
     }
 

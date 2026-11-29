@@ -4,16 +4,25 @@ import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AlertDialog;
 import androidx.databinding.DataBindingUtil;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.adapters.CategoryAdapter;
@@ -26,6 +35,8 @@ import asunfdiez.com.equilibra.models.Achievement;
 import asunfdiez.com.equilibra.models.SmartReminder;
 import asunfdiez.com.equilibra.utils.AchievementUnlockHelper;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
+import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
+import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 import asunfdiez.com.equilibra.utils.DatePickerHelper;
 import asunfdiez.com.equilibra.viewmodels.AddExpenseViewModel;
 import asunfdiez.com.equilibra.viewmodels.GamificationViewModel;
@@ -57,10 +68,15 @@ public class AddExpenseActivity extends AppCompatActivity {
     private Dialog importantExpenseDialog;
 
     private Dialog housingExpenseDialog;
+    private AlertDialog expenseGuideOfferDialog;
 
 
     // Utilidad para la selección de fechas
     private DatePickerHelper datePickerHelper;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean expenseGuidePromptScheduled;
+    private final Runnable expenseGuideOfferRunnable = this::offerExpenseGuideIfNeeded;
+    private final Runnable showAmountKeyboardRunnable = this::showAmountKeyboard;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -100,12 +116,9 @@ public class AddExpenseActivity extends AppCompatActivity {
 
         // Mostrar el teclado de forma programática
         // Usamos un pequeño post para asegurar que la vista esté lista
-        binding.etAmount.postDelayed(() -> {
-            InputMethodManager imm = (InputMethodManager) getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
-            if (imm != null) {
-                imm.showSoftInput(binding.etAmount, InputMethodManager.SHOW_IMPLICIT);
-            }
-        }, 200);
+        if (!isExpenseGuideOfferNeeded()) {
+            binding.etAmount.postDelayed(showAmountKeyboardRunnable, 200);
+        }
 
     }
 
@@ -190,6 +203,8 @@ public class AddExpenseActivity extends AppCompatActivity {
      * Configura los listeners de los botones y campos de texto
      */
     private void setupListeners() {
+
+        binding.btnGuide.setOnClickListener(v -> openExpenseGuide());
 
         binding.btnBack.setOnClickListener(v -> {
             finish();
@@ -342,6 +357,134 @@ public class AddExpenseActivity extends AppCompatActivity {
         AnimationHelper.slideInRight(binding.rvCategories);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        scheduleExpenseGuideOffer();
+    }
+
+    private void scheduleExpenseGuideOffer() {
+        if (!isExpenseGuideOfferNeeded()) {
+            return;
+        }
+        if (expenseGuidePromptScheduled) {
+            return;
+        }
+        expenseGuidePromptScheduled = true;
+        handler.postDelayed(expenseGuideOfferRunnable, 700);
+    }
+
+    private boolean isExpenseGuideOfferNeeded() {
+        return getIntent().getLongExtra("expense_id", -1) == -1
+                && !SharedPrefsManager.getInstance(this).wasExpenseGuideOffered();
+    }
+
+    private void offerExpenseGuideIfNeeded() {
+        expenseGuidePromptScheduled = false;
+        if (isFinishing() || isDestroyed()
+                || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)
+                || !isExpenseGuideOfferNeeded()) {
+            return;
+        }
+
+        hideExpenseKeyboard();
+        expenseGuideOfferDialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.expense_guide_offer_title)
+                .setMessage(R.string.expense_guide_offer_message)
+                .setNegativeButton(R.string.tour_later, (dialog, which) -> restoreExpenseKeyboard())
+                .setPositiveButton(R.string.tour_start, (dialog, which) -> launchExpenseGuide())
+                .setOnCancelListener(dialog -> restoreExpenseKeyboard())
+                .setOnDismissListener(dialog -> {
+                    if (!isChangingConfigurations()) {
+                        SharedPrefsManager.getInstance(this).setExpenseGuideOffered(true);
+                    }
+                })
+                .create();
+        expenseGuideOfferDialog.show();
+    }
+
+    private void openExpenseGuide() {
+        handler.removeCallbacks(expenseGuideOfferRunnable);
+        expenseGuidePromptScheduled = false;
+        SharedPrefsManager.getInstance(this).setExpenseGuideOffered(true);
+        launchExpenseGuide();
+    }
+
+    private void launchExpenseGuide() {
+        if (binding == null || isFinishing() || isDestroyed()) {
+            return;
+        }
+        hideExpenseKeyboard();
+        binding.getRoot().postDelayed(() -> {
+            if (binding == null || isFinishing() || isDestroyed()) {
+                return;
+            }
+
+            List<CoachMarkOverlay.Step> steps = new ArrayList<>();
+            steps.add(new CoachMarkOverlay.Step(
+                    binding.toggleType,
+                    R.string.expense_guide_type_title,
+                    R.string.expense_guide_type_description));
+            steps.add(new CoachMarkOverlay.Step(
+                    binding.cardAmount,
+                    R.string.expense_guide_amount_title,
+                    R.string.expense_guide_amount_description));
+            if (Boolean.TRUE.equals(viewModel.getIsExpense().getValue())) {
+                steps.add(new CoachMarkOverlay.Step(
+                        binding.rvCategories,
+                        R.string.expense_guide_category_title,
+                        R.string.expense_guide_category_description));
+            }
+            steps.add(new CoachMarkOverlay.Step(
+                    binding.etDescription,
+                    R.string.expense_guide_description_title,
+                    R.string.expense_guide_description_text));
+            steps.add(new CoachMarkOverlay.Step(
+                    binding.dateTimeFields,
+                    R.string.expense_guide_datetime_title,
+                    R.string.expense_guide_datetime_description));
+            steps.add(new CoachMarkOverlay.Step(
+                    binding.btnSaveExpense,
+                    R.string.expense_guide_save_title,
+                    R.string.expense_guide_save_description));
+
+            CoachMarkOverlay.show(this, binding.contentScroll, this::restoreExpenseKeyboard,
+                    steps.toArray(new CoachMarkOverlay.Step[0]));
+        }, 250);
+    }
+
+    private void hideExpenseKeyboard() {
+        if (binding == null) {
+            return;
+        }
+        binding.etAmount.removeCallbacks(showAmountKeyboardRunnable);
+        InputMethodManager inputMethodManager =
+                (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (inputMethodManager != null) {
+            inputMethodManager.hideSoftInputFromWindow(binding.etAmount.getWindowToken(), 0);
+        }
+    }
+
+    private void restoreExpenseKeyboard() {
+        if (binding == null || isFinishing() || isDestroyed()) {
+            return;
+        }
+        binding.etAmount.requestFocus();
+        binding.etAmount.removeCallbacks(showAmountKeyboardRunnable);
+        binding.etAmount.postDelayed(showAmountKeyboardRunnable, 200);
+    }
+
+    private void showAmountKeyboard() {
+        if (binding == null || isFinishing() || isDestroyed()) {
+            return;
+        }
+        InputMethodManager inputMethodManager =
+                (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (inputMethodManager != null) {
+            inputMethodManager.showSoftInput(binding.etAmount, InputMethodManager.SHOW_IMPLICIT);
+        }
+    }
+
     /**
      * Muestra el diálogo de Smart Reminder (Recordatorio Inteligente)
      */
@@ -375,6 +518,7 @@ public class AddExpenseActivity extends AppCompatActivity {
         // Configurar botones
         dialogBinding.btnAdjust.setOnClickListener(v -> {
             smartReminderDialog.dismiss();
+            viewModel.deleteCurrentExpenseIfAny();
             viewModel.resetDialogStates();
         });
 
@@ -475,6 +619,7 @@ public class AddExpenseActivity extends AppCompatActivity {
 
         dialogBinding.btnThinkAboutIt.setOnClickListener(v -> {
             importantExpenseDialog.dismiss();
+            viewModel.deleteCurrentExpenseIfAny();
             viewModel.resetDialogStates();
         });
 
@@ -536,6 +681,13 @@ public class AddExpenseActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        if (binding != null) {
+            binding.etAmount.removeCallbacks(showAmountKeyboardRunnable);
+        }
+        if (expenseGuideOfferDialog != null && expenseGuideOfferDialog.isShowing()) {
+            expenseGuideOfferDialog.dismiss();
+        }
         super.onDestroy();
 
         // Cerrar diálogos si están abiertos

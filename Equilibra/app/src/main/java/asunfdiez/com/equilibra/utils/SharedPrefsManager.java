@@ -94,6 +94,30 @@ public final class SharedPrefsManager {
         editor.putLong(Constants.KEY_ONBOARDING_COMPLETED_AT, timestamp).apply();
     }
 
+    public boolean wasHomeGuideOffered() {
+        return sharedPreferences.getBoolean(Constants.PREF_HOME_GUIDE_OFFERED, false);
+    }
+
+    public void setHomeGuideOffered(boolean offered) {
+        editor.putBoolean(Constants.PREF_HOME_GUIDE_OFFERED, offered).apply();
+    }
+
+    public boolean wasExpenseGuideOffered() {
+        return sharedPreferences.getBoolean(Constants.PREF_EXPENSE_GUIDE_OFFERED, false);
+    }
+
+    public void setExpenseGuideOffered(boolean offered) {
+        editor.putBoolean(Constants.PREF_EXPENSE_GUIDE_OFFERED, offered).apply();
+    }
+
+    public boolean wasBudgetGuideOffered() {
+        return sharedPreferences.getBoolean(Constants.PREF_BUDGET_GUIDE_OFFERED, false);
+    }
+
+    public void setBudgetGuideOffered(boolean offered) {
+        editor.putBoolean(Constants.PREF_BUDGET_GUIDE_OFFERED, offered).apply();
+    }
+
     // ==================== INTERVENCIONES ====================
 
     /**

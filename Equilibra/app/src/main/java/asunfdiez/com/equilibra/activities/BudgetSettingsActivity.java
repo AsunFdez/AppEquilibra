@@ -1,8 +1,11 @@
 package asunfdiez.com.equilibra.activities;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,10 +15,13 @@ import android.widget.PopupWindow;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.databinding.DataBindingUtil;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 import asunfdiez.com.equilibra.R;
@@ -24,6 +30,8 @@ import asunfdiez.com.equilibra.databinding.ItemSelectorPopupBinding;
 import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.utils.AchievementUnlockHelper;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
+import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
+import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 import asunfdiez.com.equilibra.viewmodels.BudgetSettingsViewModel;
 import asunfdiez.com.equilibra.viewmodels.GamificationViewModel;
 
@@ -48,6 +56,10 @@ public class BudgetSettingsActivity extends AppCompatActivity {
 
     // Selector de moneda (Popup)
     private PopupWindow currencySelectorPopup;
+    private AlertDialog budgetGuideOfferDialog;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean budgetGuidePromptScheduled;
+    private final Runnable budgetGuideOfferRunnable = this::offerBudgetGuideIfNeeded;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -99,6 +111,12 @@ public class BudgetSettingsActivity extends AppCompatActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setDisplayShowHomeEnabled(true);
         }
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_budget_settings, menu);
+        return true;
     }
 
     /**
@@ -305,6 +323,10 @@ public class BudgetSettingsActivity extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_budget_guide) {
+            openBudgetGuide();
+            return true;
+        }
         if (item.getItemId() == android.R.id.home) {
             getOnBackPressedDispatcher().onBackPressed();
             return true;
@@ -313,7 +335,83 @@ public class BudgetSettingsActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        scheduleBudgetGuideOffer();
+    }
+
+    private void scheduleBudgetGuideOffer() {
+        SharedPrefsManager prefsManager = SharedPrefsManager.getInstance(this);
+        if (budgetGuidePromptScheduled || prefsManager.wasBudgetGuideOffered()) {
+            return;
+        }
+        budgetGuidePromptScheduled = true;
+        handler.postDelayed(budgetGuideOfferRunnable, 700);
+    }
+
+    private void offerBudgetGuideIfNeeded() {
+        budgetGuidePromptScheduled = false;
+        if (isFinishing() || isDestroyed()
+                || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+            return;
+        }
+
+        SharedPrefsManager prefsManager = SharedPrefsManager.getInstance(this);
+        if (prefsManager.wasBudgetGuideOffered()) {
+            return;
+        }
+
+        budgetGuideOfferDialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.budget_guide_offer_title)
+                .setMessage(R.string.budget_guide_offer_message)
+                .setNegativeButton(R.string.tour_later, null)
+                .setPositiveButton(R.string.tour_start, (dialog, which) -> showBudgetGuide())
+                .setOnDismissListener(dialog -> {
+                    if (!isChangingConfigurations()) {
+                        prefsManager.setBudgetGuideOffered(true);
+                    }
+                })
+                .create();
+        budgetGuideOfferDialog.show();
+    }
+
+    private void openBudgetGuide() {
+        handler.removeCallbacks(budgetGuideOfferRunnable);
+        budgetGuidePromptScheduled = false;
+        SharedPrefsManager.getInstance(this).setBudgetGuideOffered(true);
+        showBudgetGuide();
+    }
+
+    private void showBudgetGuide() {
+        if (binding == null || isFinishing() || isDestroyed()) {
+            return;
+        }
+        CoachMarkOverlay.show(this, binding.contentScroll,
+
+                new CoachMarkOverlay.Step(
+                        binding.cardBudgetAmounts,
+                        R.string.budget_guide_amounts_title,
+                        R.string.budget_guide_amounts_description),
+                new CoachMarkOverlay.Step(
+                        binding.selectorCurrency,
+                        R.string.budget_guide_currency_title,
+                        R.string.budget_guide_currency_description),
+                new CoachMarkOverlay.Step(
+                        binding.btnSave,
+                        R.string.budget_guide_save_title,
+                        R.string.budget_guide_save_description),
+                new CoachMarkOverlay.Step(
+                        binding.cardBudgetActivate,
+                        R.string.budget_guide_enable_title,
+                        R.string.budget_guide_enable_description));
+    }
+
+    @Override
     protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        if (budgetGuideOfferDialog != null && budgetGuideOfferDialog.isShowing()) {
+            budgetGuideOfferDialog.dismiss();
+        }
         super.onDestroy();
         binding = null;
     }

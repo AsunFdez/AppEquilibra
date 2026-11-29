@@ -118,6 +118,14 @@ public class ExpenseRepository {
             new CloudSyncRepository(context).scheduleImmediateSync();
         });
     }
+
+    public void deleteExpenseByIdSync(long expenseId) {
+        Expense expense = expenseDao.getExpenseById(expenseId);
+        if (expense != null) {
+            expenseDao.deleteExpense(expenseId);
+            new CloudSyncRepository(context).scheduleImmediateSync();
+        }
+    }
     /**
      * Elimina todos los gastos de la base de datos
      */

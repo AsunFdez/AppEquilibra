@@ -97,6 +97,25 @@
                         app:tint="@android:color/white" />
                 </FrameLayout>
 
+
+                <FrameLayout
+                    android:id="@+id/visualGuideButton"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/button_translucent_ripple"
+                    android:clickable="true"
+                    android:contentDescription="@string/open_home_guide"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_info"
+                        android:tint="@android:color/white" />
+                </FrameLayout>
+
                 <!-- Avatar Button -->
                 <FrameLayout
                     android:id="@+id/avatarButton"

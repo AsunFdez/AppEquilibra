@@ -287,7 +287,6 @@ public class AchievementController {
      * @return ahorro total
      */
     public double getTotalSavedAmount() {
-        //TODO implementar con Budget
         double monthlyBudget = userProfileRepository.getUserMonthlyIncome();
         List<Expense> allExpenses = expenseRepository.getAllExpenses();
 

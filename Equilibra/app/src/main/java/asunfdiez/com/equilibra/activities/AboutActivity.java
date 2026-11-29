@@ -31,6 +31,8 @@ public class AboutActivity extends AppCompatActivity {
 
     // URLs
     private static final String GITHUB_URL = "https://github.com/AsunFdez";
+    private static final String WEB_URL ="https://asunfdez.github.io/web-equilibra/";
+    private static final String MANUAL_URL= "https://asunfdez.github.io/web-equilibra/assets/PDF/MANUAL_USUARIO_APP_EQUILIBRA.pdf";
     private static final String PRIVATE_POLICY ="https://github.com/AsunFdez/AppEquilibra/blob/main/politica_privacidad.md";
     private static final String COOKIES_POLICY ="https://github.com/AsunFdez/AppEquilibra/blob/main/cookies_y_tecnologias.md";
     private static final String TERMS_CONDITIONS ="https://github.com/AsunFdez/AppEquilibra/blob/main/terminos_y_condiciones.md";
@@ -106,6 +108,11 @@ public class AboutActivity extends AppCompatActivity {
      * Configura los listeners
      */
     private void setupListeners() {
+
+        binding.cardWeb.setOnClickListener( v->
+                openUrl(WEB_URL));
+        binding.cardHowTo.setOnClickListener(v->
+                openUrl(MANUAL_URL));
 
 
         binding.cardPrivatePolicy.setOnClickListener(v ->

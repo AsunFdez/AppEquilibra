@@ -27,6 +27,22 @@
     <string name="nav_achievements_text">Logros</string>
     <string name="nav_settings_text">Ajustes</string>
 
+    <string name="open_home_guide">Abrir guía de la pantalla principal</string>
+    <string name="home_guide_offer_title">¿Quieres conocer la pantalla principal?</string>
+    <string name="home_guide_offer_message">Te mostramos en unos pasos dónde encontrar tu perfil, tus gastos y las secciones principales.</string>
+    <string name="tour_start">Ver recorrido</string>
+    <string name="tour_later">Ahora no</string>
+    <string name="tour_step_counter">Paso %1$d de %2$d</string>
+    <string name="tour_skip">Saltar</string>
+    <string name="tour_previous">Anterior</string>
+    <string name="tour_next">Siguiente</string>
+    <string name="tour_finish">Finalizar</string>
+    <string name="home_guide_profile_title">Tu perfil</string>
+    <string name="home_guide_profile_description">El avatar te da acceso a tu perfil para consultar o actualizar tus datos.</string>
+    <string name="home_guide_expenses_title">Tus gastos</string>
+    <string name="home_guide_expenses_description">La tarjeta Mis Gastos te permite consultar, editar o eliminar los registros. Si no la ves, deslízate hacia abajo</string>
+    <string name="home_guide_navigation_title">Muévete por Equilibra</string>
+    <string name="home_guide_navigation_description">La barra inferior reúne los accesos a Inicio, Análisis, añadir gastos, Logros y Ajustes.</string>
     <string name="week_budget_progress">%1$d/%2$d días bajo presupuesto</string>
     <string name="weekly_expenses_title">Gastos registrados esta semana:</string>
     <string name="weekly_budget_title">Días bajo presupuesto esta semana:</string>

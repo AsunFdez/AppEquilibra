@@ -13,6 +13,21 @@
     <string name="add_expense_date">Fecha (opcional)</string>
     <string name="add_expense_save">Guardar</string>
     <string name="add_expense_hour">Hora (opcional)</string>
+    <string name="open_expense_guide">Abrir guía para registrar un movimiento</string>
+    <string name="expense_guide_offer_title">¿Te mostramos cómo registrar un movimiento?</string>
+    <string name="expense_guide_offer_message">Puedes recorrer los campos del formulario antes de empezar. También podrás abrir esta guía desde el icono de ayuda.</string>
+    <string name="expense_guide_type_title">Tipo de movimiento</string>
+    <string name="expense_guide_type_description">Este selector distingue entre un gasto y un ingreso.</string>
+    <string name="expense_guide_amount_title">Importe</string>
+    <string name="expense_guide_amount_description">Introduce la cantidad del gasto o del ingreso.</string>
+    <string name="expense_guide_category_title">Categoría</string>
+    <string name="expense_guide_category_description">Aquí eliges la categoría que mejor describe el gasto. Hay más opciones desplazando la lista horizontalmente.</string>
+    <string name="expense_guide_description_title">Descripción</string>
+    <string name="expense_guide_description_text">Añade una nota para recordar de qué fue el movimiento. Este campo es opcional.</string>
+    <string name="expense_guide_datetime_title">Fecha y hora</string>
+    <string name="expense_guide_datetime_description">Puedes cambiar la fecha y la hora si el movimiento no se produjo ahora. Ambos campos son opcionales.</string>
+    <string name="expense_guide_save_title">Guardar movimiento</string>
+    <string name="expense_guide_save_description">Este botón registra el movimiento cuando termines de completar el formulario.</string>
 
     <string name="save_expense">Guardar gasto</string>
     <string name="add">Añadir</string>

@@ -155,6 +155,20 @@ public class ExpenseController {
         });
     }
 
+    public void deleteExpenseById(long expenseId) {
+        executor.execute(() -> {
+            Expense expense = expenseRepository.getExpenseById(expenseId);
+            if (expense != null) {
+                if (expense.isExpense()) {
+                    userProfileRepository.decrementWeekProgress();
+                    decrementExpenseStreak(expense);
+                }
+                expenseRepository.deleteExpenseByIdSync(expenseId);
+                recalculateBudgetStreak(expense.getUserId());
+            }
+        });
+    }
+
     /**
      * Obtiene un gasto por su ID
      * @param expenseId id del gasto

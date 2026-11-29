@@ -101,6 +101,7 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
+
                 <!-- Sección: Enlaces -->
                 <TextView
                     android:layout_width="wrap_content"
@@ -110,6 +111,38 @@
                     android:textSize="14sp"
                     android:textColor="@color/primary"
                     android:layout_marginBottom="8dp" />
+
+                <!-- Card: Manual de ayuda-->
+                <asunfdiez.com.equilibra.views.FeatureCard
+                    android:id="@+id/cardWeb"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/secondary_lighter"
+                    app:cardIconCircle="@drawable/circle_background_white"
+                    app:cardIcon="@drawable/ic_code"
+                    app:cardIconTint="@color/secondary"
+                    app:cardTitle="@string/web_equilibra"
+                    app:showRightIcon="true"
+                    app:cardRightIconTint="@color/secondary"/>
+
+                <!-- Card: Manual de ayuda-->
+                <asunfdiez.com.equilibra.views.FeatureCard
+                    android:id="@+id/cardHowTo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/secondary_lighter"
+                    app:cardIconCircle="@drawable/circle_background_white"
+                    app:cardIcon="@drawable/ic_code"
+                    app:cardIconTint="@color/secondary"
+                    app:cardTitle="@string/help_manual"
+                    app:showRightIcon="true"
+                    app:cardRightIconTint="@color/secondary"/>
 
                 <!-- Card: Politica Privacidad -->
                 <asunfdiez.com.equilibra.views.FeatureCard

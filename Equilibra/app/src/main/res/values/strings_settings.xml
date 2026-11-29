@@ -11,6 +11,7 @@
     <string name="section_info">Información</string>
     <string name="section_danger_zone">Zona Peligrosa</string>
     <string name="section_links">Enlaces</string>
+    <string name="section_help">Ayuda</string>
     <string name="section_contact">Contacto</string>
 
     <string name="google_settings">Cuenta de Google</string>
@@ -89,6 +90,17 @@
     <string name="daily_budget">Presupuesto Diario</string>
     <string name="currency">Moneda</string>
     <string name="budget_auto_calc_info">El semanal y diario se calculan automáticamente desde el mensual</string>
+    <string name="open_budget_guide">Abrir guía de configuración del presupuesto</string>
+    <string name="budget_guide_offer_title">¿Necesitas ayuda para configurar tu presupuesto?</string>
+    <string name="budget_guide_offer_message">Te mostramos cómo activar el control, definir los límites y elegir la moneda. Puedes volver a abrir la guía desde el icono de ayuda.</string>
+    <string name="budget_guide_enable_title">Activa el control de presupuesto</string>
+    <string name="budget_guide_enable_description">Este interruptor activa o pausa el seguimiento de tu presupuesto.</string>
+    <string name="budget_guide_amounts_title">Configura tus límites</string>
+    <string name="budget_guide_amounts_description">Introduce el presupuesto mensual. Equilibra calcula automáticamente los límites semanal y diario.</string>
+    <string name="budget_guide_currency_title">Elige la moneda</string>
+    <string name="budget_guide_currency_description">Selecciona la moneda en la que quieres mostrar tus presupuestos.</string>
+    <string name="budget_guide_save_title">Guarda la configuración</string>
+    <string name="budget_guide_save_description">Pulsa Guardar para aplicar los cambios del presupuesto.</string>
     <string name="invalid_monthly_budget">Presupuesto mensual no válido</string>
     <string name="save">Guardar</string>
     <string name="saving">Guardando…</string>
@@ -167,6 +179,9 @@
     <string name="version_format">Versión %1$s (%2$d)</string>
     <string name="version_unknown">Versión desconocida</string>
 
+    <string name="web_equilibra">Web Equilibra</string>
+    <string name="help_manual">Manual de Ayuda</string>
+    <string name="visual_guide">Guía visual de la pantalla principal</string>
     <string name="privacy_policy">Política de Privacidad</string>
     <string name="terms_conditions">Términos y Condiciones</string>
     <string name="cookies_conditions">Cookies y Tecnologías</string>

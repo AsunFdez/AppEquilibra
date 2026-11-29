@@ -11,8 +11,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import androidx.core.widget.NestedScrollView;
 import androidx.databinding.DataBindingUtil;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModelProvider;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import asunfdiez.com.equilibra.BR;
 import asunfdiez.com.equilibra.R;
@@ -28,6 +31,7 @@ import asunfdiez.com.equilibra.utils.AchievementUnlockHelper;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.utils.BottomNavigationHandler;
 import asunfdiez.com.equilibra.utils.Constants;
+import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 import asunfdiez.com.equilibra.viewmodels.AdviceViewModel;
 import asunfdiez.com.equilibra.viewmodels.GamificationViewModel;
@@ -64,6 +68,8 @@ public class MainActivity extends AppCompatActivity implements BottomNavigationH
 
     // Manejador para tareas diferidas
     private final Handler handler = new Handler();
+    private boolean homeGuidePromptScheduled;
+    private final Runnable homeGuideOfferRunnable = this::offerHomeGuideIfNeeded;
     
     // Vinculación de Datos (Data Binding)
     private ActivityMainBinding binding;
@@ -103,6 +109,7 @@ public class MainActivity extends AppCompatActivity implements BottomNavigationH
 
         setupObservers();
         updateBottomNavigationBinding("home");
+        binding.headerSection.visualGuideButton.setOnClickListener(v -> openHomeGuide());
     }
 
     private void setupObservers() {
@@ -370,6 +377,63 @@ protected void onResume() {
     if (adviceViewModel != null) {
         adviceViewModel.refreshAdvice();
     }
+    scheduleHomeGuideOffer();
+}
+
+private void scheduleHomeGuideOffer() {
+    SharedPrefsManager prefsManager = SharedPrefsManager.getInstance(this);
+    if (homeGuidePromptScheduled || prefsManager.wasHomeGuideOffered()) {
+        return;
+    }
+    homeGuidePromptScheduled = true;
+    handler.postDelayed(homeGuideOfferRunnable, 700);
+}
+
+private void offerHomeGuideIfNeeded() {
+    homeGuidePromptScheduled = false;
+    if (isFinishing() || isDestroyed()
+            || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+        return;
+    }
+
+    SharedPrefsManager prefsManager = SharedPrefsManager.getInstance(this);
+    if (prefsManager.wasHomeGuideOffered()) {
+        return;
+    }
+
+    prefsManager.setHomeGuideOffered(true);
+    new MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.home_guide_offer_title)
+            .setMessage(R.string.home_guide_offer_message)
+            .setNegativeButton(R.string.tour_later, null)
+            .setPositiveButton(R.string.tour_start, (dialog, which) -> showHomeGuide())
+            .show();
+}
+
+private void openHomeGuide() {
+    handler.removeCallbacks(homeGuideOfferRunnable);
+    homeGuidePromptScheduled = false;
+    SharedPrefsManager.getInstance(this).setHomeGuideOffered(true);
+    showHomeGuide();
+}
+
+private void showHomeGuide() {
+    if (binding == null || isFinishing() || isDestroyed()) {
+        return;
+    }
+    CoachMarkOverlay.show(this, binding.contentScroll,
+            new CoachMarkOverlay.Step(
+                    binding.headerSection.avatarButton,
+                    R.string.home_guide_profile_title,
+                    R.string.home_guide_profile_description),
+            new CoachMarkOverlay.Step(
+                    binding.viewAllExpensesCard,
+                    R.string.home_guide_expenses_title,
+                    R.string.home_guide_expenses_description),
+            new CoachMarkOverlay.Step(
+                    binding.bottomNav.getRoot(),
+                    R.string.home_guide_navigation_title,
+                    R.string.home_guide_navigation_description));
 }
 
 private void checkPendingAchievement() {

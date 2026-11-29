@@ -47,6 +47,18 @@
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
+            <ImageButton
+                android:id="@+id/btnGuide"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_alignParentEnd="true"
+                android:layout_alignParentTop="true"
+                android:layout_marginTop="30dp"
+                android:background="@drawable/button_translucent"
+                android:contentDescription="@string/open_expense_guide"
+                android:src="@drawable/ic_info"
+                app:tint="@android:color/white" />
+
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/toggleType"
                 android:layout_width="wrap_content"
@@ -86,6 +98,7 @@
 
         <!-- ScrollView para contenido -->
         <androidx.core.widget.NestedScrollView
+            android:id="@+id/contentScroll"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:fillViewport="true"
@@ -244,6 +257,7 @@
 
                 <!-- Fecha y hora (opcional) -->
                 <LinearLayout
+                    android:id="@+id/dateTimeFields"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"

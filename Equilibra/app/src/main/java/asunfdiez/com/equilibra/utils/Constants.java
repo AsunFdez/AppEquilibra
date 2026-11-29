@@ -28,6 +28,9 @@ public final class Constants {
     public static final String PREF_THEME = "theme";
     public static final String PREF_LANGUAGE = "language";
     public static final String PREF_DARK_MODE = "dark_mode";
+    public static final String PREF_HOME_GUIDE_OFFERED = "home_guide_offered";
+    public static final String PREF_EXPENSE_GUIDE_OFFERED = "expense_guide_offered";
+    public static final String PREF_BUDGET_GUIDE_OFFERED = "budget_guide_offered";
 
     // Claves relacionadas con el proceso de Onboarding
     public static final String KEY_ONBOARDING_COMPLETE = "onboardingComplete";

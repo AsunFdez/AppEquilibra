@@ -564,4 +564,12 @@ public class AddExpenseViewModel extends AndroidViewModel {
     public void consumeErrorMessage() {
         errorMessage.setValue(null);
     }
+
+    public void deleteCurrentExpenseIfAny() {
+        if (currentExpenseId > 0) {
+            long idToDelete = currentExpenseId;
+            currentExpenseId = 0;
+            expenseController.deleteExpenseById(idToDelete);
+        }
+    }
 }
