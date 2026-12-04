@@ -2,6 +2,7 @@ package asunfdiez.com.equilibra.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
@@ -12,6 +13,7 @@ import asunfdiez.com.equilibra.databinding.ActivitySoftInterventionBinding;
 import asunfdiez.com.equilibra.models.FinancialData;
 import asunfdiez.com.equilibra.models.InterventionMessage;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
+import asunfdiez.com.equilibra.utils.ExpenseListDialog;
 import asunfdiez.com.equilibra.viewmodels.SoftInterventionViewModel;
 
 /**
@@ -76,6 +78,13 @@ public class SoftInterventionActivity extends AppCompatActivity {
                 updateUIBySeverity(message);
             }
         });
+
+        viewModel.getErrorMessage().observe(this, error -> {
+            if (error != null) {
+                Toast.makeText(this, error, Toast.LENGTH_SHORT).show();
+                viewModel.clearErrorMessage();
+            }
+        });
     }
 
     private void updateFirstSuggestion(FinancialData data) {
@@ -105,6 +114,10 @@ public class SoftInterventionActivity extends AppCompatActivity {
     private void setupListeners() {
         binding.toolbar.setNavigationOnClickListener(v -> closeActivity());
         binding.btnDismiss.setOnClickListener(v -> closeActivity());
+        binding.tvSuggestion1Title.setOnClickListener(v ->
+                showCategoryExpenses(viewModel.getFinancialData().getValue()));
+        binding.tvSuggestion2Title.setOnClickListener(v ->
+                showCategoryExpenses(viewModel.getSecondFinancialData().getValue()));
 
         binding.btnViewDetails.setOnClickListener(v -> {
             viewModel.markAsSeen();
@@ -115,6 +128,14 @@ public class SoftInterventionActivity extends AppCompatActivity {
             viewModel.markAsSeen();
             navigateTo(SettingsActivity.class, "show_budget_settings", true);
         });
+    }
+
+    private void showCategoryExpenses(FinancialData data) {
+        if (data == null || data.topCategory == null || data.topCategory.isEmpty()) return;
+
+        String title = getString(R.string.expenses_list_dialog_title, data.topCategory);
+        viewModel.loadExpensesForCategory(data.topCategory).observe(this, expenses ->
+                ExpenseListDialog.show(this, title, expenses));
     }
 
     private void handleBackPressed() {

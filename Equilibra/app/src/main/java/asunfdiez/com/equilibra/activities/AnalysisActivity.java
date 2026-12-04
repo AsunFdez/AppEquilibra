@@ -6,21 +6,33 @@ import android.os.Handler;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.databinding.DataBindingUtil;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import java.text.NumberFormat;
+import java.util.List;
 import java.util.Locale;
+
+import com.github.mikephil.charting.data.Entry;
+import com.github.mikephil.charting.highlight.Highlight;
+import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
 
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.databinding.ActivityAnalysisBinding;
 import asunfdiez.com.equilibra.databinding.BottomNavigationBinding;
+import asunfdiez.com.equilibra.models.AnalysisState;
+import asunfdiez.com.equilibra.models.CategoryAnalysis;
+import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.utils.BottomNavigationHandler;
 import asunfdiez.com.equilibra.utils.Constants;
+import asunfdiez.com.equilibra.utils.ExpenseListDialog;
 import asunfdiez.com.equilibra.viewmodels.AnalysisViewModel;
 
 /**
@@ -54,6 +66,7 @@ public class AnalysisActivity extends AppCompatActivity implements BottomNavigat
         setupBottomNavigation();
 
         setupUI();
+        setupChartListeners();
         setObservers();
     }
 
@@ -102,6 +115,60 @@ public class AnalysisActivity extends AppCompatActivity implements BottomNavigat
                 updateSummaryCards(state.totalExpenses, state.savings);
             }
         });
+
+        viewModel.getExpenseListError().observe(this, error -> {
+            if (error != null) {
+                Toast.makeText(this, error, Toast.LENGTH_SHORT).show();
+                viewModel.clearExpenseListError();
+            }
+        });
+    }
+
+    private void setupChartListeners() {
+        binding.cardPieChart.pieChart.setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
+            @Override
+            public void onValueSelected(Entry entry, Highlight highlight) {
+                if (!(entry.getData() instanceof CategoryAnalysis)) return;
+
+                AnalysisState state = viewModel.getAnalysisState().getValue();
+                CategoryAnalysis category = (CategoryAnalysis) entry.getData();
+                List<CategoryAnalysis> entries = state != null ? state.pieEntries : null;
+                showExpenses(
+                        viewModel.loadExpensesForPieCategory(category, entries),
+                        getString(R.string.expenses_list_dialog_title, category.getCategory()));
+            }
+
+            @Override
+            public void onNothingSelected() {
+            }
+        });
+
+        binding.cardBarChart.barChart.setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
+            @Override
+            public void onValueSelected(Entry entry, Highlight highlight) {
+                int index = Math.round(highlight.getX());
+                String label = viewModel.getBarPeriodLabel(index);
+                showExpenses(
+                        viewModel.loadExpensesForBarIndex(index),
+                        getString(R.string.expenses_period_dialog_title, label));
+            }
+
+            @Override
+            public void onNothingSelected() {
+            }
+        });
+    }
+
+    private void showExpenses(LiveData<List<ExpenseWithCategory>> expenses, String title) {
+        Observer<List<ExpenseWithCategory>> observer = new Observer<List<ExpenseWithCategory>>() {
+            @Override
+            public void onChanged(List<ExpenseWithCategory> result) {
+                if (result == null) return;
+                expenses.removeObserver(this);
+                ExpenseListDialog.show(AnalysisActivity.this, title, result);
+            }
+        };
+        expenses.observe(this, observer);
     }
 
     private void updateSummaryCards(double expenses, double savings) {

@@ -6,15 +6,23 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
 import android.view.View;
+import android.widget.Toast;
+
+import java.util.List;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import androidx.core.widget.NestedScrollView;
 import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.github.mikephil.charting.data.Entry;
+import com.github.mikephil.charting.highlight.Highlight;
+import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import asunfdiez.com.equilibra.BR;
@@ -25,6 +33,8 @@ import asunfdiez.com.equilibra.databinding.ActivityMainBinding;
 import asunfdiez.com.equilibra.databinding.BottomNavigationBinding;
 import asunfdiez.com.equilibra.models.Advice;
 import asunfdiez.com.equilibra.models.Achievement;
+import asunfdiez.com.equilibra.models.CategoryAnalysis;
+import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 import asunfdiez.com.equilibra.models.UserProfile;
 import asunfdiez.com.equilibra.repositories.AchievementRepository;
 import asunfdiez.com.equilibra.utils.AchievementUnlockHelper;
@@ -32,6 +42,7 @@ import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.utils.BottomNavigationHandler;
 import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
+import asunfdiez.com.equilibra.utils.ExpenseListDialog;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 import asunfdiez.com.equilibra.viewmodels.AdviceViewModel;
 import asunfdiez.com.equilibra.viewmodels.GamificationViewModel;
@@ -104,8 +115,60 @@ public class MainActivity extends AppCompatActivity implements BottomNavigationH
         WellbeingController wellbeingController = new WellbeingController(this);
 
         setupObservers();
+        setupChartListeners();
         updateBottomNavigationBinding("home");
         binding.headerSection.visualGuideButton.setOnClickListener(v -> openHomeGuide());
+    }
+
+    private void setupChartListeners() {
+        binding.advancedUser.chartExpensesDistributionCard.pieChart
+                .setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
+                    @Override
+                    public void onValueSelected(Entry entry, Highlight highlight) {
+                        if (!(entry.getData() instanceof CategoryAnalysis)) return;
+
+                        CategoryAnalysis category = (CategoryAnalysis) entry.getData();
+                        List<CategoryAnalysis> categories = viewModel.getTopCategoriesAnalysis().getValue();
+                        showExpenses(
+                                viewModel.loadExpensesForPieCategory(category, categories),
+                                getString(R.string.expenses_list_dialog_title, category.getCategory()));
+                    }
+
+                    @Override
+                    public void onNothingSelected() {
+                    }
+                });
+
+        binding.advancedUser.chartMonthlyCard.barChart
+                .setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
+                    @Override
+                    public void onValueSelected(Entry entry, Highlight highlight) {
+                        int index = Math.round(highlight.getX());
+                        String[] labels = viewModel.getMonthlyChartLabels().getValue();
+                        String label = labels != null && index >= 0 && index < labels.length
+                                ? labels[index]
+                                : "";
+                        showExpenses(
+                                viewModel.loadExpensesForMonthIndex(index),
+                                getString(R.string.expenses_period_dialog_title, label));
+                    }
+
+                    @Override
+                    public void onNothingSelected() {
+                    }
+                });
+    }
+
+    private void showExpenses(LiveData<List<ExpenseWithCategory>> expenses, String title) {
+        Observer<List<ExpenseWithCategory>> observer = new Observer<List<ExpenseWithCategory>>() {
+            @Override
+            public void onChanged(List<ExpenseWithCategory> result) {
+                if (result == null) return;
+                expenses.removeObserver(this);
+                ExpenseListDialog.show(MainActivity.this, title, result);
+            }
+        };
+        expenses.observe(this, observer);
     }
 
     private void setupObservers() {
@@ -116,6 +179,13 @@ public class MainActivity extends AppCompatActivity implements BottomNavigationH
             if (user != null) {
                 Log.d("MainActivity - setupObservers", "Perfil de usuario actualizado: " + user.toString());
                 handleUserProfileUpdate(user);
+            }
+        });
+
+        viewModel.getExpenseListError().observe(this, error -> {
+            if (error != null) {
+                Toast.makeText(this, error, Toast.LENGTH_SHORT).show();
+                viewModel.clearExpenseListError();
             }
         });
 

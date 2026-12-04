@@ -16,6 +16,7 @@ import java.util.Map;
 
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.models.CategoryAnalysis;
+import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 import asunfdiez.com.equilibra.models.Expense;
 import asunfdiez.com.equilibra.repositories.ExpenseRepository;
 import asunfdiez.com.equilibra.repositories.UserProfileRepository;
@@ -156,6 +157,10 @@ public class AnalyticsController {
      */
     public List<CategoryAnalysis> getTopCategoriesAnalysis(long startTime, long endTime, int limit) {
         return expenseRepository.getTopCategoriesAnalysis(startTime, endTime, limit);
+    }
+
+    public List<ExpenseWithCategory> getExpensesWithCategoryInRange(long startTime, long endTime) {
+        return expenseRepository.getExpensesWithCategoryInRange(startTime, endTime);
     }
 
     /**

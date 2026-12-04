@@ -74,7 +74,9 @@ public class ChartBindingAdapter {
 
         ArrayList<PieEntry> entries = new ArrayList<>();
         for (CategoryAnalysis item : analysis) {
-            entries.add(new PieEntry((float) item.getAmount(), item.getCategory()));
+            PieEntry entry = new PieEntry((float) item.getAmount(), item.getCategory());
+            entry.setData(item);
+            entries.add(entry);
         }
 
         PieDataSet dataSet = new PieDataSet(entries, "");

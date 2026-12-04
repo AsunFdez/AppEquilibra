@@ -10,8 +10,11 @@ import androidx.lifecycle.MutableLiveData;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import asunfdiez.com.equilibra.R;
@@ -19,6 +22,7 @@ import asunfdiez.com.equilibra.controllers.AnalyticsController;
 import asunfdiez.com.equilibra.controllers.UserProfileController;
 import asunfdiez.com.equilibra.models.AnalysisState;
 import asunfdiez.com.equilibra.models.CategoryAnalysis;
+import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 import asunfdiez.com.equilibra.models.UserProfile;
 
 /**
@@ -47,6 +51,8 @@ public class AnalysisViewModel extends AndroidViewModel {
 
     private final MutableLiveData<String[]> chartLabels = new MutableLiveData<>();
     private final MutableLiveData<Double[]> chartValues = new MutableLiveData<>();
+    private final MutableLiveData<String> expenseListError = new MutableLiveData<>();
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     // Nuevos campos para selección de período concreto
     private final MutableLiveData<List<String>> periodOptions = new MutableLiveData<>();
@@ -157,6 +163,99 @@ public class AnalysisViewModel extends AndroidViewModel {
         return chartValues;
     }
 
+    public LiveData<String> getExpenseListError() {
+        return expenseListError;
+    }
+
+    public void clearExpenseListError() {
+        expenseListError.setValue(null);
+    }
+
+    public LiveData<List<ExpenseWithCategory>> loadExpensesForPieCategory(
+            CategoryAnalysis selectedCategory,
+            List<CategoryAnalysis> pieEntries) {
+        Calendar selectedStart = getSelectedPeriodStart();
+        long start = selectedStart.getTimeInMillis();
+        Calendar selectedEnd = (Calendar) selectedStart.clone();
+        selectedEnd.set(Calendar.DAY_OF_MONTH, selectedEnd.getActualMaximum(Calendar.DAY_OF_MONTH));
+        selectedEnd.set(Calendar.HOUR_OF_DAY, 23);
+        selectedEnd.set(Calendar.MINUTE, 59);
+        selectedEnd.set(Calendar.SECOND, 59);
+        selectedEnd.set(Calendar.MILLISECOND, 999);
+
+        Boolean weeklyValue = isWeekly.getValue();
+        if (Boolean.TRUE.equals(weeklyValue)) {
+            selectedEnd = (Calendar) selectedStart.clone();
+            selectedEnd.add(Calendar.DAY_OF_MONTH, 6);
+            selectedEnd.set(Calendar.HOUR_OF_DAY, 23);
+            selectedEnd.set(Calendar.MINUTE, 59);
+            selectedEnd.set(Calendar.SECOND, 59);
+            selectedEnd.set(Calendar.MILLISECOND, 999);
+        }
+
+        boolean restCategory = selectedCategory != null
+                && getApplication().getString(R.string.rest_category).equals(selectedCategory.getCategory());
+        Set<Long> visibleCategoryIds = new HashSet<>();
+        if (pieEntries != null) {
+            for (CategoryAnalysis entry : pieEntries) {
+                if (!getApplication().getString(R.string.rest_category).equals(entry.getCategory())) {
+                    visibleCategoryIds.add(entry.getCategoryId());
+                }
+            }
+        }
+
+        return loadExpenses(start, selectedEnd.getTimeInMillis(), expense -> {
+            Long expenseCategoryId = expense.getExpense().getCategory();
+            if (restCategory) {
+                return expenseCategoryId == null || !visibleCategoryIds.contains(expenseCategoryId);
+            }
+            return selectedCategory != null
+                    && expenseCategoryId != null
+                    && expenseCategoryId == selectedCategory.getCategoryId();
+        });
+    }
+
+    public LiveData<List<ExpenseWithCategory>> loadExpensesForBarIndex(int index) {
+        Calendar periodStart = getSelectedPeriodStart();
+        Boolean weeklyValue = isWeekly.getValue();
+        boolean weekly = Boolean.TRUE.equals(weeklyValue);
+        Calendar start = (Calendar) periodStart.clone();
+        Calendar end;
+
+        if (weekly) {
+            if (index < 0 || index >= 7) return loadExpenses(0, 0, expense -> false);
+            start.add(Calendar.DAY_OF_MONTH, index);
+            end = (Calendar) start.clone();
+            end.set(Calendar.HOUR_OF_DAY, 23);
+            end.set(Calendar.MINUTE, 59);
+            end.set(Calendar.SECOND, 59);
+            end.set(Calendar.MILLISECOND, 999);
+        } else {
+            if (index < 0 || index >= 12) return loadExpenses(0, 0, expense -> false);
+            start.set(Calendar.MONTH, index);
+            start.set(Calendar.DAY_OF_MONTH, 1);
+            start.set(Calendar.HOUR_OF_DAY, 0);
+            start.set(Calendar.MINUTE, 0);
+            start.set(Calendar.SECOND, 0);
+            start.set(Calendar.MILLISECOND, 0);
+            end = (Calendar) start.clone();
+            end.set(Calendar.DAY_OF_MONTH, end.getActualMaximum(Calendar.DAY_OF_MONTH));
+            end.set(Calendar.HOUR_OF_DAY, 23);
+            end.set(Calendar.MINUTE, 59);
+            end.set(Calendar.SECOND, 59);
+            end.set(Calendar.MILLISECOND, 999);
+        }
+
+        return loadExpenses(start.getTimeInMillis(), end.getTimeInMillis(), expense -> true);
+    }
+
+    public String getBarPeriodLabel(int index) {
+        String[] labels = chartLabels.getValue();
+        return labels != null && index >= 0 && index < labels.length
+                ? labels[index]
+                : "";
+    }
+
 
     public void setPeriod(boolean weekly) {
         if (this.isWeekly.getValue() != null && this.isWeekly.getValue() != weekly) {
@@ -167,7 +266,7 @@ public class AnalysisViewModel extends AndroidViewModel {
     }
 
     public void loadData() {
-        Executors.newSingleThreadExecutor().execute(() -> {
+        executor.execute(() -> {
             long start, end;
             
             Integer indexVal = selectedPeriodIndex.getValue();
@@ -237,6 +336,7 @@ public class AnalysisViewModel extends AndroidViewModel {
                 if (profile != null && profile.getMonthlyIncome() != null) {
                     totalIncome = profile.getMonthlyIncome();
                 }
+
             }
             if (weekly) totalIncome = totalIncome /4;
             double savings = Math.max(0, totalIncome - totalExpenses);
@@ -326,7 +426,45 @@ public class AnalysisViewModel extends AndroidViewModel {
         });
     }
 
+    private Calendar getSelectedPeriodStart() {
+        Integer selectedIndex = selectedPeriodIndex.getValue();
+        int index = selectedIndex != null ? selectedIndex : 0;
+        if (index >= 0 && index < periodStartDates.size()) {
+            return (Calendar) periodStartDates.get(index).clone();
+        }
+        return Calendar.getInstance();
+    }
 
+    private LiveData<List<ExpenseWithCategory>> loadExpenses(
+            long start,
+            long end,
+            java.util.function.Predicate<ExpenseWithCategory> filter) {
+        MutableLiveData<List<ExpenseWithCategory>> result = new MutableLiveData<>();
+        executor.execute(() -> {
+            try {
+                List<ExpenseWithCategory> expenses =
+                        analyticsController.getExpensesWithCategoryInRange(start, end);
+                List<ExpenseWithCategory> selected = new ArrayList<>();
+                for (ExpenseWithCategory expense : expenses) {
+                    if (expense.getExpense() != null
+                            && expense.getExpense().isExpense()
+                            && filter.test(expense)) {
+                        selected.add(expense);
+                    }
+                }
+                result.postValue(selected);
+            } catch (RuntimeException e) {
+                android.util.Log.e("AnalysisViewModel", "Error loading selected expenses", e);
+                expenseListError.postValue(getApplication().getString(R.string.error_loading_expenses));
+            }
+        });
+        return result;
+    }
 
+    @Override
+    protected void onCleared() {
+        executor.shutdown();
+        super.onCleared();
+    }
 }
 

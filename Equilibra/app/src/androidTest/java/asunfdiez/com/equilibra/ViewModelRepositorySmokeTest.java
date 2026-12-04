@@ -23,6 +23,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.util.Calendar;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -31,14 +32,17 @@ import java.util.concurrent.atomic.AtomicReference;
 import asunfdiez.com.equilibra.controllers.BudgetController;
 import asunfdiez.com.equilibra.database.AppDatabase;
 import asunfdiez.com.equilibra.models.Budget;
+import asunfdiez.com.equilibra.models.CategoryAnalysis;
 import asunfdiez.com.equilibra.models.Expense;
 import asunfdiez.com.equilibra.models.ExpenseCategory;
+import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 import asunfdiez.com.equilibra.models.FinancialData;
 import asunfdiez.com.equilibra.models.UserProfile;
 import asunfdiez.com.equilibra.repositories.CloudSyncRepository;
 import asunfdiez.com.equilibra.repositories.ExpenseRepository;
 import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.viewmodels.AddExpenseViewModel;
+import asunfdiez.com.equilibra.viewmodels.AnalysisViewModel;
 import asunfdiez.com.equilibra.viewmodels.GamificationViewModel;
 import asunfdiez.com.equilibra.viewmodels.MainViewModel;
 import asunfdiez.com.equilibra.viewmodels.SoftInterventionViewModel;
@@ -266,6 +270,71 @@ public class ViewModelRepositorySmokeTest {
         assertEquals(category.getName(), financialDataRef.get().topCategory);
 
         viewModel.getFinancialData().removeObserver(observer);
+    }
+
+    @Test
+    public void analysisViewModelLoadsExpensesForPieCategoryAndSelectedBarDay() throws Exception {
+        AppDatabase db = AppDatabase.getInstance(context);
+        UserProfile profile = db.userProfileDao().getUserProfileSync();
+        List<ExpenseCategory> categories = db.expenseCategoryDao().getCategories();
+        ExpenseCategory selectedCategory = categories.get(0);
+        ExpenseCategory otherCategory = categories.get(1);
+        long timestamp = System.currentTimeMillis();
+
+        Expense selectedExpense = new Expense();
+        selectedExpense.setUserId(profile.getId());
+        selectedExpense.setType(Constants.TYPE_EXPENSE);
+        selectedExpense.setAmount(42);
+        selectedExpense.setCategory(selectedCategory.getId());
+        selectedExpense.setTimestamp(timestamp);
+        db.expenseDao().insertExpense(selectedExpense);
+
+        Expense otherExpense = new Expense();
+        otherExpense.setUserId(profile.getId());
+        otherExpense.setType(Constants.TYPE_EXPENSE);
+        otherExpense.setAmount(18);
+        otherExpense.setCategory(otherCategory.getId());
+        otherExpense.setTimestamp(timestamp);
+        db.expenseDao().insertExpense(otherExpense);
+
+        AnalysisViewModel viewModel = new AnalysisViewModel((Application) context);
+        CategoryAnalysis pieCategory = new CategoryAnalysis();
+        pieCategory.setCategoryId(selectedCategory.getId());
+        pieCategory.setCategory(selectedCategory.getName());
+
+        AtomicReference<List<ExpenseWithCategory>> categoryExpensesRef = new AtomicReference<>();
+        CountDownLatch categoryExpensesLatch = new CountDownLatch(1);
+        LiveData<List<ExpenseWithCategory>> categoryExpenses =
+                viewModel.loadExpensesForPieCategory(pieCategory, java.util.Collections.singletonList(pieCategory));
+        Observer<List<ExpenseWithCategory>> categoryObserver = expenses -> {
+            if (expenses != null) {
+                categoryExpensesRef.set(expenses);
+                categoryExpensesLatch.countDown();
+            }
+        };
+        categoryExpenses.observeForever(categoryObserver);
+
+        assertTrue(categoryExpensesLatch.await(5, TimeUnit.SECONDS));
+        assertEquals(1, categoryExpensesRef.get().size());
+        assertEquals(selectedCategory.getName(), categoryExpensesRef.get().get(0).getCategoryName());
+        categoryExpenses.removeObserver(categoryObserver);
+
+        Calendar calendar = Calendar.getInstance();
+        int dayIndex = (calendar.get(Calendar.DAY_OF_WEEK) + 5) % 7;
+        AtomicReference<List<ExpenseWithCategory>> dayExpensesRef = new AtomicReference<>();
+        CountDownLatch dayExpensesLatch = new CountDownLatch(1);
+        LiveData<List<ExpenseWithCategory>> dayExpenses = viewModel.loadExpensesForBarIndex(dayIndex);
+        Observer<List<ExpenseWithCategory>> dayObserver = expenses -> {
+            if (expenses != null) {
+                dayExpensesRef.set(expenses);
+                dayExpensesLatch.countDown();
+            }
+        };
+        dayExpenses.observeForever(dayObserver);
+
+        assertTrue(dayExpensesLatch.await(5, TimeUnit.SECONDS));
+        assertEquals(2, dayExpensesRef.get().size());
+        dayExpenses.removeObserver(dayObserver);
     }
 
     @Test

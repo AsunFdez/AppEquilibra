@@ -478,6 +478,7 @@ graph TD
   - Diseño tipo diálogo
   - Mensaje personalizado según nivel de gastos
   - 3 tips de bienestar financiero
+  - Las dos sugerencias de categoría permiten consultar sus gastos del mes actual
   - Animaciones de entrada escalonadas
   - Marca intervención como vista para no repetir
 
@@ -487,6 +488,7 @@ graph TD
 - **Características:**
   - Totales de ingresos, gastos y balance semanal/mensual
   - Gráficos de barras por categoría
+  - Al seleccionar una categoría o periodo del gráfico se abre la lista de gastos correspondiente
   - 3 insights personalizados
   - Comparación con periodos anteriores
   - Promedio de gasto diario

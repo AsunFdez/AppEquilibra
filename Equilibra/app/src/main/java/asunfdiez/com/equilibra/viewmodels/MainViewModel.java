@@ -9,7 +9,14 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import asunfdiez.com.equilibra.R;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import asunfdiez.com.equilibra.controllers.AnalyticsController;
 import asunfdiez.com.equilibra.controllers.BudgetController;
@@ -17,8 +24,10 @@ import asunfdiez.com.equilibra.controllers.ExpenseController;
 import asunfdiez.com.equilibra.controllers.UserProfileController;
 import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.models.CategoryAnalysis;
+import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 import asunfdiez.com.equilibra.models.SavingGoal;
 import asunfdiez.com.equilibra.models.UserProfile;
+import asunfdiez.com.equilibra.utils.DateUtils;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 
 /**
@@ -75,6 +84,8 @@ public class MainViewModel extends AndroidViewModel {
     private final MutableLiveData<String[]> weeklyChartLabels = new MutableLiveData<>();
     private final MutableLiveData<String[]> monthlyChartLabels = new MutableLiveData<>();
     private final MutableLiveData<Boolean> hasWeeklyData = new MutableLiveData<>(false);
+    private final MutableLiveData<String> expenseListError = new MutableLiveData<>();
+    private final ExecutorService expenseListExecutor = Executors.newSingleThreadExecutor();
 
 
     public MainViewModel(@NonNull Application application) {
@@ -192,6 +203,87 @@ public class MainViewModel extends AndroidViewModel {
 
     private void performMaintenance() {
         userProfileController.performMaintenance();
+    }
+
+    public LiveData<String> getExpenseListError() {
+        return expenseListError;
+    }
+
+    public void clearExpenseListError() {
+        expenseListError.setValue(null);
+    }
+
+    public LiveData<List<ExpenseWithCategory>> loadExpensesForPieCategory(
+            CategoryAnalysis selectedCategory,
+            List<CategoryAnalysis> visibleCategories) {
+        Set<Long> visibleCategoryIds = new HashSet<>();
+        if (visibleCategories != null) {
+            for (CategoryAnalysis category : visibleCategories) {
+                if (!getApplication().getString(R.string.rest_category).equals(category.getCategory())) {
+                    visibleCategoryIds.add(category.getCategoryId());
+                }
+            }
+        }
+        boolean restCategory = selectedCategory != null
+                && getApplication().getString(R.string.rest_category).equals(selectedCategory.getCategory());
+
+        return loadExpenses(DateUtils.getStartOfMonth(), DateUtils.getEndOfMonth(), expense -> {
+            Long categoryId = expense.getExpense().getCategory();
+            if (restCategory) {
+                return categoryId == null || !visibleCategoryIds.contains(categoryId);
+            }
+            return selectedCategory != null
+                    && categoryId != null
+                    && categoryId == selectedCategory.getCategoryId();
+        });
+    }
+
+    public LiveData<List<ExpenseWithCategory>> loadExpensesForMonthIndex(int monthIndex) {
+        if (monthIndex < 0 || monthIndex >= 12) {
+            return loadExpenses(0, 0, expense -> false);
+        }
+        Calendar start = Calendar.getInstance();
+        start.set(Calendar.DAY_OF_MONTH, 1);
+        start.set(Calendar.MONTH, monthIndex);
+        start.set(Calendar.HOUR_OF_DAY, 0);
+        start.set(Calendar.MINUTE, 0);
+        start.set(Calendar.SECOND, 0);
+        start.set(Calendar.MILLISECOND, 0);
+
+        Calendar end = (Calendar) start.clone();
+        end.set(Calendar.DAY_OF_MONTH, end.getActualMaximum(Calendar.DAY_OF_MONTH));
+        end.set(Calendar.HOUR_OF_DAY, 23);
+        end.set(Calendar.MINUTE, 59);
+        end.set(Calendar.SECOND, 59);
+        end.set(Calendar.MILLISECOND, 999);
+
+        return loadExpenses(start.getTimeInMillis(), end.getTimeInMillis(), expense -> true);
+    }
+
+    private LiveData<List<ExpenseWithCategory>> loadExpenses(
+            long start,
+            long end,
+            java.util.function.Predicate<ExpenseWithCategory> filter) {
+        MutableLiveData<List<ExpenseWithCategory>> result = new MutableLiveData<>();
+        expenseListExecutor.execute(() -> {
+            try {
+                List<ExpenseWithCategory> expenses =
+                        analyticsController.getExpensesWithCategoryInRange(start, end);
+                List<ExpenseWithCategory> selected = new ArrayList<>();
+                for (ExpenseWithCategory expense : expenses) {
+                    if (expense.getExpense() != null
+                            && expense.getExpense().isExpense()
+                            && filter.test(expense)) {
+                        selected.add(expense);
+                    }
+                }
+                result.postValue(selected);
+            } catch (RuntimeException e) {
+                android.util.Log.e("MainViewModel", "Error loading chart expenses", e);
+                expenseListError.postValue(getApplication().getString(R.string.error_loading_expenses));
+            }
+        });
+        return result;
     }
 
     // Getters públicos (Solo lectura)
@@ -345,6 +437,7 @@ public class MainViewModel extends AndroidViewModel {
 
     @Override
     protected void onCleared() {
+        expenseListExecutor.shutdown();
         super.onCleared();
     }
 

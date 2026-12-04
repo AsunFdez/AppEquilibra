@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import asunfdiez.com.equilibra.R;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,6 +18,7 @@ import asunfdiez.com.equilibra.models.CategoryAnalysis;
 import asunfdiez.com.equilibra.models.FinancialData;
 import asunfdiez.com.equilibra.models.InterventionMessage;
 import asunfdiez.com.equilibra.models.ExpenseWithCategory;
+import asunfdiez.com.equilibra.utils.DateUtils;
 
 /**
  * ViewModel para análisis de intervención suave en hábitos de gasto.
@@ -92,6 +94,39 @@ public class SoftInterventionViewModel extends AndroidViewModel {
                 isLoading.postValue(false);
             }
         }).start();
+    }
+
+    public LiveData<List<ExpenseWithCategory>> loadExpensesForCategory(String categoryName) {
+        MutableLiveData<List<ExpenseWithCategory>> result = new MutableLiveData<>();
+        if (categoryName == null || categoryName.trim().isEmpty()) {
+            result.setValue(new ArrayList<>());
+            return result;
+        }
+
+        new Thread(() -> {
+            try {
+                List<ExpenseWithCategory> expenses = expenseController.getExpensesWithCategoryInRange(
+                        DateUtils.getStartOfMonth(), DateUtils.getEndOfMonth());
+                List<ExpenseWithCategory> matchingExpenses = new ArrayList<>();
+                for (ExpenseWithCategory expense : expenses) {
+                    if (expense.getExpense() != null
+                            && expense.getExpense().isExpense()
+                            && categoryName.equals(expense.getCategoryName())) {
+                        matchingExpenses.add(expense);
+                    }
+                }
+                result.postValue(matchingExpenses);
+            } catch (RuntimeException e) {
+                Log.e("SoftInterventionViewModel", "Error loading category expenses", e);
+                errorMessage.postValue(getApplication().getString(R.string.error_loading_expenses));
+            }
+        }).start();
+
+        return result;
+    }
+
+    public void clearErrorMessage() {
+        errorMessage.setValue(null);
     }
 
     /**
