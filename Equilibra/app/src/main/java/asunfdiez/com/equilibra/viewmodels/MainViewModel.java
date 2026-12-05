@@ -366,8 +366,7 @@ public class MainViewModel extends AndroidViewModel {
     private void updateGoalProgress() {
         SavingGoal goal = activeSavingGoal.getValue();
         if (goal != null && goal.getTargetAmount() > 0) {
-            int progress = (int) ((goal.getCurrentAmount() / goal.getTargetAmount()) * 100);
-            goalProgress.setValue(Math.min(progress, 100));
+            goalProgress.setValue((int) goal.getProgressPercentage());
         }
     }
 

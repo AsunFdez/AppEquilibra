@@ -35,6 +35,7 @@ import asunfdiez.com.equilibra.repositories.UserProfileRepository;
 import asunfdiez.com.equilibra.utils.AdviceManager;
 import asunfdiez.com.equilibra.utils.DateUtils;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
+import asunfdiez.com.equilibra.utils.SavingGoalProgressCalculator;
 
 /**
  * Controlador encargado de la lógica de negocio del perfil de usuario.
@@ -52,6 +53,7 @@ public class UserProfileController {
     private final UserProfileRepository userRepository;
     private final SavingGoalRepository goalRepository;
     private final ExpenseRepository expenseRepository;
+    private final BudgetRepository budgetRepository;
     
     // Gestores de estado y lógica adicional
     private final SharedPrefsManager prefsManager;
@@ -72,6 +74,7 @@ public class UserProfileController {
         this.userRepository = new UserProfileRepository(context);
         this.goalRepository = new SavingGoalRepository(context);
         this.expenseRepository = new ExpenseRepository(context);
+        this.budgetRepository = new BudgetRepository(context);
         this.prefsManager = SharedPrefsManager.getInstance(context);
         this.syncController = new CloudSyncController(context);
         this.wellbeingController = new WellbeingController(context);
@@ -299,6 +302,17 @@ public class UserProfileController {
         goalRepository.saveSavingGoal(currentGoal, onComplete);
     }
 
+    public void saveSavingGoalWithResult(
+            SavingGoal currentGoal,
+            java.util.function.Consumer<Boolean> onComplete) {
+        goalRepository.saveSavingGoalWithResult(currentGoal, saved -> {
+            if (saved && syncController.isFirebaseAuthenticated()) {
+                syncController.syncNow();
+            }
+            if (onComplete != null) onComplete.accept(saved);
+        });
+    }
+
     /**
      * Cierra el executor service
      */
@@ -312,8 +326,39 @@ public class UserProfileController {
         return userRepository.getUserProfileSync();
     }
 
+    /**
+     * Recalcula y persiste el progreso de la meta activa; debe ejecutarse fuera del hilo principal.
+     */
     public SavingGoal getActiveSavingGoalSync(long id) {
-        return goalRepository.getActiveSavingGoalSync(id);
+        SavingGoal goal = goalRepository.getActiveSavingGoalSync(id);
+        if (goal == null) return null;
+
+        long calculatedAt = System.currentTimeMillis();
+        long createdAt = Math.min(goal.getCreatedAt(), calculatedAt);
+        double recordedIncome = expenseRepository.getTotalIncomeInRange(createdAt, calculatedAt);
+        double expenses = expenseRepository.getTotalExpensesInRange(createdAt, calculatedAt);
+        double currentAmount = SavingGoalProgressCalculator.calculate(
+                recordedIncome, expenses, getMonthlyBudgetEquivalent(), createdAt, calculatedAt);
+
+        boolean progressChanged = Math.abs(currentAmount - goal.getCurrentAmount()) >= 0.01;
+        goal.setCurrentAmount(currentAmount);
+        if (progressChanged) {
+            goal.setUpdatedAt(calculatedAt);
+            goalRepository.updateSavingGoalSync(goal);
+            if (syncController.isFirebaseAuthenticated()) {
+                syncController.syncNow();
+            }
+        }
+        return goal;
+    }
+
+    private double getMonthlyBudgetEquivalent() {
+        asunfdiez.com.equilibra.models.Budget budget = budgetRepository.getActiveBudgetSync();
+        if (budget == null || !budget.isEnabled()) return 0;
+        if (budget.getMonthlyBudget() > 0) return budget.getMonthlyBudget();
+        if (budget.getWeeklyBudget() > 0) return budget.getWeeklyBudget() * 52.1775 / 12;
+        if (budget.getDailyBudget() > 0) return budget.getDailyBudget() * 365.2425 / 12;
+        return 0;
     }
 
     public LiveData<String> getUserName() {

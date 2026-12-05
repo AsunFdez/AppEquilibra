@@ -2,7 +2,7 @@
 
 ## Estado actual del proyecto
 
-Este documento refleja el estado observado del proyecto a fecha de 2026-11-07.
+Este documento refleja el estado observado del proyecto a fecha de 2026-12-05.
 La aplicación es un proyecto Android nativo en Java con Gradle Kotlin DSL y utiliza una arquitectura basada en actividades, view models, repositorios y Room para el almacenamiento local.
 
 Además, el proyecto ya incluye integración con Firebase para autenticación y sincronización de datos, así como un flujo de sincronización en segundo plano mediante WorkManager.
@@ -530,6 +530,7 @@ graph TD
 - **Características:**
   - Visualización de datos personales del usuario
   - Edición del nombre y perfil
+  - Alta o edición de la meta de ahorro activa, con progreso recalculado desde su creación
   - Sincronización con cuenta de Google
   - Posibilidad de cerrar sesión o eliminar cuenta
   - Observación del estado de autenticación y mensajes de éxito/error

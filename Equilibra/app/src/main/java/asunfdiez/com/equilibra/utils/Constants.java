@@ -27,10 +27,10 @@ public final class Constants {
     public static final String PREF_VIEW = "view";
     public static final String PREF_THEME = "theme";
     public static final String PREF_LANGUAGE = "language";
-    public static final String PREF_DARK_MODE = "dark_mode";
     public static final String PREF_HOME_GUIDE_OFFERED = "home_guide_offered";
     public static final String PREF_EXPENSE_GUIDE_OFFERED = "expense_guide_offered";
     public static final String PREF_BUDGET_GUIDE_OFFERED = "budget_guide_offered";
+    public static final String PREF_PROFILE_GUIDE_OFFERED = "profile_guide_offered";
 
     // Claves relacionadas con el proceso de Onboarding
     public static final String KEY_ONBOARDING_COMPLETE = "onboardingComplete";
@@ -46,16 +46,6 @@ public final class Constants {
 
     // Control de Intervenciones
     public static final String KEY_INTERVENTION_LAST_SEEN = "intervention_last_seen";
-
-
-    // Ajustes Generales
-    public static final String KEY_CURRENCY_SYMBOL = "currency_symbol";
-    public static final String KEY_THEME_MODE = "themeMode";
-
-    // Gamificación
-    public static final String KEY_TOTAL_XP = "totalXP";
-    public static final String KEY_CURRENT_MISSION = "currentMission";
-    public static final String KEY_MISSIONS_COMPLETED = "missionsCompleted";
 
 
     // Duraciones de animación

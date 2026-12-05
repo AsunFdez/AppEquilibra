@@ -30,7 +30,6 @@ public final class SharedPrefsManager {
     private final MutableLiveData<String> viewMode = new MutableLiveData<>();
     private final MutableLiveData<String> theme = new MutableLiveData<>();
     private final MutableLiveData<String> language = new MutableLiveData<>();
-    private final MutableLiveData<Boolean> darkMode = new MutableLiveData<>();
     private final MutableLiveData<Long> lastSyncTime = new MutableLiveData<>();
 
     private SharedPrefsManager(Context context) {
@@ -46,16 +45,15 @@ public final class SharedPrefsManager {
         onboardingCompleted.postValue(sharedPreferences.getBoolean(
                 Constants.KEY_ONBOARDING_COMPLETE, false));
         notificationsEnabled.postValue(sharedPreferences.getBoolean(
-                Constants.PREF_NOTIFICATIONS_ENABLED, true));
+                Constants.PREF_NOTIFICATIONS_ENABLED, false));
         budgetNotifications.postValue(sharedPreferences.getBoolean(
-                Constants.PREF_BUDGET_NOTIFICATIONS, true));
+                Constants.PREF_BUDGET_NOTIFICATIONS, false));
         achievementNotifications.postValue(sharedPreferences.getBoolean(
-                Constants.PREF_ACHIEVEMENT_NOTIFICATIONS, true));
+                Constants.PREF_ACHIEVEMENT_NOTIFICATIONS, false));
 
         viewMode.postValue(sharedPreferences.getString(Constants.PREF_VIEW, "beginner"));
-        theme.postValue(sharedPreferences.getString(Constants.PREF_THEME, "dark"));
+        theme.postValue(sharedPreferences.getString(Constants.PREF_THEME, "light"));
         language.postValue(sharedPreferences.getString(Constants.PREF_LANGUAGE, "es"));
-        darkMode.postValue(sharedPreferences.getBoolean(Constants.PREF_DARK_MODE, false));
         lastSyncTime.postValue(sharedPreferences.getLong(Constants.PREF_LAST_SYNC_TIME, 0L));
     }
 
@@ -118,6 +116,14 @@ public final class SharedPrefsManager {
         editor.putBoolean(Constants.PREF_BUDGET_GUIDE_OFFERED, offered).apply();
     }
 
+    public boolean wasProfileGuideOffered() {
+        return sharedPreferences.getBoolean(Constants.PREF_PROFILE_GUIDE_OFFERED, false);
+    }
+
+    public void setProfileGuideOffered(boolean offered) {
+        editor.putBoolean(Constants.PREF_PROFILE_GUIDE_OFFERED, offered).apply();
+    }
+
     // ==================== INTERVENCIONES ====================
 
     /**
@@ -149,71 +155,7 @@ public final class SharedPrefsManager {
         return calendar.getTimeInMillis();
     }
 
-
-    //--- CONFIGURACIÓN
-
-    public void setCurrencySymbol(String symbol) {
-        editor.putString(Constants.KEY_CURRENCY_SYMBOL, symbol).apply();
-    }
-
-    public String getCurrencySymbol() {
-        return sharedPreferences.getString(Constants.KEY_CURRENCY_SYMBOL, "€");
-    }
-
-    //--- GAMIFICACIÓN
-    public void setTotalXP(int xp) {
-        editor.putInt(Constants.KEY_TOTAL_XP, xp).apply();
-    }
-
-    public int getTotalXP() {
-        return sharedPreferences.getInt(Constants.KEY_TOTAL_XP, 0);
-    }
-
-    public void addXP(int xp) {
-        setTotalXP(getTotalXP() + xp);
-    }
-
-    public void setCurrentMission(String mission) {
-        editor.putString(Constants.KEY_CURRENT_MISSION, mission).apply();
-    }
-
-    public String getCurrentMission() {
-        return sharedPreferences.getString(Constants.KEY_CURRENT_MISSION, "");
-    }
-
-    public void setMissionsCompleted(int count) {
-        editor.putInt(Constants.KEY_MISSIONS_COMPLETED, count).apply();
-    }
-
-    public int getMissionsCompleted() {
-        return sharedPreferences.getInt(Constants.KEY_MISSIONS_COMPLETED, 0);
-    }
-
-    public void incrementMissionsCompleted() {
-        setMissionsCompleted(getMissionsCompleted() + 1);
-    }
-
     //--- UTILIDADES
-
-    /**
-     * Limpia solo los datos de onboarding
-     */
-    public void resetOnboarding() {
-        editor.remove(Constants.KEY_ONBOARDING_COMPLETE)
-              .remove(Constants.KEY_ONBOARDING_COMPLETED_AT)
-              .apply();
-        onboardingCompleted.setValue(false);
-    }
-
-    public SharedPreferences getSharedPreferences() {
-        return sharedPreferences;
-    }
-
-
-    public LiveData<Boolean> getOnboardingCompleted() {
-        return onboardingCompleted;
-    }
-
     public LiveData<Boolean> getNotificationsEnabled() {
         return notificationsEnabled;
     }
@@ -242,9 +184,6 @@ public final class SharedPrefsManager {
         return language;
     }
 
-    public LiveData<Boolean> getDarkMode() {
-        return darkMode;
-    }
 
     public void setNotificationsEnabled(boolean enabled) {
         editor.putBoolean(Constants.PREF_NOTIFICATIONS_ENABLED, enabled).apply();
@@ -274,11 +213,6 @@ public final class SharedPrefsManager {
     public void setLanguage(String lang) {
         editor.putString(Constants.PREF_LANGUAGE, lang).apply();
         language.setValue(lang);
-    }
-
-    public void setDarkMode(boolean enabled) {
-        editor.putBoolean(Constants.PREF_DARK_MODE, enabled).apply();
-        darkMode.setValue(enabled);
     }
 
     public LiveData<Long> getLastSyncTime() {

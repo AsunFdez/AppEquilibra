@@ -73,7 +73,32 @@
     <string name="userEmailText">usuario@email.com</string>
 
     <string name="profile_title">Mi Perfil</string>
+    <string name="open_profile_guide">Abrir guía del perfil</string>
+    <string name="profile_guide_offer_title">¿Quieres conocer tu perfil?</string>
+    <string name="profile_guide_offer_message">Te mostramos dónde actualizar tus datos, gestionar tu meta de ahorro y configurar la sincronización.</string>
+    <string name="profile_guide_photo_title">Tu foto de perfil</string>
+    <string name="profile_guide_photo_description">Toca tu imagen para elegir o cambiar la foto de perfil.</string>
+    <string name="profile_guide_edit_title">Consulta o edita tu perfil</string>
+    <string name="profile_guide_edit_description">Usa este botón para crear o editar tus datos personales y financieros.</string>
+    <string name="profile_guide_details_title">Tus datos personales</string>
+    <string name="profile_guide_details_description">Aquí puedes consultar tus datos y, al activar la edición, cambiar nombre, correo, teléfono e información de ingresos.</string>
+    <string name="profile_guide_saving_goal_title">Tu meta de ahorro</string>
+    <string name="profile_guide_saving_goal_description">Añade o actualiza una meta para seguir el progreso hacia algo que quieres conseguir.</string>
+    <string name="profile_guide_save_title">Guarda los cambios</string>
+    <string name="profile_guide_save_description">Cuando termines de editar, guarda aquí los cambios de tu perfil.</string>
+    <string name="profile_guide_google_title">Cuenta y sincronización</string>
+    <string name="profile_guide_google_description">Desde esta tarjeta puedes iniciar sesión para sincronizar tus datos o gestionar la cuenta conectada.</string>
     <string name="profile_personal_info">Información Personal</string>
+    <string name="profile_saving_goal">Meta de ahorro</string>
+    <string name="profile_add_saving_goal">Añadir meta</string>
+    <string name="profile_edit_saving_goal">Editar meta</string>
+    <string name="profile_goal_dialog_add_title">Añadir meta de ahorro</string>
+    <string name="profile_goal_dialog_edit_title">Editar meta de ahorro</string>
+    <string name="profile_goal_name_hint">¿Para qué quieres ahorrar?</string>
+    <string name="profile_goal_amount_hint">Importe objetivo</string>
+    <string name="profile_goal_deadline_hint">Fecha límite (opcional)</string>
+    <string name="error_saving_goal_invalid">Introduce una meta y un importe válido mayor que cero</string>
+    <string name="success_saving_goal_saved">Meta de ahorro guardada</string>
     <string name="profile_security">SEGURIDAD</string>
     <string name="profile_danger_zone">ZONA DE PELIGRO</string>
 

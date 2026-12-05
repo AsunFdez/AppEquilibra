@@ -158,8 +158,6 @@ public class AppearanceSettingsViewModel extends AndroidViewModel {
         switch (themeValue) {
             case "light":
                 return getApplication().getString(R.string.theme_light);
-            case "dark":
-                return getApplication().getString(R.string.theme_dark);
             case "auto":
                 return getApplication().getString(R.string.theme_auto);
             default:

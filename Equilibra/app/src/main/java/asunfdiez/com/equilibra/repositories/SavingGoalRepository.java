@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 import asunfdiez.com.equilibra.database.AppDatabase;
 import asunfdiez.com.equilibra.database.SavingGoalDao;
@@ -63,6 +64,26 @@ public class SavingGoalRepository {
                 mainHandler.post(onComplete);
             }
         });
+    }
+
+    public void saveSavingGoalWithResult(SavingGoal savingGoal, Consumer<Boolean> onComplete) {
+        executorService.execute(() -> {
+            boolean saved = false;
+            try {
+                savingGoalDao.insertOrUpdateSavingGoal(savingGoal);
+                saved = true;
+            } catch (RuntimeException e) {
+                android.util.Log.e("SavingGoalRepository", "Error al guardar la meta", e);
+            }
+            if (onComplete != null) {
+                boolean result = saved;
+                mainHandler.post(() -> onComplete.accept(result));
+            }
+        });
+    }
+
+    public void updateSavingGoalSync(SavingGoal savingGoal) {
+        savingGoalDao.updateSavingGoal(savingGoal);
     }
 
     /**

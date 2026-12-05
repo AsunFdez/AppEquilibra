@@ -10,10 +10,20 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.controllers.UserProfileController;
+import asunfdiez.com.equilibra.models.SavingGoal;
 import asunfdiez.com.equilibra.models.UserProfile;
 import asunfdiez.com.equilibra.repositories.CloudSyncRepository;
+import asunfdiez.com.equilibra.utils.Constants;
+import asunfdiez.com.equilibra.utils.InputValidator;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 import asunfdiez.com.equilibra.utils.ValidationHelper;
 
@@ -33,6 +43,9 @@ public class ProfileViewModel extends AndroidViewModel {
     
     // Perfil de usuario observado
     private final LiveData<UserProfile> userProfile;
+    private final MutableLiveData<SavingGoal> savingGoal = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> savingGoalLoaded = new MutableLiveData<>(false);
+    private final ExecutorService databaseExecutor = Executors.newSingleThreadExecutor();
     
     // Estado que determina si la vista está en modo lectura o edición
     private final MutableLiveData<Boolean> editMode = new MutableLiveData<>(false);
@@ -63,6 +76,7 @@ public class ProfileViewModel extends AndroidViewModel {
         
         // Inicializar estados de Firebase
         refreshFirebaseStatus();
+        loadSavingGoal();
     }
 
     public void refreshFirebaseStatus() {
@@ -70,8 +84,140 @@ public class ProfileViewModel extends AndroidViewModel {
         firebaseEmail.setValue(userProfileController.getFirebaseUserEmail());
     }
 
+    private final MutableLiveData<Integer> goalProgress = new MutableLiveData<>(0);
+
     public LiveData<UserProfile> getUserProfile() {
         return userProfile;
+    }
+
+    public LiveData<SavingGoal> getSavingGoal() {
+        return savingGoal;
+    }
+
+    public LiveData<SavingGoal> getActiveSavingGoal() {
+        return savingGoal;
+    }
+
+    public LiveData<Integer> getGoalProgress() {
+        return goalProgress;
+    }
+
+    public LiveData<Boolean> getSavingGoalLoaded() {
+        return savingGoalLoaded;
+    }
+
+    private void updateGoalProgress(SavingGoal goal) {
+        if (goal != null && goal.getTargetAmount() > 0) {
+            goalProgress.postValue((int) goal.getProgressPercentage());
+        } else {
+            goalProgress.postValue(0);
+        }
+    }
+
+    private void loadSavingGoal() {
+        databaseExecutor.execute(() -> {
+            try {
+                UserProfile profile = userProfileController.getUserProfileSync();
+                SavingGoal activeGoal = profile == null
+                        ? null
+                        : userProfileController.getActiveSavingGoalSync(profile.getId());
+                savingGoal.postValue(activeGoal);
+                updateGoalProgress(activeGoal);
+            } catch (RuntimeException e) {
+                Log.e(TAG, "Error al cargar la meta de ahorro", e);
+                errorMessage.postValue(getApplication().getString(R.string.error_loading_profile));
+            } finally {
+                savingGoalLoaded.postValue(true);
+            }
+        });
+    }
+
+    public void saveSavingGoal(String name, String amount, String deadline) {
+        String normalizedAmount = amount == null ? "" : amount.trim().replace(',', '.');
+        if (!InputValidator.isValidSavingGoalInputs(name, normalizedAmount)) {
+            errorMessage.setValue(getApplication().getString(R.string.error_saving_goal_invalid));
+            return;
+        }
+
+        final double targetAmount;
+        try {
+            targetAmount = Double.parseDouble(normalizedAmount);
+        } catch (NumberFormatException e) {
+            errorMessage.setValue(getApplication().getString(R.string.error_saving_goal_invalid));
+            return;
+        }
+
+        databaseExecutor.execute(() -> {
+            try {
+                UserProfile profile = userProfileController.getUserProfileSync();
+                if (profile == null) {
+                    errorMessage.postValue(getApplication().getString(R.string.error_saving_goal_invalid));
+                    return;
+                }
+
+                SavingGoal goal = userProfileController.getActiveSavingGoalSync(profile.getId());
+                if (goal == null) {
+                    goal = new SavingGoal();
+                    goal.setUserId(profile.getId());
+                }
+
+                goal.setName(name.trim());
+                goal.setTargetAmount(targetAmount);
+                goal.setDeadline(deadline == null || deadline.trim().isEmpty() ? null : deadline.trim());
+                int monthsRemaining = calculateMonthsRemaining(goal.getDeadline());
+                goal.setMonthsRemaining(monthsRemaining);
+                goal.setMonthlySavingAmount(
+                        Math.max(0, goal.getTargetAmount() - goal.getCurrentAmount()) / monthsRemaining);
+                goal.setUpdatedAt(System.currentTimeMillis());
+
+                userProfileController.saveSavingGoalWithResult(goal, saved -> {
+                    if (!saved) {
+                        errorMessage.postValue(getApplication().getString(R.string.error_updating_profile));
+                        return;
+                    }
+                    if (databaseExecutor.isShutdown()) return;
+                    databaseExecutor.execute(() -> {
+                        try {
+                            SavingGoal refreshedGoal =
+                                    userProfileController.getActiveSavingGoalSync(profile.getId());
+                            savingGoal.postValue(refreshedGoal);
+                            updateGoalProgress(refreshedGoal);
+                            successMessage.postValue(
+                                    getApplication().getString(R.string.success_saving_goal_saved));
+                        } catch (RuntimeException e) {
+                            Log.e(TAG, "Error al recalcular la meta de ahorro", e);
+                            errorMessage.postValue(
+                                    getApplication().getString(R.string.error_updating_profile));
+                        }
+                    });
+                });
+            } catch (RuntimeException e) {
+                Log.e(TAG, "Error al guardar la meta de ahorro", e);
+                errorMessage.postValue(getApplication().getString(R.string.error_updating_profile));
+            }
+        });
+    }
+
+    private int calculateMonthsRemaining(String deadline) {
+        if (deadline == null || deadline.isEmpty()) {
+            return Constants.MONTHLY_DIVISION_FACTOR;
+        }
+
+        SimpleDateFormat dateFormat = new SimpleDateFormat(Constants.DATE_FORMAT, Locale.getDefault());
+        dateFormat.setLenient(false);
+        try {
+            java.util.Date deadlineDate = dateFormat.parse(deadline);
+            if (deadlineDate == null) return 1;
+            Calendar today = Calendar.getInstance();
+            Calendar end = Calendar.getInstance();
+            end.setTime(deadlineDate);
+            int monthDifference = (end.get(Calendar.YEAR) - today.get(Calendar.YEAR)) * 12
+                    + end.get(Calendar.MONTH) - today.get(Calendar.MONTH);
+            return Math.max(1, monthDifference);
+        } catch (ParseException e) {
+            Log.w(TAG, "Fecha límite inválida; se usará un mes", e);
+            return 1;
+        }
     }
     public LiveData<Boolean> getHasProfile() {
         return hasProfile;
@@ -283,5 +429,11 @@ public class ProfileViewModel extends AndroidViewModel {
         } else {
             errorMessage.setValue("No hay ninguna sesión de Google activa");
         }
+    }
+
+    @Override
+    protected void onCleared() {
+        databaseExecutor.shutdown();
+        super.onCleared();
     }
 }

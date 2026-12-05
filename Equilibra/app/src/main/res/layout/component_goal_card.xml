@@ -9,24 +9,24 @@
 
     <data>
         <variable
-            name="viewModel"
-            type="asunfdiez.com.equilibra.viewmodels.MainViewModel" />
+            name="savingGoal"
+            type="asunfdiez.com.equilibra.models.SavingGoal" />
+        <variable
+            name="goalProgress"
+            type="Integer" />
     </data>
 
     <androidx.cardview.widget.CardView
         android:id="@+id/cardGoal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="3dp"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="4dp"
+        android:layout_marginBottom="16dp"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
-        android:visibility="@{viewModel.activeSavingGoal != null ? android.view.View.VISIBLE : android.view.View.GONE}">
+        android:visibility="@{savingGoal != null ? android.view.View.VISIBLE : android.view.View.GONE}">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -62,7 +62,7 @@
                         android:id="@+id/tvGoalTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@{viewModel.activeSavingGoal.name}"
+                        android:text="@{savingGoal.name}"
                         android:textSize="16sp"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary" />
@@ -71,7 +71,7 @@
                         android:id="@+id/tvGoalAmount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text='@{String.format("%.0f€ de %.0f€", viewModel.activeSavingGoal.currentAmount, viewModel.activeSavingGoal.targetAmount)}'
+                        android:text='@{String.format("%.0f€ de %.0f€", savingGoal.currentAmount, savingGoal.targetAmount)}'
                         android:textSize="12sp"
                         android:textColor="@color/text_secondary"
                         android:layout_marginTop="4dp" />
@@ -83,7 +83,7 @@
                     android:id="@+id/tvGoalPercentage"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text='@{viewModel.goalProgress + "%"}'
+                    android:text='@{goalProgress + "%"}'
                     android:textSize="18sp"
                     android:textColor="@color/secondary" />
 
@@ -96,7 +96,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="8dp"
                 android:max="100"
-                android:progress="@{viewModel.goalProgress}"
+                android:progress="@{goalProgress}"
                 android:progressDrawable="@drawable/custom_progress_bar" />
 
         </LinearLayout>

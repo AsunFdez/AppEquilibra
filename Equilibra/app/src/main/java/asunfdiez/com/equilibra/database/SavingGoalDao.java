@@ -40,7 +40,7 @@ public interface SavingGoalDao {
     @Query("DELETE FROM " + Constants.TABLE_SAVING_GOALS)
     void deleteAll();
 
-    @Query("SELECT * FROM "+ Constants.TABLE_SAVING_GOALS+" WHERE userId = :userId and completed = 0 LIMIT 1")
+    @Query("SELECT * FROM "+ Constants.TABLE_SAVING_GOALS+" WHERE userId = :userId and completed = 0 ORDER BY createdAt DESC LIMIT 1")
     SavingGoal getFirstSavingGoalActiveByUserId(long userId);
 
     @Query("SELECT * FROM " + Constants.TABLE_SAVING_GOALS)

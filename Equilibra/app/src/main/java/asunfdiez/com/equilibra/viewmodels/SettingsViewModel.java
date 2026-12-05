@@ -30,7 +30,6 @@ public class SettingsViewModel extends AndroidViewModel {
     // LiveData que observan los diferentes ajustes generales
     private final LiveData<String> userName;
     private final LiveData<Boolean> notificationsEnabled;
-    private final LiveData<Boolean> darkMode;
     private final LiveData<String> theme;
     private final LiveData<String> language;
 
@@ -54,7 +53,6 @@ public class SettingsViewModel extends AndroidViewModel {
         // Inicializar LiveData
         this.userName = userProfileController.getUserName();
         this.notificationsEnabled = prefsManager.getNotificationsEnabled();
-        this.darkMode = prefsManager.getDarkMode();
         this.theme = prefsManager.getTheme();
         this.language = prefsManager.getLanguage();
         this.lastSyncTime = prefsManager.getLastSyncTime();
@@ -75,10 +73,6 @@ public class SettingsViewModel extends AndroidViewModel {
 
     public LiveData<Boolean> getNotificationsEnabled() {
         return notificationsEnabled;
-    }
-
-    public LiveData<Boolean> getDarkMode() {
-        return darkMode;
     }
 
     public LiveData<String> getTheme() {

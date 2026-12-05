@@ -42,6 +42,7 @@
 
         <androidx.core.widget.NestedScrollView
 
+            android:id="@+id/contentScroll"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             app:layout_behavior="@string/appbar_scrolling_view_behavior"
@@ -88,6 +89,7 @@
                     android:id="@+id/btnEditProfile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_margin="16dp"
                     android:text="@{viewModel.hasProfile ? @string/profile_edition : @string/profile_create}"
                     app:icon="@drawable/ic_edit"
                     app:iconGravity="textStart"
@@ -117,6 +119,7 @@
                     android:id="@+id/layoutProfile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_margin="16dp"
                     android:orientation="vertical"
                     android:padding="16dp"
                     android:visibility="@{viewModel.editMode ? View.VISIBLE : (viewModel.hasProfile ? View.VISIBLE : View.GONE)}" >
@@ -271,8 +274,6 @@
 
                     </com.google.android.material.textfield.TextInputLayout>
 
-
-                    <!-- Botón guardar (oculto por defecto) -->
                     <com.google.android.material.button.MaterialButton
                         style="@style/Equilibra.Button.Primary"
                         android:id="@+id/btnSaveProfile"
@@ -306,11 +307,45 @@
 
                 </LinearLayout>
 
+                <LinearLayout
+                    android:id="@+id/layoutSavingGoal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="16dp"
+                    android:orientation="vertical"
+                    android:visibility="@{!viewModel.savingGoalLoaded ? View.GONE : View.VISIBLE}">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:paddingStart="4dp"
+                        android:text="@string/profile_saving_goal"
+                        android:textColor="@color/secondary"
+                        android:textSize="14sp" />
+
+                    <include
+                        layout="@layout/component_goal_card"
+                        android:id="@+id/goalCard"
+                        app:savingGoal="@{viewModel.activeSavingGoal}"
+                        app:goalProgress="@{viewModel.goalProgress}"
+                        android:visibility="@{!viewModel.savingGoalLoaded ? View.GONE : View.VISIBLE}"/>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSavingGoal"
+                        style="@style/Equilibra.Button.Secondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@{viewModel.activeSavingGoal != null ? @string/profile_edit_saving_goal : @string/profile_add_saving_goal}" />
+                </LinearLayout>
+
                 <!-- Sección de Firebase Login en Google-->
                 <asunfdiez.com.equilibra.views.FeatureCard
                     android:id="@+id/cardGoogle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_margin="16dp"
                     android:layout_marginBottom="8dp"
                     android:clickable="true"
                     android:focusable="true"

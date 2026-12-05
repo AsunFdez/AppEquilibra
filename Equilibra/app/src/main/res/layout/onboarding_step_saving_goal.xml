@@ -68,18 +68,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                android:hint="@string/hint_goal"
+                android:hint="@string/profile_goal_name_hint"
+                app:placeholderText="@string/hint_input_goal"
                 style="@style/InputField">
 
-                <com.google.android.material.textfield.TextInputEditText
+            <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/goalInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/hint_input_goal"
-                    android:inputType="text"
                     android:text="@{viewModel.savingGoal.name}"
                     android:padding="16dp"
                     android:textSize="18sp"
+                    android:inputType="textCapSentences"
                     style="@style/InputField.EditText"/>
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -90,13 +90,13 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
                 android:hint="@string/hint_amount"
+                app:placeholderText="0.00"
                 style="@style/InputField">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/amountInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="0.00"
                     android:inputType="numberDecimal"
                     android:text='@{String.valueOf(viewModel.savingGoal.targetAmount)}'
                     android:padding="16dp"

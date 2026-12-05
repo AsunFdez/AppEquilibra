@@ -150,7 +150,7 @@ public class SavingGoal {
      */
     public double getProgressPercentage() {
         if (targetAmount <= 0) return 0;
-        return (currentAmount / targetAmount) * 100;
+        return Math.min(100, Math.max(0, (currentAmount / targetAmount) * 100));
     }
 
     /**

@@ -159,7 +159,8 @@
                 <include
                     layout="@layout/component_goal_card"
                     android:id="@+id/goalCard"
-                    app:viewModel="@{viewModel}" />
+                    app:savingGoal="@{viewModel.activeSavingGoal}"
+                    app:goalProgress="@{viewModel.goalProgress}" />
 
 
                 <!-- Preview de Logros Gamificación -->
