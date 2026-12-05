@@ -54,6 +54,20 @@
     <string name="this_month">Este mes</string>
     <string name="this_week">Esta semana</string>
     <string name="comparative_analysis">Análisis Comparativo</string>
+    <string name="analysis_guide_offer_title">¿Quieres conocer la pantalla de Análisis?</string>
+    <string name="analysis_guide_offer_message">Te mostramos cómo cambiar el periodo, interpretar los gráficos y comparar tus resultados.</string>
+    <string name="analysis_guide_period_title">Elige el tipo de periodo</string>
+    <string name="analysis_guide_period_description">Cambia entre la vista semanal y la mensual para explorar tus datos.</string>
+    <string name="analysis_guide_range_title">Selecciona un periodo concreto</string>
+    <string name="analysis_guide_range_description">Usa este selector para consultar una semana o un mes específico.</string>
+    <string name="analysis_guide_summary_title">Resumen de gastos y ahorro</string>
+    <string name="analysis_guide_summary_description">Estas tarjetas muestran el total gastado y el ahorro estimado del periodo.</string>
+    <string name="analysis_guide_categories_title">Gastos por categoría</string>
+    <string name="analysis_guide_categories_description">El gráfico distribuye tus gastos por categoría. Toca una sección para consultar sus movimientos.</string>
+    <string name="analysis_guide_trend_title">Evolución de tus gastos</string>
+    <string name="analysis_guide_trend_description">Compara los importes entre los días de la semana o los meses. Toca una barra para ver sus gastos.</string>
+    <string name="analysis_guide_compare_title">Análisis comparativo</string>
+    <string name="analysis_guide_compare_description">Abre una comparación más detallada de tus periodos.</string>
     <string name="base_period">Periodo Base:</string>
 
 </resources>

@@ -2,6 +2,33 @@
 <resources>
     <!-- ========== SETTINGS ACTIVITY ========== -->
     <string name="settings_title">Configuración</string>
+    <string name="open_screen_guide">Abrir recorrido de esta pantalla</string>
+    <string name="settings_guide_offer_title">¿Quieres conocer Configuración?</string>
+    <string name="settings_guide_offer_message">Te mostramos dónde gestionar tu cuenta, personalizar Equilibra y gestionar tus datos.</string>
+    <string name="settings_guide_account_title">Cuenta de Google</string>
+    <string name="settings_guide_account_description">Desde aquí puedes vincular o desvincular la sincronización con Google.</string>
+    <string name="settings_guide_profile_title">Tu perfil</string>
+    <string name="settings_guide_profile_description">Actualiza tus datos personales, ingresos y meta de ahorro.</string>
+    <string name="settings_guide_budget_title">Presupuestos</string>
+    <string name="settings_guide_budget_description">Configura tus límites de gasto y el control del presupuesto.</string>
+    <string name="settings_guide_notifications_title">Notificaciones</string>
+    <string name="settings_guide_notifications_description">Gestiona las alertas y recordatorios de la aplicación.</string>
+    <string name="settings_guide_appearance_title">Apariencia</string>
+    <string name="settings_guide_appearance_description">Personaliza el tema, el idioma y otras opciones visuales.</string>
+    <string name="settings_guide_about_title">Información de Equilibra</string>
+    <string name="settings_guide_about_description">Consulta la versión, la ayuda y la información legal de la aplicación.</string>
+    <string name="settings_guide_restore_settings_title">Restaurar configuraciones</string>
+    <string name="settings_guide_restore_settings_description">Restablece las configuraciones de la app. Tus gastos y logros se conservan.</string>
+    <string name="settings_guide_reset_app_title">Resetear la aplicación</string>
+    <string name="settings_guide_reset_app_description">Elimina todos los datos, incluidos gastos y logros. Esta acción no se puede deshacer.</string>
+    <string name="settings_guide_export_csv_title">Exportar gastos a CSV</string>
+    <string name="settings_guide_export_csv_description">Guarda los gastos en un archivo CSV. Esta opción no exporta una copia completa de la base de datos.</string>
+    <string name="settings_guide_import_csv_title">Importar gastos desde CSV</string>
+    <string name="settings_guide_import_csv_description">Carga gastos desde un archivo CSV compatible.</string>
+    <string name="settings_guide_export_json_title">Exportar base de datos a JSON</string>
+    <string name="settings_guide_export_json_description">Crea una copia de la base de datos de la aplicación en formato JSON.</string>
+    <string name="settings_guide_import_json_title">Importar base de datos desde JSON</string>
+    <string name="settings_guide_import_json_description">Restaura una copia JSON y sobrescribe los datos actuales. Esta acción reinicia la aplicación.</string>
     <string name="settings_subtitle">Personaliza tu experiencia</string>
     <string name="guest_user">Usuario Invitado</string>
 

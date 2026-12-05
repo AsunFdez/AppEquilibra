@@ -231,6 +231,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_margin="8dp"
+            android:layout_marginEnd="56dp"
             android:contentDescription="@string/refresh_achievements"
             android:src="@drawable/ic_refresh"
             app:backgroundTint="@color/accent"

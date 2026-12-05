@@ -18,6 +18,9 @@ class "SharedPreferences\nEquilibraPrefs" as EquilibraPrefs <<key-value>> {
   expense_guide_offered : BOOLEAN = false
   budget_guide_offered : BOOLEAN = false
   profile_guide_offered : BOOLEAN = false
+  analysis_guide_offered : BOOLEAN = false
+  achievements_guide_offered : BOOLEAN = false
+  settings_guide_offered : BOOLEAN = false
   --
   -- Onboarding, sincronización e intervenciones
   onboardingComplete : BOOLEAN = false

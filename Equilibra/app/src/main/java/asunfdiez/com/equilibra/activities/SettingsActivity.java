@@ -4,7 +4,9 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Toast;
@@ -13,12 +15,14 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.credentials.CredentialManager;
 import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
 import androidx.databinding.DataBindingUtil;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -35,9 +39,11 @@ import asunfdiez.com.equilibra.models.Expense;
 import asunfdiez.com.equilibra.repositories.CloudSyncRepository;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.utils.BottomNavigationHandler;
+import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
 import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.utils.CsvExportImportUtils;
 import asunfdiez.com.equilibra.utils.DatabaseBackupHelper;
+import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 import asunfdiez.com.equilibra.utils.TermsAcceptanceHelper;
 import asunfdiez.com.equilibra.viewmodels.SettingsViewModel;
 
@@ -58,7 +64,10 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
     // Modelo de Vista (ViewModel)
     private SettingsViewModel viewModel;
 
-    private final Handler handler = new Handler();
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private AlertDialog settingsGuideOfferDialog;
+    private boolean settingsGuidePromptScheduled;
+    private final Runnable settingsGuideOfferRunnable = this::offerSettingsGuideIfNeeded;
 
     private CredentialManager credentialManager;
     private final Executor executor = Executors.newSingleThreadExecutor();
@@ -211,6 +220,12 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setDisplayShowHomeEnabled(true);
         }
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_tour_help, menu);
+        return true;
     }
 
     /**
@@ -477,6 +492,10 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_tour_help) {
+            openSettingsGuide();
+            return true;
+        }
         if (item.getItemId() == android.R.id.home) {
             getOnBackPressedDispatcher().onBackPressed();
             return true;
@@ -486,6 +505,10 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
 
     @Override
     protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        if (settingsGuideOfferDialog != null && settingsGuideOfferDialog.isShowing()) {
+            settingsGuideOfferDialog.dismiss();
+        }
         super.onDestroy();
         binding = null;
     }
@@ -523,5 +546,108 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
     protected void onRestart() {
         super.onRestart();
         viewModel.refreshAuthState();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        scheduleSettingsGuideOffer();
+    }
+
+    private void scheduleSettingsGuideOffer() {
+        SharedPrefsManager prefsManager = SharedPrefsManager.getInstance(this);
+        if (settingsGuidePromptScheduled || prefsManager.wasSettingsGuideOffered()) {
+            return;
+        }
+        settingsGuidePromptScheduled = true;
+        handler.postDelayed(settingsGuideOfferRunnable, 700);
+    }
+
+    private void offerSettingsGuideIfNeeded() {
+        settingsGuidePromptScheduled = false;
+        if (isFinishing() || isDestroyed()
+                || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+            return;
+        }
+
+        SharedPrefsManager prefsManager = SharedPrefsManager.getInstance(this);
+        if (prefsManager.wasSettingsGuideOffered()) {
+            return;
+        }
+
+        settingsGuideOfferDialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.settings_guide_offer_title)
+                .setMessage(R.string.settings_guide_offer_message)
+                .setNegativeButton(R.string.tour_later, null)
+                .setPositiveButton(R.string.tour_start, (dialog, which) -> showSettingsGuide())
+                .setOnDismissListener(dialog -> {
+                    if (!isChangingConfigurations()) {
+                        prefsManager.setSettingsGuideOffered(true);
+                    }
+                })
+                .create();
+        settingsGuideOfferDialog.show();
+    }
+
+    private void openSettingsGuide() {
+        handler.removeCallbacks(settingsGuideOfferRunnable);
+        settingsGuidePromptScheduled = false;
+        SharedPrefsManager.getInstance(this).setSettingsGuideOffered(true);
+        showSettingsGuide();
+    }
+
+    private void showSettingsGuide() {
+        if (binding == null || isFinishing() || isDestroyed()) {
+            return;
+        }
+        CoachMarkOverlay.show(this, binding.contentScroll,
+                new CoachMarkOverlay.Step(
+                        binding.cardGoogle,
+                        R.string.settings_guide_account_title,
+                        R.string.settings_guide_account_description),
+                new CoachMarkOverlay.Step(
+                        binding.cardProfile,
+                        R.string.settings_guide_profile_title,
+                        R.string.settings_guide_profile_description),
+                new CoachMarkOverlay.Step(
+                        binding.cardBudget,
+                        R.string.settings_guide_budget_title,
+                        R.string.settings_guide_budget_description),
+                new CoachMarkOverlay.Step(
+                        binding.cardNotifications,
+                        R.string.settings_guide_notifications_title,
+                        R.string.settings_guide_notifications_description),
+                new CoachMarkOverlay.Step(
+                        binding.cardAppearance,
+                        R.string.settings_guide_appearance_title,
+                        R.string.settings_guide_appearance_description),
+                new CoachMarkOverlay.Step(
+                        binding.cardAbout,
+                        R.string.settings_guide_about_title,
+                        R.string.settings_guide_about_description),
+                new CoachMarkOverlay.Step(
+                        binding.btnClearData,
+                        R.string.settings_guide_restore_settings_title,
+                        R.string.settings_guide_restore_settings_description),
+                new CoachMarkOverlay.Step(
+                        binding.btnResetApp,
+                        R.string.settings_guide_reset_app_title,
+                        R.string.settings_guide_reset_app_description),
+                new CoachMarkOverlay.Step(
+                        binding.btnExportCsv,
+                        R.string.settings_guide_export_csv_title,
+                        R.string.settings_guide_export_csv_description),
+                new CoachMarkOverlay.Step(
+                        binding.btnImportCsv,
+                        R.string.settings_guide_import_csv_title,
+                        R.string.settings_guide_import_csv_description),
+                new CoachMarkOverlay.Step(
+                        binding.btnExportDatabaseJson,
+                        R.string.settings_guide_export_json_title,
+                        R.string.settings_guide_export_json_description),
+                new CoachMarkOverlay.Step(
+                        binding.btnImportDatabaseJson,
+                        R.string.settings_guide_import_json_title,
+                        R.string.settings_guide_import_json_description));
     }
 }

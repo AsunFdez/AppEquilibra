@@ -3,19 +3,26 @@ package asunfdiez.com.equilibra.activities;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.animation.AnimationUtils;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.databinding.DataBindingUtil;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.adapters.AchievementAdapter;
@@ -28,7 +35,9 @@ import asunfdiez.com.equilibra.repositories.UserProfileRepository;
 import asunfdiez.com.equilibra.repositories.XPAuditLogRepository;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.utils.BottomNavigationHandler;
+import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
 import asunfdiez.com.equilibra.utils.Constants;
+import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 import asunfdiez.com.equilibra.viewmodels.AchievementsViewModel;
 
 import java.text.SimpleDateFormat;
@@ -59,7 +68,10 @@ public class AchievementsActivity extends AppCompatActivity implements Achieveme
     // Adaptador (Adapter)
     private AchievementAdapter adapter;
 
-    private final Handler handler = new Handler();
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private AlertDialog achievementsGuideOfferDialog;
+    private boolean achievementsGuidePromptScheduled;
+    private final Runnable achievementsGuideOfferRunnable = this::offerAchievementsGuideIfNeeded;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -104,6 +116,12 @@ public class AchievementsActivity extends AppCompatActivity implements Achieveme
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setDisplayShowHomeEnabled(true);
         }
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_tour_help, menu);
+        return true;
     }
 
     /**
@@ -288,6 +306,10 @@ public class AchievementsActivity extends AppCompatActivity implements Achieveme
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_tour_help) {
+            openAchievementsGuide();
+            return true;
+        }
         if (item.getItemId() == android.R.id.home) {
             getOnBackPressedDispatcher().onBackPressed();
             return true;
@@ -298,8 +320,9 @@ public class AchievementsActivity extends AppCompatActivity implements Achieveme
     @Override
     protected void onDestroy() {
         // Limpiar callbacks del handler para evitar fugas
-        if (handler != null) {
-            handler.removeCallbacksAndMessages(null);
+        handler.removeCallbacksAndMessages(null);
+        if (achievementsGuideOfferDialog != null && achievementsGuideOfferDialog.isShowing()) {
+            achievementsGuideOfferDialog.dismiss();
         }
         super.onDestroy();
         binding = null;
@@ -333,5 +356,101 @@ public class AchievementsActivity extends AppCompatActivity implements Achieveme
         startActivity(intent);
         AnimationHelper.transitionFade(this);
         finish();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        scheduleAchievementsGuideOffer();
+    }
+
+    private void scheduleAchievementsGuideOffer() {
+        SharedPrefsManager prefsManager = SharedPrefsManager.getInstance(this);
+        if (achievementsGuidePromptScheduled || prefsManager.wereAchievementsGuideOffered()) {
+            return;
+        }
+        achievementsGuidePromptScheduled = true;
+        handler.postDelayed(achievementsGuideOfferRunnable, 700);
+    }
+
+    private void offerAchievementsGuideIfNeeded() {
+        achievementsGuidePromptScheduled = false;
+        if (isFinishing() || isDestroyed()
+                || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+            return;
+        }
+
+        SharedPrefsManager prefsManager = SharedPrefsManager.getInstance(this);
+        if (prefsManager.wereAchievementsGuideOffered()) {
+            return;
+        }
+
+        achievementsGuideOfferDialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.achievements_guide_offer_title)
+                .setMessage(R.string.achievements_guide_offer_message)
+                .setNegativeButton(R.string.tour_later, null)
+                .setPositiveButton(R.string.tour_start, (dialog, which) -> showAchievementsGuide())
+                .setOnDismissListener(dialog -> {
+                    if (!isChangingConfigurations()) {
+                        prefsManager.setAchievementsGuideOffered(true);
+                    }
+                })
+                .create();
+        achievementsGuideOfferDialog.show();
+    }
+
+    private void openAchievementsGuide() {
+        handler.removeCallbacks(achievementsGuideOfferRunnable);
+        achievementsGuidePromptScheduled = false;
+        SharedPrefsManager.getInstance(this).setAchievementsGuideOffered(true);
+        showAchievementsGuide();
+    }
+
+    private void showAchievementsGuide() {
+        if (binding == null || isFinishing() || isDestroyed()) {
+            return;
+        }
+        binding.getRoot().post(() -> {
+            if (binding == null || isFinishing() || isDestroyed()) {
+                return;
+            }
+
+            List<CoachMarkOverlay.Step> steps = new ArrayList<>();
+            steps.add(new CoachMarkOverlay.Step(
+                    binding.tvTotalPoints,
+                    R.string.achievements_guide_points_title,
+                    R.string.achievements_guide_points_description));
+            steps.add(new CoachMarkOverlay.Step(
+                    binding.tvUserLevel,
+                    R.string.achievements_guide_level_title,
+                    R.string.achievements_guide_level_description));
+            steps.add(new CoachMarkOverlay.Step(
+                    binding.progressBar,
+                    R.string.achievements_guide_progress_title,
+                    R.string.achievements_guide_progress_description));
+            steps.add(new CoachMarkOverlay.Step(
+                    binding.chipGroupFilters,
+                    R.string.achievements_guide_filters_title,
+                    R.string.achievements_guide_filters_description));
+
+            View achievementCard = binding.rvAchievements.getChildAt(0);
+            if (achievementCard == null && binding.emptyState.getVisibility() == View.VISIBLE) {
+                achievementCard = binding.emptyState;
+            }
+            if (achievementCard != null && achievementCard.getVisibility() == View.VISIBLE) {
+                steps.add(new CoachMarkOverlay.Step(
+                        achievementCard,
+                        R.string.achievements_guide_list_title,
+                        R.string.achievements_guide_list_description));
+            }
+
+            steps.add(new CoachMarkOverlay.Step(
+                    binding.fabRefresh,
+                    R.string.achievements_guide_refresh_title,
+                    R.string.achievements_guide_refresh_description));
+
+            CoachMarkOverlay.show(this, binding.contentScroll,
+                    steps.toArray(new CoachMarkOverlay.Step[0]));
+        });
     }
 }

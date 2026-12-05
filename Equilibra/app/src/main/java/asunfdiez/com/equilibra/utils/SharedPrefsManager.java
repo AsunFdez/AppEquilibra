@@ -124,6 +124,30 @@ public final class SharedPrefsManager {
         editor.putBoolean(Constants.PREF_PROFILE_GUIDE_OFFERED, offered).apply();
     }
 
+    public boolean wasAnalysisGuideOffered() {
+        return sharedPreferences.getBoolean(Constants.PREF_ANALYSIS_GUIDE_OFFERED, false);
+    }
+
+    public void setAnalysisGuideOffered(boolean offered) {
+        editor.putBoolean(Constants.PREF_ANALYSIS_GUIDE_OFFERED, offered).apply();
+    }
+
+    public boolean wereAchievementsGuideOffered() {
+        return sharedPreferences.getBoolean(Constants.PREF_ACHIEVEMENTS_GUIDE_OFFERED, false);
+    }
+
+    public void setAchievementsGuideOffered(boolean offered) {
+        editor.putBoolean(Constants.PREF_ACHIEVEMENTS_GUIDE_OFFERED, offered).apply();
+    }
+
+    public boolean wasSettingsGuideOffered() {
+        return sharedPreferences.getBoolean(Constants.PREF_SETTINGS_GUIDE_OFFERED, false);
+    }
+
+    public void setSettingsGuideOffered(boolean offered) {
+        editor.putBoolean(Constants.PREF_SETTINGS_GUIDE_OFFERED, offered).apply();
+    }
+
     // ==================== INTERVENCIONES ====================
 
     /**

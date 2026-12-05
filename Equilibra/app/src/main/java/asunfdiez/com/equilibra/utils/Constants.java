@@ -31,6 +31,9 @@ public final class Constants {
     public static final String PREF_EXPENSE_GUIDE_OFFERED = "expense_guide_offered";
     public static final String PREF_BUDGET_GUIDE_OFFERED = "budget_guide_offered";
     public static final String PREF_PROFILE_GUIDE_OFFERED = "profile_guide_offered";
+    public static final String PREF_ANALYSIS_GUIDE_OFFERED = "analysis_guide_offered";
+    public static final String PREF_ACHIEVEMENTS_GUIDE_OFFERED = "achievements_guide_offered";
+    public static final String PREF_SETTINGS_GUIDE_OFFERED = "settings_guide_offered";
 
     // Claves relacionadas con el proceso de Onboarding
     public static final String KEY_ONBOARDING_COMPLETE = "onboardingComplete";

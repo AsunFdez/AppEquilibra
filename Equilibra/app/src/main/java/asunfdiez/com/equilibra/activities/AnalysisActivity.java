@@ -9,15 +9,19 @@ import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.highlight.Highlight;
@@ -31,8 +35,10 @@ import asunfdiez.com.equilibra.models.CategoryAnalysis;
 import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.utils.BottomNavigationHandler;
+import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
 import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.utils.ExpenseListDialog;
+import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 import asunfdiez.com.equilibra.viewmodels.AnalysisViewModel;
 
 /**
@@ -53,6 +59,9 @@ public class AnalysisActivity extends AppCompatActivity implements BottomNavigat
     private final NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(new Locale("es", "ES"));
 
     private final Handler handler = new Handler();
+    private AlertDialog analysisGuideOfferDialog;
+    private boolean analysisGuidePromptScheduled;
+    private final Runnable analysisGuideOfferRunnable = this::offerAnalysisGuideIfNeeded;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,6 +81,7 @@ public class AnalysisActivity extends AppCompatActivity implements BottomNavigat
 
     private void setupUI() {
         binding.btnBack.setOnClickListener(v -> finish());
+        binding.btnGuide.setOnClickListener(v -> openAnalysisGuide());
 
         binding.btnComparativeAnalysis.setOnClickListener(v -> {
             Intent intent = new Intent(this, ComparativeAnalysisActivity.class);
@@ -194,6 +204,85 @@ public class AnalysisActivity extends AppCompatActivity implements BottomNavigat
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        scheduleAnalysisGuideOffer();
+    }
+
+    private void scheduleAnalysisGuideOffer() {
+        SharedPrefsManager prefsManager = SharedPrefsManager.getInstance(this);
+        if (analysisGuidePromptScheduled || prefsManager.wasAnalysisGuideOffered()) {
+            return;
+        }
+        analysisGuidePromptScheduled = true;
+        handler.postDelayed(analysisGuideOfferRunnable, 700);
+    }
+
+    private void offerAnalysisGuideIfNeeded() {
+        analysisGuidePromptScheduled = false;
+        if (isFinishing() || isDestroyed()
+                || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+            return;
+        }
+
+        SharedPrefsManager prefsManager = SharedPrefsManager.getInstance(this);
+        if (prefsManager.wasAnalysisGuideOffered()) {
+            return;
+        }
+
+        analysisGuideOfferDialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.analysis_guide_offer_title)
+                .setMessage(R.string.analysis_guide_offer_message)
+                .setNegativeButton(R.string.tour_later, null)
+                .setPositiveButton(R.string.tour_start, (dialog, which) -> showAnalysisGuide())
+                .setOnDismissListener(dialog -> {
+                    if (!isChangingConfigurations()) {
+                        prefsManager.setAnalysisGuideOffered(true);
+                    }
+                })
+                .create();
+        analysisGuideOfferDialog.show();
+    }
+
+    private void openAnalysisGuide() {
+        handler.removeCallbacks(analysisGuideOfferRunnable);
+        analysisGuidePromptScheduled = false;
+        SharedPrefsManager.getInstance(this).setAnalysisGuideOffered(true);
+        showAnalysisGuide();
+    }
+
+    private void showAnalysisGuide() {
+        if (binding == null || isFinishing() || isDestroyed()) {
+            return;
+        }
+        CoachMarkOverlay.show(this, binding.contentScroll,
+                new CoachMarkOverlay.Step(
+                        binding.togglePeriod,
+                        R.string.analysis_guide_period_title,
+                        R.string.analysis_guide_period_description),
+                new CoachMarkOverlay.Step(
+                        binding.periodSelector,
+                        R.string.analysis_guide_range_title,
+                        R.string.analysis_guide_range_description),
+                new CoachMarkOverlay.Step(
+                        binding.summaryCards,
+                        R.string.analysis_guide_summary_title,
+                        R.string.analysis_guide_summary_description),
+                new CoachMarkOverlay.Step(
+                        binding.cardPieChart.getRoot(),
+                        R.string.analysis_guide_categories_title,
+                        R.string.analysis_guide_categories_description),
+                new CoachMarkOverlay.Step(
+                        binding.cardBarChart.getRoot(),
+                        R.string.analysis_guide_trend_title,
+                        R.string.analysis_guide_trend_description),
+                new CoachMarkOverlay.Step(
+                        binding.btnComparativeAnalysis,
+                        R.string.analysis_guide_compare_title,
+                        R.string.analysis_guide_compare_description));
+    }
+
+    @Override
     public void onHomeClick() {
         navigateTo(MainActivity.class);
     }
@@ -224,5 +313,15 @@ public class AnalysisActivity extends AppCompatActivity implements BottomNavigat
         startActivity(intent);
         AnimationHelper.transitionFade(this);
         finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        if (analysisGuideOfferDialog != null && analysisGuideOfferDialog.isShowing()) {
+            analysisGuideOfferDialog.dismiss();
+        }
+        super.onDestroy();
+        binding = null;
     }
 }

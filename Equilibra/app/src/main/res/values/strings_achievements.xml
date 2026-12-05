@@ -3,6 +3,20 @@
 
     <!-- Achievements -->
     <string name="achievements_title">Logros y Progreso</string>
+    <string name="achievements_guide_offer_title">¿Quieres conocer tus logros?</string>
+    <string name="achievements_guide_offer_message">Te mostramos cómo consultar tu progreso, filtrar logros y revisar tus puntos.</string>
+    <string name="achievements_guide_points_title">Tus puntos totales</string>
+    <string name="achievements_guide_points_description">Aquí ves los puntos que has acumulado al completar actividades.</string>
+    <string name="achievements_guide_level_title">Tu nivel</string>
+    <string name="achievements_guide_level_description">Tu nivel refleja tu progreso en Equilibra. Tócalo para consultar el historial de XP.</string>
+    <string name="achievements_guide_progress_title">Progreso de logros</string>
+    <string name="achievements_guide_progress_description">La barra resume cuántos logros has desbloqueado.</string>
+    <string name="achievements_guide_filters_title">Filtra los logros</string>
+    <string name="achievements_guide_filters_description">Muestra todos los logros, solo los desbloqueados o los que aún están pendientes.</string>
+    <string name="achievements_guide_list_title">Explora tus logros</string>
+    <string name="achievements_guide_list_description">Toca una tarjeta para ver los detalles y los requisitos de cada logro.</string>
+    <string name="achievements_guide_refresh_title">Actualizar logros</string>
+    <string name="achievements_guide_refresh_description">Pulsa este botón para volver a comprobar si has desbloqueado algún logro.</string>
     <string name="achievements_your_level">Tu nivel</string>
     <string name="achievements_total_points">Puntos totales</string>
     <string name="achievements_unlocked">desbloqueados</string>
