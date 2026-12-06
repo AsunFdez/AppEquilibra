@@ -24,6 +24,16 @@
     <string name="day_sat">Sáb</string>
     <string name="day_sun">Dom</string>
 
+    <!-- Días de la semana sin abreviar-->
+    <string name="day_mon_l">Lunes</string>
+    <string name="day_tue_l">Martes</string>
+    <string name="day_wed_l">Miércoles</string>
+    <string name="day_thu_l">Jueves</string>
+    <string name="day_fri_l">Viernes</string>
+    <string name="day_sat_l">Sábado</string>
+    <string name="day_sun_l">Domingo</string>
+
+
     <!-- Meses (Abreviados para el gráfico) -->
     <string name="month_jan">Ene</string>
     <string name="month_feb">Feb</string>
@@ -37,6 +47,20 @@
     <string name="month_oct">Oct</string>
     <string name="month_nov">Nov</string>
     <string name="month_dec">Dic</string>
+
+    <!-- Meses sin abreviar-->
+    <string name="month_jan_l">Enero</string>
+    <string name="month_feb_l">Febrero</string>
+    <string name="month_mar_l">Marzo</string>
+    <string name="month_apr_l">Abril</string>
+    <string name="month_may_l">Mayo</string>
+    <string name="month_jun_l">Junio</string>
+    <string name="month_jul_l">Julio</string>
+    <string name="month_aug_l">Agosto</string>
+    <string name="month_sep_l">Septiembre</string>
+    <string name="month_oct_l">Octubre</string>
+    <string name="month_nov_l">Noviembre</string>
+    <string name="month_dec_l">Diciembre</string>
 
     <string name="excellent_savings">Excelente: ¡Estás ahorrando muy bien!</string>
     <string name="good_savings">Bueno: Mantén este ritmo de ahorro</string>

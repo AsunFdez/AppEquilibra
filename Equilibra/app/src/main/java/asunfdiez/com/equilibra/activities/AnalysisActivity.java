@@ -8,24 +8,23 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.databinding.DataBindingUtil;
-import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
-
-import java.text.NumberFormat;
-import java.util.List;
-import java.util.Locale;
-
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.highlight.Highlight;
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.text.NumberFormat;
+import java.util.List;
+import java.util.Locale;
 
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.databinding.ActivityAnalysisBinding;
@@ -157,7 +156,7 @@ public class AnalysisActivity extends AppCompatActivity implements BottomNavigat
             @Override
             public void onValueSelected(Entry entry, Highlight highlight) {
                 int index = Math.round(highlight.getX());
-                String label = viewModel.getBarPeriodLabel(index);
+                String label = viewModel.getUnabbreviatedBarPeriodLabel(index);
                 showExpenses(
                         viewModel.loadExpensesForBarIndex(index),
                         getString(R.string.expenses_period_dialog_title, label));

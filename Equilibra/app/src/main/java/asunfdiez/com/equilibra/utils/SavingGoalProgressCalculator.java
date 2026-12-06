@@ -11,7 +11,9 @@ public final class SavingGoalProgressCalculator {
     }
 
     /**
-     * Usa ingresos registrados; si no existen, prorratea el presupuesto mensual y resta los gastos.
+     * Usa ingresos registrados y si no existen, el presupuesto mensual
+     * El total de ingresos, se considera mensual y se prorratea.
+     * Se restan los gastos hasta la fecha.
      */
     public static double calculate(
             double recordedIncome,
@@ -19,9 +21,17 @@ public final class SavingGoalProgressCalculator {
             double monthlyBudget,
             long createdAt,
             long calculatedAt) {
+
+        if (recordedIncome <=0 && monthlyBudget <=0 ) {
+            return 0;
+        }
+
         double income = recordedIncome;
-        if (income <= 0 && monthlyBudget > 0 && calculatedAt > createdAt) {
-            income = monthlyBudget * (calculatedAt - createdAt) / AVERAGE_MONTH_MILLIS;
+        if (income <= 0 && monthlyBudget > 0 ) {
+            income = monthlyBudget;
+        }
+        if (calculatedAt > createdAt) {
+            income = income * (calculatedAt - createdAt) / AVERAGE_MONTH_MILLIS;
         }
 
         double savings = Math.max(0, income - Math.max(0, expenses));

@@ -58,7 +58,7 @@
     <string name="confirm_expense_description">Revisa antes de continuar</string>
     <string name="expenses_list_dialog_title">Gastos de %1$s</string>
     <string name="expenses_for_selection_title">Gastos de %1$s</string>
-    <string name="expenses_period_dialog_title">Gastos del %1$s</string>
+    <string name="expenses_period_dialog_title">Gastos en %1$s</string>
     <string name="no_expenses_for_selection">No hay gastos para mostrar en este periodo.</string>
     <string name="expense_without_description">Sin descripción</string>
     <string name="uncategorized">Sin categoría</string>

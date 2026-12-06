@@ -256,6 +256,16 @@ public class AnalysisViewModel extends AndroidViewModel {
                 : "";
     }
 
+    public String getUnabbreviatedBarPeriodLabel(int index) {
+        Boolean isWeeklyVal = isWeekly.getValue();
+        boolean weekly = isWeeklyVal != null && isWeeklyVal;
+        if (weekly) {
+            return asunfdiez.com.equilibra.utils.ExpenseListDialog.getUnabbreviatedDayLabel(getApplication(), index);
+        } else {
+            return asunfdiez.com.equilibra.utils.ExpenseListDialog.getUnabbreviatedMonthLabel(getApplication(), index);
+        }
+    }
+
 
     public void setPeriod(boolean weekly) {
         if (this.isWeekly.getValue() != null && this.isWeekly.getValue() != weekly) {

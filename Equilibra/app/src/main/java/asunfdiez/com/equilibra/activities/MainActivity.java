@@ -8,8 +8,6 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
-import java.util.List;
-
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import androidx.core.widget.NestedScrollView;
@@ -25,14 +23,16 @@ import com.github.mikephil.charting.highlight.Highlight;
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.List;
+
 import asunfdiez.com.equilibra.BR;
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.controllers.BudgetController;
 import asunfdiez.com.equilibra.controllers.WellbeingController;
 import asunfdiez.com.equilibra.databinding.ActivityMainBinding;
 import asunfdiez.com.equilibra.databinding.BottomNavigationBinding;
-import asunfdiez.com.equilibra.models.Advice;
 import asunfdiez.com.equilibra.models.Achievement;
+import asunfdiez.com.equilibra.models.Advice;
 import asunfdiez.com.equilibra.models.CategoryAnalysis;
 import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 import asunfdiez.com.equilibra.models.UserProfile;
@@ -40,8 +40,8 @@ import asunfdiez.com.equilibra.repositories.AchievementRepository;
 import asunfdiez.com.equilibra.utils.AchievementUnlockHelper;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.utils.BottomNavigationHandler;
-import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
+import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.utils.ExpenseListDialog;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 import asunfdiez.com.equilibra.viewmodels.AdviceViewModel;
@@ -144,10 +144,7 @@ public class MainActivity extends AppCompatActivity implements BottomNavigationH
                     @Override
                     public void onValueSelected(Entry entry, Highlight highlight) {
                         int index = Math.round(highlight.getX());
-                        String[] labels = viewModel.getMonthlyChartLabels().getValue();
-                        String label = labels != null && index >= 0 && index < labels.length
-                                ? labels[index]
-                                : "";
+                        String label = ExpenseListDialog.getUnabbreviatedMonthLabel(MainActivity.this, index);
                         showExpenses(
                                 viewModel.loadExpensesForMonthIndex(index),
                                 getString(R.string.expenses_period_dialog_title, label));

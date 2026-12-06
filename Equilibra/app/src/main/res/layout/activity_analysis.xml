@@ -198,7 +198,7 @@
                         app:hasData="@{viewModel.barChartData}"
                         app:chartData="@{viewModel.chartValues}"
                         app:labels="@{viewModel.chartLabels}"
-                        app:showValues="@{true}" />
+                        app:showValues="@{false}" />
 
                     <!-- Botón Análisis Comparativo -->
                     <com.google.android.material.button.MaterialButton
