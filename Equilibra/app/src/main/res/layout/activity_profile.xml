@@ -242,6 +242,7 @@
                             android:textColor="@color/text_primary"
                             android:hint="@string/profile_monthly_income"
                             android:inputType="numberDecimal"
+                            android:digits="0123456789.,"
                             android:focusable="@{viewModel.editMode}"
                             android:focusableInTouchMode="@{viewModel.editMode}"
                             android:clickable="@{viewModel.editMode}"

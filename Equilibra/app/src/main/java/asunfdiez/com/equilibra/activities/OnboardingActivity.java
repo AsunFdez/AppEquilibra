@@ -1,11 +1,14 @@
 package asunfdiez.com.equilibra.activities;
 
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.LinearLayout;
 
 import androidx.activity.OnBackPressedCallback;
@@ -32,6 +35,7 @@ import asunfdiez.com.equilibra.models.UserProfile;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.utils.DatePickerHelper;
+import asunfdiez.com.equilibra.utils.DecimalSeparatorWatcher;
 import asunfdiez.com.equilibra.utils.InputValidator;
 import asunfdiez.com.equilibra.utils.SavingGoalValidator;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
@@ -319,6 +323,7 @@ public class OnboardingActivity extends AppCompatActivity {
         binding.dateInput.setOnClickListener(v ->
                 new DatePickerHelper(this).showDatePicker(binding.dateInput, calendar));
 
+        DecimalSeparatorWatcher.applyTo(binding.amountInput);
         SavingGoalValidator validator = new SavingGoalValidator(
                 binding.goalInput, binding.amountInput, binding.submitButton, handler);
         validator.setupValidation();
@@ -404,6 +409,25 @@ public class OnboardingActivity extends AppCompatActivity {
         AnimationHelper.transitionFade(this);
     }
 
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+            View v = getCurrentFocus();
+            if (v instanceof android.widget.EditText) {
+                Rect outRect = new Rect();
+                v.getGlobalVisibleRect(outRect);
+                if (!outRect.contains((int) ev.getRawX(), (int) ev.getRawY())) {
+                    v.clearFocus();
+                    InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                    if (imm != null) {
+                        imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
+                    }
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev);
+    }
 
     @Override
     protected void onDestroy() {

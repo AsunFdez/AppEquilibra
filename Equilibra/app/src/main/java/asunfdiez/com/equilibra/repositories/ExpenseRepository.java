@@ -155,6 +155,10 @@ public class ExpenseRepository {
         return expenseDao.getTotalExpenseCount();
     }
 
+    public List<Expense> getRecentExpenses(int limit) {
+        return expenseDao.getRecentExpenses(limit);
+    }
+
     /**
      * Obtiene un gasto por su ID
      * @param id ID del gasto

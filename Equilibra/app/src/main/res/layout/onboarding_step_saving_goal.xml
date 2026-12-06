@@ -98,6 +98,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="numberDecimal"
+                    android:digits="0123456789.,"
                     android:text='@{String.valueOf(viewModel.savingGoal.targetAmount)}'
                     android:padding="16dp"
                     android:textSize="18sp"

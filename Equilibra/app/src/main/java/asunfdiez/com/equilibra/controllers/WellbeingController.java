@@ -45,6 +45,15 @@ public class WellbeingController {
             return false;
         }
 
+        // Si el último movimiento registrado es un ingreso, no mostrar intervención
+        java.util.List<asunfdiez.com.equilibra.models.Expense> recent = expenseRepository.getRecentExpenses(1);
+        if (recent != null && !recent.isEmpty()) {
+            asunfdiez.com.equilibra.models.Expense last = recent.get(0);
+            if (last != null && Constants.TYPE_INCOME.equals(last.getType())) {
+                return false;
+            }
+        }
+
         // Verificar si los gastos son altos
         return areExpensesHigh();
     }

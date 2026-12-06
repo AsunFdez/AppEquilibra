@@ -7,6 +7,10 @@ import android.os.Looper;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
+import android.view.MotionEvent;
+import android.graphics.Rect;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -41,6 +45,7 @@ import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
 import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.utils.DatePickerHelper;
+import asunfdiez.com.equilibra.utils.DecimalSeparatorWatcher;
 import asunfdiez.com.equilibra.utils.InputValidator;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 import asunfdiez.com.equilibra.utils.TermsAcceptanceHelper;
@@ -95,6 +100,7 @@ public class ProfileActivity extends AppCompatActivity {
         setupObservers();
         setupListeners();
         setupBackNavigation();
+        DecimalSeparatorWatcher.applyTo(binding.etMonthlyIncome);
         AnimationHelper.fadeIn(binding.layoutProfile);
     }
 
@@ -207,6 +213,7 @@ public class ProfileActivity extends AppCompatActivity {
         TextInputEditText nameInput = dialogBinding.goalInput;
         TextInputEditText amountInput = dialogBinding.amountInput;
         TextInputEditText deadlineInput = dialogBinding.deadlineInput;
+        DecimalSeparatorWatcher.applyTo(amountInput);
 
         if (existingGoal != null) {
             nameInput.setText(existingGoal.getName());
@@ -455,6 +462,25 @@ public class ProfileActivity extends AppCompatActivity {
 
         CoachMarkOverlay.show(this, binding.contentScroll,
                 steps.toArray(new CoachMarkOverlay.Step[0]));
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+            View v = getCurrentFocus();
+            if (v instanceof android.widget.EditText) {
+                Rect outRect = new Rect();
+                v.getGlobalVisibleRect(outRect);
+                if (!outRect.contains((int) ev.getRawX(), (int) ev.getRawY())) {
+                    v.clearFocus();
+                    InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                    if (imm != null) {
+                        imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
+                    }
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev);
     }
 
     @Override

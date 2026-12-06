@@ -8,6 +8,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.view.Window;
+import android.view.MotionEvent;
+import android.graphics.Rect;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Toast;
 
@@ -36,6 +38,7 @@ import asunfdiez.com.equilibra.models.SmartReminder;
 import asunfdiez.com.equilibra.utils.AchievementUnlockHelper;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
+import asunfdiez.com.equilibra.utils.DecimalSeparatorWatcher;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 import asunfdiez.com.equilibra.utils.DatePickerHelper;
 import asunfdiez.com.equilibra.viewmodels.AddExpenseViewModel;
@@ -97,6 +100,7 @@ public class AddExpenseActivity extends AppCompatActivity {
         setupListeners();
         setupObservers();
         applyAnimations();
+        DecimalSeparatorWatcher.applyTo(binding.etAmount);
 
         // Cargar gasto si se pasa un ID (Modo Edición)
         long expenseId = getIntent().getLongExtra("expense_id", -1);
@@ -246,6 +250,14 @@ public class AddExpenseActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(android.text.Editable s) {}
+        });
+
+        binding.etDescription.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus) {
+                binding.contentScroll.post(() ->
+                        binding.contentScroll.smoothScrollTo(0, binding.etDescription.getBottom() + 100)
+                );
+            }
         });
 
         // Asegurar que el teclado numérico se muestra al hacer focus en el importe
@@ -676,6 +688,25 @@ public class AddExpenseActivity extends AppCompatActivity {
         });
 
         housingExpenseDialog.show();
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+            View v = getCurrentFocus();
+            if (v instanceof android.widget.EditText) {
+                Rect outRect = new Rect();
+                v.getGlobalVisibleRect(outRect);
+                if (!outRect.contains((int) ev.getRawX(), (int) ev.getRawY())) {
+                    v.clearFocus();
+                    InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                    if (imm != null) {
+                        imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
+                    }
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev);
     }
 
     @Override

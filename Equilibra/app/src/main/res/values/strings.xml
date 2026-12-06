@@ -62,6 +62,7 @@
     <string name="next_goal_title">Próximo objetivo:</string>
     <string name="next_goal_1">Establece tu presupuesto</string>
     <string name="my_expenses_tile">Mis Gastos</string>
+    <string name="my_registers">Ingresos y Gastos"</string>
     <string name="my_expenses_text">Ver, editar o eliminar</string>
     <string name="total_amount_expenses">Total gastado</string>
     <string name="registers_count">%1$d registros</string>

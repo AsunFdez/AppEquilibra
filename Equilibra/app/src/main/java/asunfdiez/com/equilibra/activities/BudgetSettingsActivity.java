@@ -7,9 +7,12 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.AnimationUtils;
+import android.view.inputmethod.InputMethodManager;
+import android.graphics.Rect;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 
@@ -31,6 +34,7 @@ import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.utils.AchievementUnlockHelper;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
+import asunfdiez.com.equilibra.utils.DecimalSeparatorWatcher;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 import asunfdiez.com.equilibra.viewmodels.BudgetSettingsViewModel;
 import asunfdiez.com.equilibra.viewmodels.GamificationViewModel;
@@ -123,6 +127,7 @@ public class BudgetSettingsActivity extends AppCompatActivity {
      * Configura los TextWatchers para actualizar en tiempo real
      */
     private void setupTextWatchers() {
+        DecimalSeparatorWatcher.applyTo(binding.etMonthlyBudget);
         // TextWatcher para presupuesto mensual
         binding.etMonthlyBudget.addTextChangedListener(new TextWatcher() {
             @Override
@@ -404,6 +409,25 @@ public class BudgetSettingsActivity extends AppCompatActivity {
                         binding.cardBudgetActivate,
                         R.string.budget_guide_enable_title,
                         R.string.budget_guide_enable_description));
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+            View v = getCurrentFocus();
+            if (v instanceof android.widget.EditText) {
+                Rect outRect = new Rect();
+                v.getGlobalVisibleRect(outRect);
+                if (!outRect.contains((int) ev.getRawX(), (int) ev.getRawY())) {
+                    v.clearFocus();
+                    InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                    if (imm != null) {
+                        imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
+                    }
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev);
     }
 
     @Override

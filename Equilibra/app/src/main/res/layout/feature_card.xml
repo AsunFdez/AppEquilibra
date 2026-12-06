@@ -58,7 +58,7 @@
                         android:id="@+id/cardTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        tools:text="@string/my_expenses_tile"
+                        tools:text="@string/my_registers"
                         android:textColor="@color/gray_800"
                         android:textSize="16sp"
                         android:textStyle="bold" />

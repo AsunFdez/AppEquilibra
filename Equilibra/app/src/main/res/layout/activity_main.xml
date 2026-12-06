@@ -96,7 +96,7 @@
                     app:cardBackgroundColor="@color/background_accent_light"
                     app:cardIcon="@drawable/ic_fea_receipt_euro"
                     app:cardIconCircle="@drawable/circle_accent"
-                    app:cardTitle="@string/my_expenses_tile"
+                    app:cardTitle="@string/my_registers"
                     app:cardDescription="@string/my_expenses_text"
                     app:cardRightIconTint="@color/accent"
                     app:showRightIcon="true" />

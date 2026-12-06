@@ -122,27 +122,36 @@ public class StreakRepository {
             boolean hasExpenses,
             boolean withinBudget) {
         Streak[] updatedStreak = new Streak[1];
-        String periodStartDate = Streak.getPeriodStartDate(activityDate);
-        String currentPeriodStartDate = Streak.getPeriodStartDate(LocalDate.now());
         database.runInTransaction(() -> {
-            streakDAO.archiveExpiredPeriods(userId, currentPeriodStartDate);
-            Streak streak = streakDAO.getStreakByTypeAndPeriodSync(
-                    userId, Streak.TYPE_BUDGET, periodStartDate);
-            if (streak == null) {
-                streak = createStreak(userId, Streak.TYPE_BUDGET, periodStartDate,
-                        currentPeriodStartDate.equals(periodStartDate));
-            }
-
-            if (!hasExpenses || withinBudget) {
-                streak.recordQualifyingBudgetDay(activityDate);
-            } else {
-                streak.breakBudgetSequence();
-            }
-            streak.setActive(currentPeriodStartDate.equals(periodStartDate));
-            persistStreak(streak);
-            updatedStreak[0] = streak;
+            updatedStreak[0] = recordBudgetResultInternal(userId, activityDate, hasExpenses, withinBudget);
         });
         return updatedStreak[0];
+    }
+
+    private Streak recordBudgetResultInternal(
+            long userId,
+            @NonNull LocalDate activityDate,
+            boolean hasExpenses,
+            boolean withinBudget) {
+        String periodStartDate = Streak.getPeriodStartDate(activityDate);
+        String currentPeriodStartDate = Streak.getPeriodStartDate(LocalDate.now());
+
+        streakDAO.archiveExpiredPeriods(userId, currentPeriodStartDate);
+        Streak streak = streakDAO.getStreakByTypeAndPeriodSync(
+                userId, Streak.TYPE_BUDGET, periodStartDate);
+        if (streak == null) {
+            streak = createStreak(userId, Streak.TYPE_BUDGET, periodStartDate,
+                    currentPeriodStartDate.equals(periodStartDate));
+        }
+
+        if (!hasExpenses || withinBudget) {
+            streak.recordQualifyingBudgetDay(activityDate);
+        } else {
+            streak.breakBudgetSequence();
+        }
+        streak.setActive(currentPeriodStartDate.equals(periodStartDate));
+        persistStreak(streak);
+        return streak;
     }
 
     /**
@@ -183,7 +192,7 @@ public class StreakRepository {
                 }
 
                 boolean withinBudget = (dayTotal <= budget.getDailyBudget());
-                recordBudgetResult(userId, cursor, hasExpenses, withinBudget);
+                recordBudgetResultInternal(userId, cursor, hasExpenses, withinBudget);
 
                 cursor = cursor.plusDays(1);
             }
