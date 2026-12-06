@@ -1,7 +1,6 @@
 package asunfdiez.com.equilibra.repositories;
 
 import android.content.Context;
-import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -22,8 +21,6 @@ import asunfdiez.com.equilibra.models.Achievement;
  * las operaciones de escritura en hilos secundarios mediante un ExecutorService.</p>
  */
 public class AchievementRepository {
-
-    private static final String TAG = "AchievementRepository";
 
     // DAO para acceso a la tabla de logros
     private final AchievementDao achievementDao;
@@ -58,15 +55,6 @@ public class AchievementRepository {
         this.unlockedCount = achievementDao.getUnlockedCount();
         this.totalAchievements = achievementDao.getTotalAchievements();
         this.maxPossiblePoints = achievementDao.getMaxPossiblePoints();
-
-        executorService.execute(() -> {
-            int count = achievementDao.getAchievementCountSync();
-            if (count == 0) {
-                Log.d(TAG, "Base de datos de logros vacía. Insertando iniciales...");
-                AppDatabase.insertInitialAchievements();
-            }
-        });
-
     }
 
     /**

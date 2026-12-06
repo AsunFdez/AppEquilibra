@@ -23,9 +23,7 @@
         app:cardCornerRadius="16dp"
         app:cardElevation="4dp"
         android:layout_marginBottom="16dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:foreground="?attr/selectableItemBackground"
+        android:backgroundTint="@android:color/white"
         android:visibility="@{savingGoal != null ? android.view.View.VISIBLE : android.view.View.GONE}">
 
         <LinearLayout
@@ -67,14 +65,7 @@
                         android:textStyle="bold"
                         android:textColor="@color/text_primary" />
 
-                    <TextView
-                        android:id="@+id/tvGoalAmount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text='@{String.format("%.0f€ de %.0f€", savingGoal.currentAmount, savingGoal.targetAmount)}'
-                        android:textSize="12sp"
-                        android:textColor="@color/text_secondary"
-                        android:layout_marginTop="4dp" />
+
 
                 </LinearLayout>
 
@@ -98,6 +89,17 @@
                 android:max="100"
                 android:progress="@{goalProgress}"
                 android:progressDrawable="@drawable/custom_progress_bar" />
+
+            <TextView
+                android:id="@+id/tvGoalAmount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:text='@{String.format("%.0f€ de %.0f€", savingGoal.currentAmount, savingGoal.targetAmount)}'
+                android:textColor="@color/gray_800"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginTop="6dp"/>
 
         </LinearLayout>
 

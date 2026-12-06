@@ -330,7 +330,7 @@
                         android:id="@+id/goalCard"
                         app:savingGoal="@{viewModel.activeSavingGoal}"
                         app:goalProgress="@{viewModel.goalProgress}"
-                        android:visibility="@{!viewModel.savingGoalLoaded ? View.GONE : View.VISIBLE}"/>
+                        android:visibility="@{!viewModel.savingGoalLoaded ? View.GONE : View.VISIBLE}" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSavingGoal"

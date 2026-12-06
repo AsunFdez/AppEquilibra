@@ -56,7 +56,7 @@ El proyecto usa Room para la capa local. El componente principal es:
 
 La capa de repositorios centraliza el acceso a datos y, en el caso de los gastos, también dispara la sincronización con la nube tras cambios.
 
-Las consultas y escrituras de Room no se permiten en el hilo principal. La inicialización de los datos predeterminados se realiza en segundo plano y de forma transaccional; las llamadas síncronas a DAO se reservan para workers, ejecutores o tareas de importación/exportación que ya se ejecutan fuera del hilo de UI.
+Las consultas y escrituras de Room no se permiten en el hilo principal. La inicialización de los datos predeterminados, incluidos los logros, se centraliza en `AppDatabase` y se realiza en segundo plano y de forma transaccional para evitar siembras concurrentes desde los repositorios. Las llamadas síncronas a DAO se reservan para workers, ejecutores o tareas de importación/exportación que ya se ejecutan fuera del hilo de UI.
 
 ---
 

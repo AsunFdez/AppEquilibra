@@ -255,7 +255,7 @@ public class AddExpenseActivity extends AppCompatActivity {
         binding.etDescription.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
                 binding.contentScroll.post(() ->
-                        binding.contentScroll.smoothScrollTo(0, binding.etDescription.getBottom() + 100)
+                        binding.contentScroll.smoothScrollTo(0, binding.etDescription.getBottom())
                 );
             }
         });
@@ -374,6 +374,9 @@ public class AddExpenseActivity extends AppCompatActivity {
         scheduleExpenseGuideOffer();
     }
 
+    /**
+     * Programa la oferta de la guía de gastos
+     */
     private void scheduleExpenseGuideOffer() {
         if (!isExpenseGuideOfferNeeded()) {
             return;
@@ -385,11 +388,18 @@ public class AddExpenseActivity extends AppCompatActivity {
         handler.postDelayed(expenseGuideOfferRunnable, 700);
     }
 
+    /**
+     * Determina si es necesario ofrecer la guía de gastos al usuario.
+     * @return true si el usuario no ha visto la guía y está creando un nuevo gasto, false en caso contrario.
+     */
     private boolean isExpenseGuideOfferNeeded() {
         return getIntent().getLongExtra("expense_id", -1) == -1
                 && !SharedPrefsManager.getInstance(this).wasExpenseGuideOffered();
     }
 
+    /**
+     * Ofrece la guía de gastos si es necesario.
+     */
     private void offerExpenseGuideIfNeeded() {
         expenseGuidePromptScheduled = false;
         if (isFinishing() || isDestroyed()
@@ -414,6 +424,9 @@ public class AddExpenseActivity extends AppCompatActivity {
         expenseGuideOfferDialog.show();
     }
 
+    /**
+     * Abre la guía de gastos.
+     */
     private void openExpenseGuide() {
         handler.removeCallbacks(expenseGuideOfferRunnable);
         expenseGuidePromptScheduled = false;
@@ -421,6 +434,9 @@ public class AddExpenseActivity extends AppCompatActivity {
         launchExpenseGuide();
     }
 
+    /**
+     * Lanza la guía de gastos mostrando los pasos interactivos.
+     */
     private void launchExpenseGuide() {
         if (binding == null || isFinishing() || isDestroyed()) {
             return;
@@ -464,6 +480,9 @@ public class AddExpenseActivity extends AppCompatActivity {
         }, 250);
     }
 
+    /**
+     * Oculta el teclado del importe si está visible.
+     */
     private void hideExpenseKeyboard() {
         if (binding == null) {
             return;
@@ -476,6 +495,9 @@ public class AddExpenseActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Restaura el teclado del importe.
+     */
     private void restoreExpenseKeyboard() {
         if (binding == null || isFinishing() || isDestroyed()) {
             return;
@@ -485,6 +507,9 @@ public class AddExpenseActivity extends AppCompatActivity {
         binding.etAmount.postDelayed(showAmountKeyboardRunnable, 200);
     }
 
+    /**
+     * Muestra el teclado del importe.
+     */
     private void showAmountKeyboard() {
         if (binding == null || isFinishing() || isDestroyed()) {
             return;
@@ -690,6 +715,9 @@ public class AddExpenseActivity extends AppCompatActivity {
         housingExpenseDialog.show();
     }
 
+    /**
+     * Detecta toques fuera de los EditText para ocultar el teclado.
+     */
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
         if (ev.getAction() == MotionEvent.ACTION_DOWN) {

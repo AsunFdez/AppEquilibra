@@ -8,10 +8,12 @@
             type="asunfdiez.com.equilibra.viewmodels.OnboardingViewModel" />
     </data>
 
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+    <androidx.cardview.widget.CardView
+        android:layout_width="320dp"
+        android:layout_height="wrap_content"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="8dp"
+        app:cardBackgroundColor="@color/background_card">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -137,5 +139,5 @@
                 android:text="@string/calculate_plan" />
 
         </LinearLayout>
-    </ScrollView>
+    </androidx.cardview.widget.CardView>
 </layout>

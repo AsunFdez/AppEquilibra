@@ -12,7 +12,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/goalInputLayout"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        style="@style/InputField"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
@@ -25,12 +25,13 @@
             android:layout_height="wrap_content"
             android:inputType="textCapSentences"
             android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_secondary" />
+            android:textColorHint="@color/text_secondary"
+            style="@style/InputField.EditText"/>
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/amountInputLayout"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        style="@style/InputField"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
@@ -44,12 +45,13 @@
             android:inputType="numberDecimal"
             android:digits="0123456789.,"
             android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_secondary" />
+            android:textColorHint="@color/text_secondary"
+            style="@style/InputField.EditText"/>
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/deadlineInputLayout"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        style="@style/InputField"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/profile_goal_deadline_hint">
@@ -63,6 +65,7 @@
             android:focusable="true"
             android:inputType="none"
             android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_secondary" />
+            android:textColorHint="@color/text_secondary"
+            style="@style/InputField.EditText"/>
     </com.google.android.material.textfield.TextInputLayout>
 </LinearLayout>

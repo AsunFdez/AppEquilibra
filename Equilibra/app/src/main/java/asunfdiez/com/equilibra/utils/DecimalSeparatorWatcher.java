@@ -29,16 +29,25 @@ public class DecimalSeparatorWatcher implements TextWatcher {
         if (isFormatting) return;
         String text = s.toString();
         if (text.contains(",")) {
+            int selectionStart = textView instanceof EditText
+                    ? ((EditText) textView).getSelectionStart()
+                    : -1;
+            int selectionEnd = textView instanceof EditText
+                    ? ((EditText) textView).getSelectionEnd()
+                    : -1;
             isFormatting = true;
-            String newText = text.replace(',', '.');
-            if (textView instanceof EditText) {
-                EditText et = (EditText) textView;
-                et.setText(newText);
-                et.setSelection(Math.min(newText.length(), et.getSelectionEnd()));
-            } else {
-                textView.setText(newText);
+            try {
+                s.replace(0, s.length(), text.replace(',', '.'));
+                if (textView instanceof EditText && selectionStart >= 0 && selectionEnd >= 0) {
+                    EditText editText = (EditText) textView;
+                    int textLength = s.length();
+                    editText.setSelection(
+                            Math.min(selectionStart, textLength),
+                            Math.min(selectionEnd, textLength));
+                }
+            } finally {
+                isFormatting = false;
             }
-            isFormatting = false;
         }
     }
 

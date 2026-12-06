@@ -31,6 +31,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import asunfdiez.com.equilibra.controllers.BudgetController;
 import asunfdiez.com.equilibra.database.AppDatabase;
+import asunfdiez.com.equilibra.models.Achievement;
 import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.models.CategoryAnalysis;
 import asunfdiez.com.equilibra.models.Expense;
@@ -38,6 +39,7 @@ import asunfdiez.com.equilibra.models.ExpenseCategory;
 import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 import asunfdiez.com.equilibra.models.FinancialData;
 import asunfdiez.com.equilibra.models.UserProfile;
+import asunfdiez.com.equilibra.repositories.AchievementRepository;
 import asunfdiez.com.equilibra.repositories.CloudSyncRepository;
 import asunfdiez.com.equilibra.repositories.ExpenseRepository;
 import asunfdiez.com.equilibra.utils.Constants;
@@ -109,6 +111,43 @@ public class ViewModelRepositorySmokeTest {
         );
 
         assertTrue(exception.getMessage().contains("category"));
+    }
+
+    @Test
+    public void achievementRepository_exposesSeededAndLockedAchievements() throws Exception {
+        AchievementRepository repository = new AchievementRepository(context);
+        CountDownLatch allAchievementsLoaded = new CountDownLatch(1);
+        CountDownLatch lockedAchievementsLoaded = new CountDownLatch(1);
+        AtomicReference<List<Achievement>> allAchievementsRef = new AtomicReference<>();
+        AtomicReference<List<Achievement>> lockedAchievementsRef = new AtomicReference<>();
+        Observer<List<Achievement>> allObserver = achievements -> {
+            if (achievements != null && !achievements.isEmpty()) {
+                allAchievementsRef.set(achievements);
+                allAchievementsLoaded.countDown();
+            }
+        };
+        Observer<List<Achievement>> lockedObserver = achievements -> {
+            if (achievements != null && !achievements.isEmpty()) {
+                lockedAchievementsRef.set(achievements);
+                lockedAchievementsLoaded.countDown();
+            }
+        };
+
+        LiveData<List<Achievement>> allAchievements = repository.getAllAchievements();
+        LiveData<List<Achievement>> lockedAchievements = repository.getLockedAchievements();
+        allAchievements.observeForever(allObserver);
+        lockedAchievements.observeForever(lockedObserver);
+
+        try {
+            assertTrue(allAchievementsLoaded.await(5, TimeUnit.SECONDS));
+            assertTrue(lockedAchievementsLoaded.await(5, TimeUnit.SECONDS));
+            assertFalse(allAchievementsRef.get().isEmpty());
+            assertEquals(allAchievementsRef.get().size(), lockedAchievementsRef.get().size());
+        } finally {
+            allAchievements.removeObserver(allObserver);
+            lockedAchievements.removeObserver(lockedObserver);
+            repository.close();
+        }
     }
 
     @Test
