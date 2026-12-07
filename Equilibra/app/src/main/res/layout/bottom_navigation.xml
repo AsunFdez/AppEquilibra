@@ -23,6 +23,7 @@
 
         <!-- Contenedor con fondo blanco que empieza debajo del FAB -->
         <LinearLayout
+            android:id="@+id/bottomNavigationSurface"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@android:color/white"

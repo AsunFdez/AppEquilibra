@@ -21,8 +21,11 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.adapters.AchievementAdapter;
@@ -38,12 +41,8 @@ import asunfdiez.com.equilibra.utils.BottomNavigationHandler;
 import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
 import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
+import asunfdiez.com.equilibra.utils.SystemBarInsets;
 import asunfdiez.com.equilibra.viewmodels.AchievementsViewModel;
-
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
 
 /**
  * Actividad que gestiona los logros del usuario y el progreso de gamificación.
@@ -79,6 +78,7 @@ public class AchievementsActivity extends AppCompatActivity implements Achieveme
 
         // Inicializar Data Binding
         binding = DataBindingUtil.setContentView(this, R.layout.activity_achievements);
+        SystemBarInsets.apply(this, binding.getRoot(), R.id.appBarLayout);
         binding.setLifecycleOwner(this);
 
         // Inicializar ViewModel
@@ -355,7 +355,9 @@ public class AchievementsActivity extends AppCompatActivity implements Achieveme
         Intent intent = new Intent(this, activityClass);
         startActivity(intent);
         AnimationHelper.transitionFade(this);
-        finish();
+        if (activityClass != AddExpenseActivity.class) {
+            finish();
+        }
     }
 
     @Override

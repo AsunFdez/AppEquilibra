@@ -24,6 +24,7 @@ import asunfdiez.com.equilibra.models.InterventionLog;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.utils.BottomNavigationHandler;
 import asunfdiez.com.equilibra.utils.Constants;
+import asunfdiez.com.equilibra.utils.SystemBarInsets;
 import asunfdiez.com.equilibra.viewmodels.InterventionHistoryViewModel;
 
 public class InterventionHistoryActivity extends AppCompatActivity implements BottomNavigationHandler, InterventionLogAdapter.OnLogClickListener {
@@ -37,6 +38,7 @@ public class InterventionHistoryActivity extends AppCompatActivity implements Bo
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = DataBindingUtil.setContentView(this, R.layout.activity_intervention_log_history);
+        SystemBarInsets.apply(this, binding.getRoot(), R.id.headerLayout);
         viewModel = new ViewModelProvider(this).get(InterventionHistoryViewModel.class);
         binding.setViewModel(viewModel);
         binding.setLifecycleOwner(this);
@@ -142,7 +144,9 @@ public class InterventionHistoryActivity extends AppCompatActivity implements Bo
         Intent intent = new Intent(this, activityClass);
         startActivity(intent);
         AnimationHelper.transitionFade(this);
-        finish();
+        if (activityClass != AddExpenseActivity.class) {
+            finish();
+        }
     }
 
     @Override

@@ -44,6 +44,7 @@ import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.utils.CsvExportImportUtils;
 import asunfdiez.com.equilibra.utils.DatabaseBackupHelper;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
+import asunfdiez.com.equilibra.utils.SystemBarInsets;
 import asunfdiez.com.equilibra.utils.TermsAcceptanceHelper;
 import asunfdiez.com.equilibra.viewmodels.SettingsViewModel;
 
@@ -180,6 +181,7 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
 
         // Inicializar Data Binding
         binding = DataBindingUtil.setContentView(this, R.layout.activity_settings);
+        SystemBarInsets.apply(this, binding.getRoot(), R.id.appBarLayout);
         binding.setLifecycleOwner(this);
 
         // Inicializar ViewModel
@@ -539,7 +541,9 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
         Intent intent = new Intent(this, activityClass);
         startActivity(intent);
         AnimationHelper.transitionFade(this);
-        finish();
+        if (activityClass != AddExpenseActivity.class) {
+            finish();
+        }
     }
 
     @Override

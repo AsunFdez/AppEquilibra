@@ -44,6 +44,7 @@ import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
 import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.utils.ExpenseListDialog;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
+import asunfdiez.com.equilibra.utils.SystemBarInsets;
 import asunfdiez.com.equilibra.viewmodels.AdviceViewModel;
 import asunfdiez.com.equilibra.viewmodels.GamificationViewModel;
 import asunfdiez.com.equilibra.viewmodels.InterventionHistoryViewModel;
@@ -87,6 +88,7 @@ public class MainActivity extends AppCompatActivity implements BottomNavigationH
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = DataBindingUtil.setContentView(this, R.layout.activity_main);
+        SystemBarInsets.apply(this, binding.getRoot(), R.id.headerSection);
         binding.setLifecycleOwner(this);
 
         // Inicializar ViewModels

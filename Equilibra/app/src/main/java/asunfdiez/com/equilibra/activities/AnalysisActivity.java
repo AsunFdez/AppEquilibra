@@ -38,6 +38,7 @@ import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
 import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.utils.ExpenseListDialog;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
+import asunfdiez.com.equilibra.utils.SystemBarInsets;
 import asunfdiez.com.equilibra.viewmodels.AnalysisViewModel;
 
 /**
@@ -67,6 +68,7 @@ public class AnalysisActivity extends AppCompatActivity implements BottomNavigat
         super.onCreate(savedInstanceState);
         binding = ActivityAnalysisBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        SystemBarInsets.apply(this, binding.getRoot(), R.id.headerSection);
 
         viewModel = new ViewModelProvider(this).get(AnalysisViewModel.class);
         binding.setViewModel(viewModel);
@@ -311,7 +313,9 @@ public class AnalysisActivity extends AppCompatActivity implements BottomNavigat
         Intent intent = new Intent(this, activityClass);
         startActivity(intent);
         AnimationHelper.transitionFade(this);
-        finish();
+        if (activityClass != AddExpenseActivity.class) {
+            finish();
+        }
     }
 
     @Override

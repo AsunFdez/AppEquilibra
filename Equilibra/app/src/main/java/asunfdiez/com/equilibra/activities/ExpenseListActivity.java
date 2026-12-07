@@ -25,6 +25,7 @@ import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 import asunfdiez.com.equilibra.utils.AnimationHelper;
 import asunfdiez.com.equilibra.utils.BottomNavigationHandler;
 import asunfdiez.com.equilibra.utils.Constants;
+import asunfdiez.com.equilibra.utils.SystemBarInsets;
 import asunfdiez.com.equilibra.viewmodels.ExpenseListViewModel;
 
 /**
@@ -53,6 +54,7 @@ public class ExpenseListActivity extends AppCompatActivity implements ExpenseAda
         super.onCreate(savedInstanceState);
         
         binding = DataBindingUtil.setContentView(this, R.layout.activity_expense_list);
+        SystemBarInsets.apply(this, binding.getRoot(), R.id.headerLayout);
         viewModel = new ViewModelProvider(this).get(ExpenseListViewModel.class);
         
         binding.setViewModel(viewModel);
@@ -185,7 +187,9 @@ public class ExpenseListActivity extends AppCompatActivity implements ExpenseAda
         Intent intent = new Intent(this, activityClass);
         startActivity(intent);
         AnimationHelper.transitionFade(this);
-        finish();
+        if (activityClass != AddExpenseActivity.class) {
+            finish();
+        }
     }
 
     @Override
