@@ -20,35 +20,35 @@
 
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="@dimen/spacing_medium_small"
         app:cardBackgroundColor="@android:color/white"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="4dp">
+        app:cardCornerRadius="@dimen/card_corner_radius"
+        app:cardElevation="@dimen/card_elevation">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="@dimen/spacing_medium">
 
             <TextView
                 android:id="@+id/progressTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
+                android:layout_marginBottom="@dimen/spacing_medium_small"
                 android:text="@{title}"
                 android:textColor="@color/gray_800"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_size_14"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvProgressText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
+                android:layout_marginBottom="@dimen/spacing_small"
                 android:text="@{progressText}"
                 android:textColor="@color/gray_600"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_size_14" />
 
 
             <ProgressBar
@@ -56,7 +56,7 @@
                 style="@style/Widget.AppCompat.ProgressBar.Horizontal"
                 android:layout_width="match_parent"
                 android:layout_height="8dp"
-                android:layout_marginBottom="8dp"
+                android:layout_marginBottom="@dimen/spacing_small"
                 app:progressValue="@{current}"
                 app:progressGoal="@{goal}"
                 android:progressDrawable="@drawable/custom_progress_bar" />

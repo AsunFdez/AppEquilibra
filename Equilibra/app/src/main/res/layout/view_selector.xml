@@ -6,9 +6,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginBottom="16dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="4dp"
+        android:layout_marginBottom="@dimen/spacing_medium"
+        app:cardCornerRadius="@dimen/card_corner_radius"
+        app:cardElevation="@dimen/card_elevation"
         app:cardBackgroundColor="@android:color/white">
 
             <!-- Título e Icono -->
@@ -18,7 +18,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_margin="16dp">
+                android:layout_margin="@dimen/spacing_medium">
 
                 <ImageView
                     android:id="@+id/cardIcon"
@@ -32,9 +32,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textStyle="bold"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_size_16"
                     android:textColor="@color/text_primary"
-                    android:layout_marginStart="12dp" />
+                    android:layout_marginStart="@dimen/spacing_medium_small" />
 
             </LinearLayout>
 
@@ -48,34 +48,34 @@
                 android:focusable="true"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="12dp"
-                android:padding="12dp">
+                android:layout_marginStart="@dimen/spacing_medium_small"
+                android:layout_marginEnd="@dimen/spacing_medium_small"
+                android:padding="@dimen/spacing_medium_small">
 
                 <TextView
                     android:id="@+id/selectorLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/white"
-                    android:layout_margin="8dp"
-                    android:textSize="14sp"
+                    android:layout_margin="@dimen/spacing_small"
+                    android:textSize="@dimen/text_size_14"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/selectorValue"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="@dimen/spacing_small"
                     android:layout_weight="1"
                     android:textColor="@color/white"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_size_14"
                     android:textStyle="bold" />
 
                 <ImageView
                     android:id="@+id/selectorArrow"
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="@dimen/spacing_small"
                     android:src="@drawable/ic_nav_chevron_down"
                     app:tint="@color/white" />
             </LinearLayout>

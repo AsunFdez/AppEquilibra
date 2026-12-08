@@ -18,16 +18,16 @@
         android:id="@+id/achievementsPreviewCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="4dp"
+        android:layout_marginBottom="@dimen/spacing_medium"
+        app:cardCornerRadius="@dimen/card_corner_radius"
+        app:cardElevation="@dimen/card_elevation"
         app:cardBackgroundColor="@android:color/white">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="@dimen/spacing_medium_large">
 
             <!-- Header: Título y Badge -->
             <LinearLayout
@@ -35,7 +35,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="@dimen/spacing_medium">
 
                 <TextView
                     android:layout_width="0dp"
@@ -43,7 +43,7 @@
                     android:layout_weight="1"
                     android:text="@string/achievements_title"
                     android:textColor="@color/gray_800"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_size_16"
                     android:textStyle="bold" />
 
                 <!-- Badge con nivel/puntos -->
@@ -53,7 +53,7 @@
                     android:clickable="false"
                     android:text="@{gamificationViewModel.userLevel}"
                     android:textColor="@color/secondary"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_size_12"
                     app:chipBackgroundColor="@color/background_secondary"
                     app:chipIcon="@drawable/ic_ach_star"
                     app:chipIconSize="16dp"
@@ -66,11 +66,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="12dp"
+                android:padding="@dimen/spacing_medium_small"
                 android:layout_marginStart="-8dp"
                 android:layout_marginEnd="-8dp"
                 android:layout_marginTop="-4dp"
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="@dimen/spacing_medium">
 
                 <!-- Puntos Totales -->
                 <LinearLayout
@@ -78,15 +78,15 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="12dp">
+                    android:layout_marginBottom="@dimen/spacing_medium_small">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="@dimen/icon_size_standard"
+                        android:layout_height="@dimen/icon_size_standard"
                         android:src="@drawable/ic_ach_star"
                         android:contentDescription="@string/points_icon"
                         app:tint="@color/secondary"
-                        android:layout_marginEnd="8dp" />
+                        android:layout_marginEnd="@dimen/spacing_small" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -94,14 +94,14 @@
                         android:layout_weight="1"
                         android:text="@string/total_points_label"
                         android:textColor="@color/gray_700"
-                        android:textSize="13sp" />
+                        android:textSize="@dimen/text_size_13" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@{@plurals/points_format(gamificationViewModel.totalPoints ?? 0, gamificationViewModel.totalPoints ?? 0)}"
                         android:textColor="@color/secondary"
-                        android:textSize="14sp"
+                        android:textSize="@dimen/text_size_14"
                         android:textStyle="bold"
                         tools:text="350 pts" />
                 </LinearLayout>
@@ -121,7 +121,7 @@
                         android:max="100"
                         android:progress="@{gamificationViewModel.levelProgress ?? 0}"
                         android:progressDrawable="@drawable/custom_progress_bar"
-                        android:layout_marginBottom="4dp" />
+                        android:layout_marginBottom="@dimen/spacing_extra_small" />
 
                     <TextView
                         android:layout_width="match_parent"
@@ -130,7 +130,7 @@
                         android:visibility="@{((gamificationViewModel.levelProgress ?? 0) >= 100) ? View.GONE : View.VISIBLE}"
                         android:text='@{String.valueOf(gamificationViewModel.levelProgress ?? 0) + "% " + @string/to_next_level}'
                         android:textColor="@color/gray_600"
-                        android:textSize="11sp"
+                        android:textSize="@dimen/text_size_11"
                         tools:text="45% para siguiente nivel" />
                 </LinearLayout>
             </LinearLayout>
@@ -140,7 +140,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:background="@color/divider"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="@dimen/spacing_medium" />
 
             <!-- Logros Recientes (Grid pequeño 2x2) -->
             <TextView
@@ -148,9 +148,9 @@
                 android:layout_height="wrap_content"
                 android:text="@string/recent_unlocked"
                 android:textColor="@color/gray_700"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_size_13"
                 android:textStyle="bold"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="@dimen/spacing_medium_small" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvRecentAchievements"

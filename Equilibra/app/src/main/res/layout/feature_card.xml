@@ -10,9 +10,9 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="4dp"
+        android:layout_marginBottom="@dimen/spacing_medium"
+        app:cardCornerRadius="@dimen/card_corner_radius"
+        app:cardElevation="@dimen/card_elevation"
         app:cardBackgroundColor="@android:color/white">
 
         <LinearLayout
@@ -20,7 +20,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="16dp">
+            android:padding="@dimen/spacing_medium">
 
             <!-- Left Side -->
             <LinearLayout
@@ -35,7 +35,7 @@
                     android:id="@+id/cardIconCircle"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:layout_marginEnd="12dp"
+                    android:layout_marginEnd="@dimen/spacing_medium_small"
                     android:background="@drawable/circle_accent">
 
                     <ImageView
@@ -60,7 +60,7 @@
                         android:layout_height="wrap_content"
                         tools:text="@string/my_registers"
                         android:textColor="@color/gray_800"
-                        android:textSize="16sp"
+                        android:textSize="@dimen/text_size_16"
                         android:textStyle="bold" />
 
                     <TextView
@@ -69,15 +69,15 @@
                         android:layout_height="wrap_content"
                         tools:text="@string/my_expenses_text"
                         android:textColor="@color/gray_600"
-                        android:textSize="14sp" />
+                        android:textSize="@dimen/text_size_14" />
                 </LinearLayout>
             </LinearLayout>
 
             <!-- Arrow -->
             <ImageView
                 android:id="@+id/cardRightIcon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="@dimen/icon_size_standard"
+                android:layout_height="@dimen/icon_size_standard"
                 android:src="@drawable/ic_nav_chevron_right"
                 app:tint="@color/text_hint"
                 android:visibility="gone" />

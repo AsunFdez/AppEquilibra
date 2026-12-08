@@ -11,9 +11,9 @@
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="24dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="8dp">
+        android:layout_margin="@dimen/spacing_large"
+        app:cardCornerRadius="@dimen/card_corner_radius"
+        app:cardElevation="@dimen/card_elevation_high">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -27,7 +27,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:padding="20dp"
+                android:padding="@dimen/spacing_medium_large"
                 android:background="@color/accent">
 
                 <ImageView
@@ -40,10 +40,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="12dp"
+                    android:layout_marginStart="@dimen/spacing_medium_small"
                     android:text="@string/confirm_expense_title"
                     android:textColor="@android:color/white"
-                    android:textSize="18sp"
+                    android:textSize="@dimen/text_size_18"
                     android:textStyle="bold" />
 
             </LinearLayout>
@@ -53,7 +53,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="@dimen/spacing_medium_large">
 
                 <!-- Subtítulo -->
                 <TextView
@@ -61,8 +61,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/confirm_expense_description"
                     android:textColor="@color/textSecondary"
-                    android:textSize="13sp"
-                    android:layout_marginBottom="16dp" />
+                    android:textSize="@dimen/text_size_13"
+                    android:layout_marginBottom="@dimen/spacing_medium" />
 
                 <!-- Importe grande -->
                 <TextView
@@ -74,7 +74,7 @@
                     android:textSize="42sp"
                     android:textStyle="bold"
                     android:gravity="center"
-                    android:layout_marginBottom="8dp" />
+                    android:layout_marginBottom="@dimen/spacing_small" />
 
                 <!-- Categoría -->
                 <TextView
@@ -83,18 +83,18 @@
                     android:layout_height="wrap_content"
                     android:text="@{viewModel.selectedCategory.name}"
                     android:textColor="@color/textPrimary"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_size_16"
                     android:gravity="center"
-                    android:layout_marginBottom="20dp" />
+                    android:layout_marginBottom="@dimen/spacing_medium_large" />
 
                 <!-- Card con porcentaje -->
                 <androidx.cardview.widget.CardView
                     android:id="@+id/cardPercentage"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="20dp"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="2dp"
+                    android:layout_marginBottom="@dimen/spacing_medium_large"
+                    app:cardCornerRadius="@dimen/card_corner_radius_small"
+                    app:cardElevation="@dimen/card_elevation_medium"
                     app:cardBackgroundColor="@android:color/white">
 
                     <LinearLayout
@@ -102,7 +102,7 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:padding="16dp">
+                        android:padding="@dimen/spacing_medium">
 
                         <ImageView
                             android:layout_width="20dp"
@@ -115,10 +115,10 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:layout_marginStart="12dp"
+                            android:layout_marginStart="@dimen/spacing_medium_small"
                             android:text="@{@string/percentage_budget(viewModel.budgetPercentage)}"
                             android:textColor="@color/textPrimary"
-                            android:textSize="14sp" />
+                            android:textSize="@dimen/text_size_14" />
 
                     </LinearLayout>
 
@@ -143,7 +143,7 @@
                         android:id="@+id/btnConfirmExpense"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="@dimen/spacing_small"
                         android:text="@string/confirm" />
 
                 </LinearLayout>

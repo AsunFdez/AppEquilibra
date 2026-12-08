@@ -53,15 +53,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="@dimen/spacing_medium">
 
                 <!-- Card de activación -->
                 <asunfdiez.com.equilibra.views.FeatureCard
                     android:id="@+id/cardBudgetActivate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="@dimen/spacing_small"
+                    android:layout_marginTop="@dimen/spacing_medium"
                     app:cardBackgroundColor="@color/primary_lightest"
                     app:cardTitle="@string/budget_enabled"
                     app:cardDescription="@string/budget_enabled_desc"
@@ -76,16 +76,16 @@
                     android:id="@+id/cardBudgetAmounts"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="@dimen/spacing_medium"
                     app:cardBackgroundColor="@color/primary_lightest"
-                    app:cardElevation="2dp"
-                    app:cardCornerRadius="12dp">
+                    app:cardElevation="@dimen/card_elevation_medium"
+                    app:cardCornerRadius="@dimen/card_corner_radius_small">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="16dp">
+                        android:padding="@dimen/spacing_medium">
 
                         <!-- Título -->
                         <TextView
@@ -93,9 +93,9 @@
                             android:layout_height="wrap_content"
                             android:text="@string/budget_amounts"
                             android:textStyle="bold"
-                            android:textSize="16sp"
+                            android:textSize="@dimen/text_size_16"
                             android:textColor="@color/text_primary"
-                            android:layout_marginBottom="16dp" />
+                            android:layout_marginBottom="@dimen/spacing_medium" />
 
                         <!-- Presupuesto Mensual -->
                         <LinearLayout
@@ -103,7 +103,7 @@
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
-                            android:layout_marginBottom="12dp">
+                            android:layout_marginBottom="@dimen/spacing_medium_small">
 
                             <com.google.android.material.textfield.TextInputLayout
                                 android:layout_width="0dp"
@@ -133,10 +133,10 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="€"
-                                android:textSize="18sp"
+                                android:textSize="@dimen/text_size_18"
                                 android:textStyle="bold"
                                 android:textColor="@color/primary"
-                                android:layout_marginStart="8dp" />
+                                android:layout_marginStart="@dimen/spacing_small" />
 
                         </LinearLayout>
 
@@ -146,7 +146,7 @@
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
-                            android:layout_marginBottom="12dp">
+                            android:layout_marginBottom="@dimen/spacing_medium_small">
 
                             <com.google.android.material.textfield.TextInputLayout
                                 android:layout_width="0dp"
@@ -176,10 +176,10 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="€"
-                                android:textSize="18sp"
+                                android:textSize="@dimen/text_size_18"
                                 android:textStyle="bold"
                                 android:textColor="@color/secondary"
-                                android:layout_marginStart="8dp" />
+                                android:layout_marginStart="@dimen/spacing_small" />
 
                         </LinearLayout>
 
@@ -189,7 +189,7 @@
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
-                            android:layout_marginBottom="12dp">
+                            android:layout_marginBottom="@dimen/spacing_medium_small">
 
                             <com.google.android.material.textfield.TextInputLayout
                                 android:layout_width="0dp"
@@ -219,10 +219,10 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="€"
-                                android:textSize="18sp"
+                                android:textSize="@dimen/text_size_18"
                                 android:textStyle="bold"
                                 android:textColor="@color/accent"
-                                android:layout_marginStart="8dp" />
+                                android:layout_marginStart="@dimen/spacing_small" />
 
                         </LinearLayout>
 
@@ -231,7 +231,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/budget_auto_calc_info"
-                            android:textSize="12sp"
+                            android:textSize="@dimen/text_size_12"
                             android:textColor="@color/text_hint"
                             android:drawablePadding="6dp"
                             app:drawableStartCompat="@drawable/ic_info_small"
@@ -247,7 +247,7 @@
                     android:id="@+id/selectorCurrency"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="@dimen/spacing_medium"
                     app:cardBackgroundColor="@color/primary_lightest"
                     app:cardTitle="@string/currency"
                     app:cardIcon="@drawable/ic_money"
@@ -260,7 +260,7 @@
                     android:id="@+id/btnSave"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp" />
+                    android:layout_marginTop="@dimen/spacing_medium" />
 
             </LinearLayout>
 

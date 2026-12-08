@@ -23,14 +23,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?android:attr/selectableItemBackground"
-            android:paddingStart="20dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="12dp"
+            android:paddingStart="@dimen/spacing_medium_large"
+            android:paddingTop="@dimen/spacing_medium_small"
+            android:paddingEnd="@dimen/spacing_medium_large"
+            android:paddingBottom="@dimen/spacing_medium_small"
             android:text="@{text}"
             android:textColor='@{selected ? @color/primary : @color/gray_700}'
             android:textStyle='@{selected ? "bold" : "normal"}'
-            android:textSize="14sp"
+            android:textSize="@dimen/text_size_14"
             android:clickable="false"
             android:focusable="false"
             android:duplicateParentState="true" />
@@ -39,8 +39,8 @@
             android:id="@+id/divider"
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginStart="20dp"
-            android:layout_marginEnd="20dp"
+            android:layout_marginStart="@dimen/spacing_medium_large"
+            android:layout_marginEnd="@dimen/spacing_medium_large"
             android:background="@color/gray_200" />
 
     </LinearLayout>

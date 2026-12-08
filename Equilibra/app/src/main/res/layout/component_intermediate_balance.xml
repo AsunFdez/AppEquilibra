@@ -12,23 +12,23 @@
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="4dp"
+        android:layout_marginBottom="@dimen/spacing_medium"
+        app:cardCornerRadius="@dimen/card_corner_radius"
+        app:cardElevation="@dimen/card_elevation"
         app:cardBackgroundColor="@color/backgroundCard">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="@dimen/spacing_medium_large">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/balance"
                 android:textColor="@color/gray_600"
-                android:textSize="12sp" />
+                android:textSize="@dimen/text_size_12" />
 
             <TextView
                 android:id="@+id/tvIntermediateBalance"
@@ -36,23 +36,23 @@
                 android:layout_height="wrap_content"
                 app:formattedAmount="@{viewModel.balance}"
                 android:textColor="@color/primary"
-                android:textSize="28sp"
+                android:textSize="@dimen/text_size_28"
                 android:textStyle="bold"
-                android:layout_marginTop="4dp" />
+                android:layout_marginTop="@dimen/spacing_extra_small" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="8dp">
+                android:layout_marginTop="@dimen/spacing_small">
 
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     android:src="@drawable/ic_ana_chart_column_decreasing"
                     app:tint="@color/secondary"
-                    android:layout_marginEnd="4dp" />
+                    android:layout_marginEnd="@dimen/spacing_extra_small" />
 
                 <TextView
                     android:id="@+id/tvBalanceComparison"
@@ -60,7 +60,7 @@
                     android:layout_height="wrap_content"
                     android:text='@{String.format("%.1f%% vs mes anterior", viewModel.monthlyTrend)}'
                     android:textColor="@color/secondary"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_size_14"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -69,7 +69,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginTop="8dp">
+                android:layout_marginTop="@dimen/spacing_small">
 
                 <include
                     layout="@layout/component_summary_card"

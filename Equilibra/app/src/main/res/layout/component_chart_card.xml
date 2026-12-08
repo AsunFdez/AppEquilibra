@@ -12,22 +12,22 @@
         android:id="@+id/cardChart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="@dimen/spacing_medium_small"
         app:cardBackgroundColor="@color/backgroundCard"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="4dp">
+        app:cardCornerRadius="@dimen/card_corner_radius"
+        app:cardElevation="@dimen/card_elevation">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="@dimen/spacing_medium_large">
 
             <!-- Header con título y acción -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="@dimen/spacing_medium"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -43,24 +43,24 @@
                         android:layout_height="wrap_content"
                         android:text="Título del gráfico"
                         android:textColor="@color/text_primary"
-                        android:textSize="18sp" />
+                        android:textSize="@dimen/text_size_18" />
 
                     <TextView
                         android:id="@+id/tvChartSubtitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="@dimen/spacing_extra_small"
                         android:text="Subtítulo"
                         android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
+                        android:textSize="@dimen/text_size_12"
                         android:visibility="visible" />
 
                 </LinearLayout>
 
                 <ImageView
                     android:id="@+id/ivChartAction"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="@dimen/icon_size_standard"
+                    android:layout_height="@dimen/icon_size_standard"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:clickable="true"
                     android:focusable="true"
@@ -85,7 +85,7 @@
                     android:layout_gravity="center"
                     android:text="Gráfico"
                     android:textColor="@color/text_secondary"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/text_size_14" />
 
             </FrameLayout>
 

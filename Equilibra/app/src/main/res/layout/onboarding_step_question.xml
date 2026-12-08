@@ -19,25 +19,25 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="@dimen/spacing_large">
 
             <!-- Progress Indicator -->
             <LinearLayout
                 android:id="@+id/progressContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
+                android:layout_marginBottom="@dimen/spacing_large"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/progressText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="@dimen/spacing_medium"
                     android:gravity="center"
                     android:text='@{@string/onboarding_progress_text(viewModel.currentQuestionIndex + 1, Constants.TOTAL_QUESTIONS)}'
                     android:textColor="@color/gray_500"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/text_size_14" />
 
                 <!-- Progress Bar -->
                 <ProgressBar
@@ -54,7 +54,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:layout_marginBottom="32dp">
+                android:layout_marginBottom="@dimen/spacing_extra_large">
 
                 <View
                     android:layout_width="96dp"
@@ -80,7 +80,7 @@
                 android:gravity="center"
                 android:text="@string/question_1_title"
                 android:textColor="@color/gray_800"
-                android:textSize="24sp"
+                android:textSize="@dimen/text_size_24"
                 android:textStyle="bold" />
 
             <!-- Options Container -->

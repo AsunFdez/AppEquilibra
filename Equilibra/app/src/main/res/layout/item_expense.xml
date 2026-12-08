@@ -13,12 +13,12 @@
         android:id="@+id/cardExpense"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="4dp"
+        android:layout_marginStart="@dimen/spacing_medium"
+        android:layout_marginEnd="@dimen/spacing_medium"
+        android:layout_marginTop="@dimen/spacing_small"
+        android:layout_marginBottom="@dimen/spacing_small"
+        app:cardCornerRadius="@dimen/card_corner_radius"
+        app:cardElevation="@dimen/card_elevation"
         android:backgroundTint="@android:color/white"
         android:foreground="?attr/selectableItemBackground">
 
@@ -26,7 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:padding="16dp"
+            android:padding="@dimen/spacing_medium"
             android:gravity="center_vertical">
 
             <!-- Icono de categoría -->
@@ -34,7 +34,7 @@
                 android:id="@+id/imgIcon"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:padding="12dp"
+                android:padding="@dimen/spacing_medium_small"
                 app:imageResource="@{expense.categoryIconResId}"
                 app:imageTint="@{expense.categoryColor}" />
 
@@ -44,14 +44,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginStart="16dp">
+                android:layout_marginStart="@dimen/spacing_medium">
 
                 <TextView
                     android:id="@+id/tvDescription"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@{expense.description}"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_size_16"
                     android:textColor="@color/text_primary"
                     android:textStyle="bold"
                     android:maxLines="1"
@@ -62,7 +62,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@{expense.category}"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_size_14"
                     android:textColor="@color/text_secondary"
                     android:layout_marginTop="2dp" />
 
@@ -71,7 +71,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@{expense.getFormattedDateTime}"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_size_12"
                     android:textColor="@color/gray_400"
                     android:layout_marginTop="2dp" />
 
@@ -89,7 +89,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     app:formattedAmount="@{expense.amount}"
-                    android:textSize="18sp"
+                    android:textSize="@dimen/text_size_18"
                     android:textColor="@color/text_primary"
                     android:textStyle="bold" />
 
@@ -97,14 +97,14 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginTop="8dp">
+                    android:layout_marginTop="@dimen/spacing_small">
 
                     <!-- Botón Editar -->
                     <ImageView
                         android:id="@+id/imgEdit"
                         android:layout_width="28dp"
                         android:layout_height="28dp"
-                        android:padding="4dp"
+                        android:padding="@dimen/spacing_extra_small"
                         android:src="@drawable/ic_edit"
                         app:tint="@color/secondary"
                         android:background="?attr/selectableItemBackgroundBorderless" />
@@ -114,10 +114,10 @@
                         android:id="@+id/imgDelete"
                         android:layout_width="28dp"
                         android:layout_height="28dp"
-                        android:padding="4dp"
+                        android:padding="@dimen/spacing_extra_small"
                         android:src="@drawable/ic_delete"
                         app:tint="@color/error"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="@dimen/spacing_small"
                         android:background="?attr/selectableItemBackgroundBorderless" />
                 </LinearLayout>
 

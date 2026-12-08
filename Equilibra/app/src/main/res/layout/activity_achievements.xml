@@ -48,7 +48,7 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/header_gradient_accent"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="@dimen/spacing_medium">
 
                 <!-- Puntos Totales -->
                 <TextView
@@ -59,7 +59,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:text="@{viewModel.pointsText}"
                     android:textColor="@android:color/white"
-                    android:textSize="32sp"
+                    android:textSize="@dimen/text_size_32"
                     android:textStyle="bold"
                     tools:text="350 pts" />
 
@@ -70,7 +70,7 @@
                     android:alpha="0.9"
                     android:text="@string/total_points_label"
                     android:textColor="@android:color/white"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/text_size_14" />
 
                 <!-- Nivel de Usuario -->
                 <TextView
@@ -78,13 +78,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="@dimen/spacing_small"
                     android:background="@drawable/button_translucent"
-                    android:paddingHorizontal="16dp"
+                    android:paddingHorizontal="@dimen/spacing_medium"
                     android:paddingVertical="6dp"
                     android:text="@{viewModel.userLevelName}"
                     android:textColor="@android:color/white"
-                    android:textSize="15sp"
+                    android:textSize="@dimen/text_size_15"
                     android:textStyle="bold"
                     tools:text="Ahorrador Novato" />
 
@@ -92,17 +92,17 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="@dimen/spacing_medium"
                     android:orientation="vertical">
 
                     <TextView
                         android:id="@+id/tvProgressText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
+                        android:layout_marginBottom="@dimen/spacing_small"
                         android:text="@{viewModel.progressText}"
                         android:textColor="@android:color/white"
-                        android:textSize="14sp"
+                        android:textSize="@dimen/text_size_14"
                         tools:text="5 de 15 logros" />
 
                     <ProgressBar
@@ -119,10 +119,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="end"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="@dimen/spacing_extra_small"
                         android:text="@{viewModel.progressPercentage + `%`}"
                         android:textColor="@android:color/white"
-                        android:textSize="12sp"
+                        android:textSize="@dimen/text_size_12"
                         tools:text="33%" />
                 </LinearLayout>
 
@@ -131,7 +131,7 @@
                     android:id="@+id/chipGroupFilters"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_margin="16dp"
+                    android:layout_margin="@dimen/spacing_medium"
                     app:checkedChip="@id/chipAll"
                     app:singleSelection="true">
 
@@ -183,8 +183,8 @@
                     android:id="@+id/rvAchievements"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="12dp"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginHorizontal="@dimen/spacing_medium_small"
+                    android:layout_marginTop="@dimen/spacing_medium"
                     android:clipToPadding="false"
                     android:visibility="@{viewModel.showEmptyState ? View.GONE : View.VISIBLE}"
                     app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
@@ -197,7 +197,7 @@
                     android:id="@+id/emptyState"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_margin="32dp"
+                    android:layout_margin="@dimen/spacing_extra_large"
                     android:gravity="center"
                     android:orientation="vertical"
                     android:visibility="@{viewModel.showEmptyState ? View.VISIBLE : View.GONE}">
@@ -212,11 +212,11 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginTop="@dimen/spacing_medium"
                         android:text="@{viewModel.emptyStateMessage}"
                         android:textAlignment="center"
                         android:textColor="@color/text_secondary"
-                        android:textSize="16sp"
+                        android:textSize="@dimen/text_size_16"
                         tools:text="Aún no has desbloqueado ningún logro.\n¡Sigue registrando gastos!" />
 
                 </LinearLayout>
@@ -230,7 +230,7 @@
             android:id="@+id/fabRefresh"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_margin="8dp"
+            android:layout_margin="@dimen/spacing_small"
             android:layout_marginEnd="56dp"
             android:contentDescription="@string/refresh_achievements"
             android:src="@drawable/ic_refresh"

@@ -39,7 +39,7 @@
             layout="@layout/header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="@dimen/spacing_medium_small"
             app:layout_constraintTop_toTopOf="parent"
             app:user="@{user}" />
 
@@ -50,9 +50,9 @@
             android:layout_height="0dp"
             android:fillViewport="true"
             android:clipToPadding="false"
-            android:paddingStart="24dp"
-            android:paddingTop="16dp"
-            android:paddingEnd="24dp"
+            android:paddingStart="@dimen/spacing_large"
+            android:paddingTop="@dimen/spacing_medium"
+            android:paddingEnd="@dimen/spacing_large"
             android:paddingBottom="80dp"
             app:layout_constraintBottom_toTopOf="@id/bottomNav"
             app:layout_constraintTop_toBottomOf="@id/headerSection">
@@ -89,7 +89,7 @@
                     android:id="@+id/viewAllExpensesCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="24dp"
+                    android:layout_marginBottom="@dimen/spacing_large"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?android:attr/selectableItemBackground"

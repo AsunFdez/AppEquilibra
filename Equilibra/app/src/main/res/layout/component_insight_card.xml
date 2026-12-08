@@ -16,9 +16,9 @@
         android:id="@+id/cardInsight"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="4dp"
+        android:layout_marginBottom="@dimen/spacing_medium_small"
+        app:cardCornerRadius="@dimen/card_corner_radius_small"
+        app:cardElevation="@dimen/card_elevation"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
@@ -28,7 +28,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:padding="16dp"
+            android:padding="@dimen/spacing_medium"
             android:gravity="center_vertical">
 
             <!-- Icono -->
@@ -38,7 +38,7 @@
                 android:layout_height="40dp"
                 android:src="@drawable/ic_fea_lightbulb"
                 app:tint="@color/accent"
-                android:layout_marginEnd="16dp" />
+                android:layout_marginEnd="@dimen/spacing_medium" />
 
             <!-- Contenido -->
             <LinearLayout
@@ -52,7 +52,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/insight_title"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_size_14"
                     android:textStyle="bold"
                     android:textColor="@color/text_primary" />
 
@@ -61,17 +61,17 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@{viewModel.financialHealthStatus}"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_size_12"
                     android:textColor="@color/text_secondary"
-                    android:layout_marginTop="4dp" />
+                    android:layout_marginTop="@dimen/spacing_extra_small" />
 
             </LinearLayout>
 
             <!-- Botón de acción -->
             <ImageView
                 android:id="@+id/ivInsightAction"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="@dimen/icon_size_standard"
+                android:layout_height="@dimen/icon_size_standard"
                 android:src="@drawable/ic_nav_chevron_right"
                 app:tint="@color/text_secondary" />
 

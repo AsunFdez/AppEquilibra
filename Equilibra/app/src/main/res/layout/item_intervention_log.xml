@@ -14,19 +14,19 @@
         android:id="@+id/cardInterventionLog"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="2dp"
+        android:layout_marginStart="@dimen/spacing_medium"
+        android:layout_marginEnd="@dimen/spacing_medium"
+        android:layout_marginTop="@dimen/spacing_small"
+        android:layout_marginBottom="@dimen/spacing_small"
+        app:cardCornerRadius="@dimen/card_corner_radius_small"
+        app:cardElevation="@dimen/card_elevation_medium"
         app:cardBackgroundColor="@color/background_card">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="@dimen/spacing_medium">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -41,7 +41,7 @@
                     android:layout_weight="1"
                     android:text="@{DateUtils.formatDateTime(interventionLog.timestamp)}"
                     android:textColor="@color/primary_dark"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_size_16"
                     android:textStyle="bold" />
 
                 <!-- Botón Borrar -->
@@ -59,10 +59,10 @@
                 android:id="@+id/tvMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="@dimen/spacing_small"
                 android:text="@{interventionLog.message}"
                 android:textColor="@color/secondary_dark"
-                android:textSize="16sp"
+                android:textSize="@dimen/text_size_16"
                 android:visibility="@{interventionLog.message != null &amp;&amp; !interventionLog.message.empty ? View.VISIBLE : View.GONE}"
                  />
 
@@ -73,7 +73,7 @@
                 android:layout_marginTop="6dp"
                 android:text="@{interventionLog.impactOnGoal}"
                 android:textColor="@color/accent_dark"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_size_14"
                 android:visibility="@{interventionLog.impactOnGoal != null &amp;&amp; !interventionLog.impactOnGoal.empty ? View.VISIBLE : View.GONE}"
                  />
 
@@ -84,7 +84,7 @@
                 android:layout_marginTop="6dp"
                 android:text="@{interventionLog.alternativeSuggestion}"
                 android:textColor="@color/gray_600"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_size_13"
                 android:visibility="@{interventionLog.alternativeSuggestion != null &amp;&amp; !interventionLog.alternativeSuggestion.empty ? View.VISIBLE : View.GONE}"
                  />
 

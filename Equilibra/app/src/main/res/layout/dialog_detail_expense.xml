@@ -15,9 +15,9 @@
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="24dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="8dp">
+        android:layout_margin="@dimen/spacing_large"
+        app:cardCornerRadius="@dimen/card_corner_radius"
+        app:cardElevation="@dimen/card_elevation_high">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -31,7 +31,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:padding="20dp"
+                android:padding="@dimen/spacing_medium_large"
                 android:background="@color/secondary">
 
                 <ImageView
@@ -44,10 +44,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="12dp"
+                    android:layout_marginStart="@dimen/spacing_medium_small"
                     android:text="@{expense.category}"
                     android:textColor="@android:color/white"
-                    android:textSize="18sp"
+                    android:textSize="@dimen/text_size_18"
                     android:textStyle="bold" />
 
             </LinearLayout>
@@ -57,7 +57,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="@dimen/spacing_medium_large">
 
                 <!-- Importe  -->
                 <TextView
@@ -69,7 +69,7 @@
                     android:textSize="42sp"
                     android:textStyle="bold"
                     android:gravity="center"
-                    android:layout_marginBottom="8dp" />
+                    android:layout_marginBottom="@dimen/spacing_small" />
 
                 <!-- Descripción -->
                 <TextView
@@ -77,10 +77,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@{expense.description}"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_size_16"
                     android:textColor="@color/secondary"
                     android:gravity="center"
-                    android:layout_marginBottom="20dp" />
+                    android:layout_marginBottom="@dimen/spacing_medium_large" />
 
                 <!-- Fecha y hora -->
                 <TextView
@@ -88,7 +88,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@{DateUtils.formatDate(expense.expense.timestamp)}"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_size_14"
                     android:textColor="@color/secondary"
                     android:gravity="center" />
 
@@ -97,7 +97,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@{DateUtils.formatTime(expense.expense.timestamp)}"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_size_14"
                     android:textColor="@color/secondary"
                     android:gravity="center" />
 
@@ -114,7 +114,7 @@
                         android:id="@+id/btnConfirmExpense"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="@dimen/spacing_small"
                         android:text="@string/ok" />
 
                 </LinearLayout>

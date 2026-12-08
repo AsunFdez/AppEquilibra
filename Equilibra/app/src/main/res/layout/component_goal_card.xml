@@ -20,9 +20,9 @@
         android:id="@+id/cardGoal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="4dp"
-        android:layout_marginBottom="16dp"
+        app:cardCornerRadius="@dimen/card_corner_radius"
+        app:cardElevation="@dimen/card_elevation"
+        android:layout_marginBottom="@dimen/spacing_medium"
         android:backgroundTint="@android:color/white"
         android:visibility="@{savingGoal != null ? android.view.View.VISIBLE : android.view.View.GONE}">
 
@@ -30,7 +30,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="@dimen/spacing_medium">
 
             <!-- Header -->
             <LinearLayout
@@ -38,7 +38,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="12dp">
+                android:layout_marginBottom="@dimen/spacing_medium_small">
 
                 <!-- Icono -->
                 <ImageView
@@ -47,7 +47,7 @@
                     android:layout_height="40dp"
                     android:src="@drawable/ic_ach_target"
                     app:tint="@color/secondary"
-                    android:layout_marginEnd="12dp" />
+                    android:layout_marginEnd="@dimen/spacing_medium_small" />
 
                 <!-- Título y cantidad -->
                 <LinearLayout
@@ -61,7 +61,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@{savingGoal.name}"
-                        android:textSize="16sp"
+                        android:textSize="@dimen/text_size_16"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary" />
 
@@ -75,7 +75,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text='@{goalProgress + "%"}'
-                    android:textSize="18sp"
+                    android:textSize="@dimen/text_size_18"
                     android:textColor="@color/secondary" />
 
             </LinearLayout>
@@ -97,7 +97,7 @@
                 android:layout_gravity="end"
                 android:text='@{String.format("%.0f€ de %.0f€", savingGoal.currentAmount, savingGoal.targetAmount)}'
                 android:textColor="@color/gray_800"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_size_12"
                 android:textStyle="bold"
                 android:layout_marginTop="6dp"/>
 

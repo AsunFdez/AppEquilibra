@@ -22,8 +22,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/primary"
-            android:paddingHorizontal="20dp"
-            android:layout_marginBottom="24dp"
+            android:paddingHorizontal="@dimen/spacing_medium_large"
+            android:layout_marginBottom="@dimen/spacing_large"
             app:layout_constraintTop_toTopOf="parent">
 
             <ImageButton
@@ -40,11 +40,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="36dp"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="@dimen/spacing_medium"
                 android:layout_toEndOf="@id/btnBack"
                 android:text="@string/add_income"
                 android:textColor="@android:color/white"
-                android:textSize="22sp"
+                android:textSize="@dimen/text_size_22"
                 android:textStyle="bold" />
 
             <ImageButton
@@ -110,7 +110,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp"
+                android:padding="@dimen/spacing_medium"
                 android:paddingBottom="160dp">
 
                 <!-- Card de cantidad -->
@@ -118,9 +118,9 @@
                     android:id="@+id/cardAmount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="4dp"
+                    android:layout_marginBottom="@dimen/spacing_medium"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardElevation="@dimen/card_elevation"
                     android:background="@drawable/gradient_primary">
 
                     <LinearLayout
@@ -136,14 +136,14 @@
                             android:layout_height="wrap_content"
                             android:text="@string/quantity"
                             android:textColor="@android:color/white"
-                            android:textSize="14sp"
+                            android:textSize="@dimen/text_size_14"
                             android:alpha="0.8" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="@dimen/spacing_small"
                             android:gravity="bottom">
 
                             <EditText
@@ -155,7 +155,7 @@
                                 android:digits="0123456789.,"
                                 android:text="@={viewModel.currentAmount}"
                                 android:textColor="@android:color/white"
-                                android:textSize="32sp"
+                                android:textSize="@dimen/text_size_32"
                                 android:textStyle="bold"
                                 android:fontFamily="sans-serif-medium"
                                 android:focusedByDefault="true"
@@ -172,7 +172,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="€"
                                 android:textColor="@android:color/white"
-                                android:textSize="32sp" />
+                                android:textSize="@dimen/text_size_32" />
                         </LinearLayout>
 
                     </LinearLayout>
@@ -186,9 +186,9 @@
                     android:layout_height="wrap_content"
                     android:text="@string/chose_category"
                     android:textColor="@color/textPrimary"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_size_16"
                     android:textStyle="bold"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="@dimen/spacing_medium"
                     android:visibility="@{viewModel.isExpense ? View.VISIBLE : View.GONE}" />
 
                 <!-- Grid de categorías -->
@@ -202,7 +202,7 @@
                         android:id="@+id/rvCategories"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="@dimen/spacing_medium"
                         android:orientation="horizontal"
                         app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
                         app:spanCount="2"
@@ -214,7 +214,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="start|center_vertical"
-                        android:padding="4dp"
+                        android:padding="@dimen/spacing_extra_small"
                         android:src="@drawable/ic_nav_chevron_left"
                         android:alpha="0.7"
                         app:tint="@color/accent"
@@ -225,7 +225,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="end|center_vertical"
-                        android:padding="4dp"
+                        android:padding="@dimen/spacing_extra_small"
                         android:src="@drawable/ic_nav_chevron_right"
                         android:alpha="0.7"
                         app:tint="@color/accent"
@@ -239,8 +239,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/optional_description"
                     android:textColor="@color/textPrimary"
-                    android:textSize="14sp"
-                    android:layout_marginBottom="8dp" />
+                    android:textSize="@dimen/text_size_14"
+                    android:layout_marginBottom="@dimen/spacing_small" />
 
                 <EditText
                     android:id="@+id/etDescription"
@@ -248,14 +248,14 @@
                     android:layout_height="wrap_content"
                     android:hint="@{viewModel.isExpense ? @string/example_expense : @string/example_income}"
                     android:background="@drawable/bg_edittext"
-                    android:padding="16dp"
-                    android:textSize="14sp"
+                    android:padding="@dimen/spacing_medium"
+                    android:textSize="@dimen/text_size_14"
                     android:maxLines="2"
                     android:text="@={viewModel.description}"
                     android:inputType="textCapSentences"
                     android:textColor="@color/textPrimary"
                     android:textColorHint="@color/textSecondary"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_marginBottom="@dimen/spacing_medium" />
 
                 <!-- Fecha y hora (opcional) -->
                 <LinearLayout
@@ -264,14 +264,14 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:baselineAligned="false"
-                    android:layout_marginBottom="24dp">
+                    android:layout_marginBottom="@dimen/spacing_large">
 
                     <!-- CAMPO FECHA -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_marginEnd="4dp"
+                        android:layout_marginEnd="@dimen/spacing_extra_small"
                         android:hint="@string/add_expense_date"
                         style="@style/InputField">
 
@@ -282,7 +282,7 @@
                             android:focusable="false"
                             android:clickable="true"
                             android:inputType="none"
-                            android:textSize="14sp"
+                            android:textSize="@dimen/text_size_14"
                             android:text="@{DateUtils.formatDate(viewModel.selectedDateTime)}"
                             style="@style/InputField.EditText"/>
                     </com.google.android.material.textfield.TextInputLayout>
@@ -292,7 +292,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_marginStart="4dp"
+                        android:layout_marginStart="@dimen/spacing_extra_small"
                         android:hint="@string/add_expense_hour"
                         style="@style/InputField">
 
@@ -303,7 +303,7 @@
                             android:focusable="false"
                             android:clickable="true"
                             android:inputType="none"
-                            android:textSize="14sp"
+                            android:textSize="@dimen/text_size_14"
                             android:text="@{DateUtils.formatTime(viewModel.selectedDateTime)}"
                             style="@style/InputField.EditText"/>
                     </com.google.android.material.textfield.TextInputLayout>
@@ -317,7 +317,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/add_expense"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_marginBottom="@dimen/spacing_medium" />
 
             </LinearLayout>
 

@@ -14,9 +14,9 @@
         android:id="@+id/cardAchievement"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="8dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="3dp"
+        android:layout_margin="@dimen/spacing_small"
+        app:cardCornerRadius="@dimen/card_corner_radius"
+        app:cardElevation="@dimen/card_elevation_medium_high"
         app:cardBackgroundColor="@color/background_card"
         app:strokeWidth="1.5dp"
         app:strokeColor="@{achievement.unlocked ? achievement.categoryColor : @android:color/transparent}">
@@ -30,7 +30,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="@dimen/spacing_medium">
 
                 <!-- Icono Circular -->
                 <FrameLayout
@@ -55,13 +55,13 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="@dimen/spacing_small"
                     android:background="@drawable/button_translucent"
-                    android:paddingHorizontal="8dp"
+                    android:paddingHorizontal="@dimen/spacing_small"
                     android:paddingVertical="2dp"
                     android:text='@{"+" + achievement.points + " pts"}'
                     android:textColor="@android:color/white"
-                    android:textSize="11sp"
+                    android:textSize="@dimen/text_size_11"
                     android:textStyle="bold"
                     app:customBackgroundTint="@{achievement.categoryColor}"
                     tools:text="+30 pts" />
@@ -70,10 +70,10 @@
                     android:id="@+id/tvAchievementTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="@dimen/spacing_small"
                     android:text="@{achievement.title}"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp"
+                    android:textSize="@dimen/text_size_15"
                     android:textStyle="bold"
                     android:textAlignment="center"
                     tools:text="Primera vez" />
@@ -82,10 +82,10 @@
                     android:id="@+id/tvAchievementDescription"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="@dimen/spacing_extra_small"
                     android:text="@{achievement.description}"
                     android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_size_12"
                     android:textAlignment="center"
                     android:lineSpacingExtra="2dp"
                     tools:text="Primer gasto registrado" />
@@ -94,11 +94,11 @@
                 <com.google.android.material.chip.Chip
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="@dimen/spacing_medium_small"
                     android:clickable="false"
                     android:text="@{achievement.unlocked ? @string/status_unlocked : @string/status_locked}"
                     android:textColor="@{achievement.unlocked ? @color/success : @color/text_secondary}"
-                    android:textSize="11sp"
+                    android:textSize="@dimen/text_size_11"
                     app:chipBackgroundColor="@{achievement.unlocked ? @color/primary_lighter : @color/gray_200}"
                     app:chipIcon="@{achievement.unlocked ? @drawable/ic_check_small : @drawable/ic_achievement_locked}"
                     app:chipIconSize="16dp"

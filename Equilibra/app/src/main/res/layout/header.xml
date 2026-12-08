@@ -14,16 +14,16 @@
         android:background="@drawable/header_gradient"
         android:elevation="8dp"
         android:orientation="vertical"
-        android:paddingTop="32dp"
-        android:paddingBottom="16dp"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp">
+        android:paddingTop="@dimen/spacing_extra_large"
+        android:paddingBottom="@dimen/spacing_medium"
+        android:paddingStart="@dimen/spacing_large"
+        android:paddingEnd="@dimen/spacing_large">
 
         <!-- Top Bar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="@dimen/spacing_medium_small"
             android:baselineAligned="false"
             android:gravity="center_vertical"
             android:orientation="horizontal">
@@ -41,7 +41,7 @@
                     android:id="@+id/logoIcon"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:layout_marginEnd="12dp"
+                    android:layout_marginEnd="@dimen/spacing_medium_small"
                     android:src="@drawable/ic_piggy_bank"
                     app:tint="@android:color/white" />
 
@@ -57,7 +57,7 @@
                         android:layout_height="wrap_content"
                         android:text='@{@string/hello_user(user.name ?? "")}'
                         android:textColor="@android:color/white"
-                        android:textSize="24sp"
+                        android:textSize="@dimen/text_size_24"
                         android:textStyle="bold" />
 
                     <TextView
@@ -67,7 +67,7 @@
                         android:alpha="0.8"
                         android:text='@{user.dayCount > 1 ? @string/days_count(user.dayCount): @string/day_count(user.dayCount)}'
                         android:textColor="@android:color/white"
-                        android:textSize="14sp" />
+                        android:textSize="@dimen/text_size_14" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -83,7 +83,7 @@
                     android:id="@+id/notificationButton"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="@dimen/spacing_small"
                     android:background="@drawable/button_translucent_ripple"
                     android:clickable="true"
                     android:focusable="true"
@@ -102,7 +102,7 @@
                     android:id="@+id/visualGuideButton"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="@dimen/spacing_small"
                     android:background="@drawable/button_translucent_ripple"
                     android:clickable="true"
                     android:contentDescription="@string/open_home_guide"
@@ -133,7 +133,7 @@
                         android:layout_gravity="center"
                         app:avatarInitial= "@{user.name}"
                         android:textColor="@color/primary"
-                        android:textSize="18sp"
+                        android:textSize="@dimen/text_size_18"
                         android:textStyle="bold" />
                 </FrameLayout>
             </LinearLayout>

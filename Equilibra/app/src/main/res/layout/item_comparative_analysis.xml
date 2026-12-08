@@ -12,28 +12,28 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="24dp">
+        android:paddingBottom="@dimen/spacing_large">
 
         <!-- Card de Resumen del periodo -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
+            app:cardCornerRadius="@dimen/card_corner_radius"
+            app:cardElevation="@dimen/card_elevation"
             app:cardBackgroundColor="@color/backgroundCard">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="@dimen/spacing_medium_large">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@{state.periodLabel}"
                     android:textColor="@color/primary"
-                    android:textSize="18sp"
+                    android:textSize="@dimen/text_size_18"
                     android:textStyle="bold" />
 
                 <LinearLayout
@@ -46,7 +46,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_margin="8dp"
+                        android:layout_margin="@dimen/spacing_small"
                         app:amount="@{state.totalExpenses}"
                         app:label='@{"Gastos"}'
                         app:icon='@{asunfdiez.com.equilibra.R.drawable.ic_expense}'
@@ -57,7 +57,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_margin="8dp"
+                        android:layout_margin="@dimen/spacing_small"
                         app:amount="@{state.balance}"
                         app:label='@{"Ahorro"}'
                         app:icon='@{asunfdiez.com.equilibra.R.drawable.ic_wallet}'
@@ -73,8 +73,8 @@
             layout="@layout/component_pie_chart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginTop="@dimen/spacing_small"
+            android:layout_marginBottom="@dimen/spacing_medium"
             app:title='@{"Distribución " + state.periodLabel}'
             app:hasData="@{state.hasData}"
             app:analysisEntries="@{state.pieEntries}"

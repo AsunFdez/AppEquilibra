@@ -4,8 +4,8 @@
     <androidx.cardview.widget.CardView
         android:layout_width="320dp"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="24dp"
-        app:cardElevation="8dp"
+        app:cardCornerRadius="@dimen/card_corner_radius_large"
+        app:cardElevation="@dimen/card_elevation_high"
         app:cardBackgroundColor="@color/background_card">
 
         <LinearLayout
@@ -13,12 +13,12 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="@dimen/spacing_large">
 
             <ImageView
                 android:layout_width="64dp"
                 android:layout_height="64dp"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="@dimen/spacing_medium"
                 android:src="@drawable/ic_uti_trash_2"
                 android:contentDescription="@string/delete"
                 app:tint="@color/accent" />
@@ -28,22 +28,22 @@
                 android:layout_height="wrap_content"
                 android:text="@string/delete_record_title"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
+                android:textSize="@dimen/text_size_20"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="@dimen/spacing_small"
                 android:gravity="center"
                 android:text="@string/delete_record_message"
                 android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_size_14" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/spacing_large"
                 android:orientation="horizontal">
 
                 <Button
@@ -51,7 +51,7 @@
                     style="@style/Widget.MaterialComponents.Button.TextButton"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="@dimen/spacing_small"
                     android:layout_weight="1"
                     android:text="@string/cancel"
                     android:textColor="@color/gray_600" />

@@ -40,7 +40,7 @@
                 android:layout_height="wrap_content"
                 android:text='@{day > 0 ? String.valueOf(day) : ""}'
                 android:textColor="@{isSelected ? @color/white : @color/text_primary}"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_size_14" />
 
             <View
                 android:id="@+id/viewIndicator"

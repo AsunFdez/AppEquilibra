@@ -20,26 +20,26 @@
         android:id="@+id/cardSummary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="4dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="3dp"
+        android:layout_margin="@dimen/spacing_extra_small"
+        app:cardCornerRadius="@dimen/card_corner_radius_small"
+        app:cardElevation="@dimen/card_elevation_medium_high"
         app:cardBackgroundColor="@android:color/white">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp"
+            android:padding="@dimen/spacing_medium_small"
             android:gravity="center">
 
             <!-- Icono -->
             <ImageView
                 android:id="@+id/ivSummaryIcon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="@dimen/icon_size_standard"
+                android:layout_height="@dimen/icon_size_standard"
                 app:imageResource="@{icon}"
                 app:tint="@{iconTint}"
-                android:layout_marginBottom="8dp" />
+                android:layout_marginBottom="@dimen/spacing_small" />
 
             <!-- Valor principal -->
             <TextView
@@ -47,10 +47,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:formattedAmount="@{amount}"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_size_14"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary"
-                android:layout_marginBottom="4dp" />
+                android:layout_marginBottom="@dimen/spacing_extra_small" />
 
             <!-- Etiqueta -->
             <TextView
@@ -58,7 +58,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@{label}"
-                android:textSize="11sp"
+                android:textSize="@dimen/text_size_11"
                 android:textColor="@color/text_secondary" />
 
         </LinearLayout>

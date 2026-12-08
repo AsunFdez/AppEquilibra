@@ -44,7 +44,7 @@
             android:layout_marginTop="228dp"
             android:alpha="1"
             android:text="@string/money_bag_emoji"
-            android:textSize="32sp"
+            android:textSize="@dimen/text_size_32"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.668"
             app:layout_constraintStart_toStartOf="parent"
@@ -59,7 +59,7 @@
             android:layout_marginTop="300dp"
             android:alpha="1"
             android:text="@string/stars_emoji"
-            android:textSize="32sp"
+            android:textSize="@dimen/text_size_32"
             app:layout_constraintEnd_toStartOf="@+id/logoContainer"
             app:layout_constraintHorizontal_bias="1.0"
             app:layout_constraintStart_toStartOf="parent"
@@ -73,7 +73,7 @@
             android:layout_marginTop="344dp"
             android:alpha="1"
             android:text="@string/stars_emoji"
-            android:textSize="32sp"
+            android:textSize="@dimen/text_size_32"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toEndOf="@+id/logoContainer"
@@ -89,7 +89,7 @@
             android:textStyle="bold"
             android:textColor="@color/white"
             android:alpha="0"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="@dimen/spacing_extra_large"
             app:layout_constraintTop_toBottomOf="@id/logoContainer"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
@@ -100,10 +100,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/leyenda"
-            android:textSize="20sp"
+            android:textSize="@dimen/text_size_20"
             android:textColor="@color/white_transparent"
             android:alpha="0"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/spacing_small"
             app:layout_constraintTop_toBottomOf="@id/appTitle"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
@@ -114,11 +114,11 @@
             android:layout_height="wrap_content"
             android:text="@string/splash_loading_profile"
             android:textColor="@color/white_transparent"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_size_16"
             app:layout_constraintTop_toBottomOf="@id/appSubtitle"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginTop="16dp"/>
+            android:layout_marginTop="@dimen/spacing_medium"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

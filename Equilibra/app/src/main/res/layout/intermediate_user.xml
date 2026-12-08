@@ -27,27 +27,27 @@
                     android:id="@+id/budgetCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="4dp"
+                    android:layout_marginBottom="@dimen/spacing_medium"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardElevation="@dimen/card_elevation"
                     app:cardBackgroundColor="@android:color/white">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="20dp">
+                        android:padding="@dimen/spacing_medium_large">
 
                         <RelativeLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="12dp">
+                            android:layout_marginBottom="@dimen/spacing_medium_small">
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text='@{@string/budget_month(viewModel.currentMonthName)}'
                                 android:textColor="@color/gray_800"
-                                android:textSize="14sp"
+                                android:textSize="@dimen/text_size_14"
                                 android:textStyle="bold" />
                             <TextView
                                 android:layout_width="wrap_content"
@@ -55,7 +55,7 @@
                                 android:layout_alignParentEnd="true"
                                 android:text='@{@string/days_left(viewModel.daysRemaining)}'
                                 android:textColor="@color/gray_600"
-                                android:textSize="12sp" />
+                                android:textSize="@dimen/text_size_12" />
                         </RelativeLayout>
 
                         <ProgressBar
@@ -64,7 +64,7 @@
                             android:layout_height="8dp"
                             android:progress="@{viewModel.budgetProgress}"
                             android:progressDrawable="@drawable/custom_progress_bar"
-                            android:layout_marginBottom="12dp" />
+                            android:layout_marginBottom="@dimen/spacing_medium_small" />
 
                         <RelativeLayout
                             android:layout_width="match_parent"
@@ -74,14 +74,14 @@
                                 android:layout_height="wrap_content"
                                 android:text='@{@string/used_amount_percent(viewModel.budgetProgress)}'
                                 android:textColor="@color/gray_600"
-                                android:textSize="12sp" />
+                                android:textSize="@dimen/text_size_12" />
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_alignParentEnd="true"
                                 app:formattedAmount="@{viewModel.activeBudget.monthlyBudget - viewModel.currentMonthExpenses}"
                                 android:textColor="@color/gray_800"
-                                android:textSize="12sp"
+                                android:textSize="@dimen/text_size_12"
                                 android:textStyle="bold" />
                         </RelativeLayout>
                     </LinearLayout>

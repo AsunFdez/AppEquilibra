@@ -25,14 +25,14 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="@dimen/spacing_large">
 
             <!-- Icon Container -->
             <FrameLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:layout_marginBottom="24dp">
+                android:layout_marginTop="@dimen/spacing_extra_large"
+                android:layout_marginBottom="@dimen/spacing_large">
 
                 <View
                     android:id="@+id/iconBackground"
@@ -53,55 +53,55 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
+                android:layout_marginBottom="@dimen/spacing_small"
                 android:gravity="center"
                 android:text="@string/plan_ready"
                 android:textColor="@color/gray_800"
-                android:textSize="24sp"
+                android:textSize="@dimen/text_size_24"
                 android:textStyle="bold" />
 
             <!-- Subtitle -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="32dp"
+                android:layout_marginBottom="@dimen/spacing_extra_large"
                 android:gravity="center"
                 android:text="@string/saving_plan"
                 android:textColor="@color/gray_600"
-                android:textSize="16sp" />
+                android:textSize="@dimen/text_size_16" />
 
             <!-- Summary Card -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
+                android:layout_marginBottom="@dimen/spacing_large"
                 app:cardBackgroundColor="@android:color/white"
-                app:cardCornerRadius="24dp"
-                app:cardElevation="8dp">
+                app:cardCornerRadius="@dimen/card_corner_radius_large"
+                app:cardElevation="@dimen/card_elevation_high">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="24dp">
+                    android:padding="@dimen/spacing_large">
 
                     <!-- Goal Section (conditional) -->
                     <LinearLayout
                         android:id="@+id/goalSection"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="@dimen/spacing_medium"
                         android:orientation="vertical"
-                        android:paddingBottom="16dp"
+                        android:paddingBottom="@dimen/spacing_medium"
                         android:visibility="@{viewModel.savingGoal.name != null ? View.VISIBLE : View.GONE}">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="4dp"
+                            android:layout_marginBottom="@dimen/spacing_extra_small"
                             android:text="@string/hint_goal"
                             android:textColor="@color/gray_600"
-                            android:textSize="14sp" />
+                            android:textSize="@dimen/text_size_14" />
 
                         <TextView
                             android:id="@+id/goalText"
@@ -109,13 +109,13 @@
                             android:layout_height="wrap_content"
                             android:text="@{viewModel.savingGoal.name}"
                             android:textColor="@color/gray_800"
-                            android:textSize="20sp"
+                            android:textSize="@dimen/text_size_20"
                             android:textStyle="bold" />
 
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:layout_marginTop="16dp"
+                            android:layout_marginTop="@dimen/spacing_medium"
                             android:background="@color/gray_200" />
                     </LinearLayout>
 
@@ -124,18 +124,18 @@
                         android:id="@+id/savingAmountSection"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="@dimen/spacing_medium"
                         android:orientation="vertical"
-                        android:paddingBottom="16dp"
+                        android:paddingBottom="@dimen/spacing_medium"
                         android:visibility="@{viewModel.savingGoal.targetAmount > 0 ? View.VISIBLE : View.GONE}">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="4dp"
+                            android:layout_marginBottom="@dimen/spacing_extra_small"
                             android:text="@string/savings_goal"
                             android:textColor="@color/gray_600"
-                            android:textSize="14sp" />
+                            android:textSize="@dimen/text_size_14" />
 
                         <TextView
                             android:id="@+id/savingAmountText"
@@ -143,13 +143,13 @@
                             android:layout_height="wrap_content"
                             app:formattedAmount="@{viewModel.savingGoal.targetAmount}"
                             android:textColor="@color/primary"
-                            android:textSize="28sp"
+                            android:textSize="@dimen/text_size_28"
                             android:textStyle="bold" />
 
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:layout_marginTop="16dp"
+                            android:layout_marginTop="@dimen/spacing_medium"
                             android:background="@color/gray_200" />
                     </LinearLayout>
 
@@ -158,18 +158,18 @@
                         android:id="@+id/monthlySavingSection"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="@dimen/spacing_medium"
                         android:orientation="vertical"
-                        android:paddingBottom="16dp"
+                        android:paddingBottom="@dimen/spacing_medium"
                         android:visibility="@{viewModel.savingGoal.targetAmount > 0 ? View.VISIBLE : View.GONE}">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="4dp"
+                            android:layout_marginBottom="@dimen/spacing_extra_small"
                             android:text="@string/suggested_savings_monthly"
                             android:textColor="@color/gray_600"
-                            android:textSize="14sp" />
+                            android:textSize="@dimen/text_size_14" />
 
                         <TextView
                             android:id="@+id/monthlySavingText"
@@ -177,21 +177,21 @@
                             android:layout_height="wrap_content"
                             app:formattedAmount="@{viewModel.savingGoal.monthlySavingAmount}"
                             android:textColor="@color/secondary"
-                            android:textSize="24sp"
+                            android:textSize="@dimen/text_size_24"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="@dimen/spacing_extra_small"
                             android:text="@{@string/goal_time(viewModel.savingGoal.monthsRemaining)}"
                             android:textColor="@color/gray_500"
-                            android:textSize="12sp" />
+                            android:textSize="@dimen/text_size_12" />
 
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:layout_marginTop="16dp"
+                            android:layout_marginTop="@dimen/spacing_medium"
                             android:background="@color/gray_200" />
                     </LinearLayout>
 
@@ -204,10 +204,10 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="4dp"
+                            android:layout_marginBottom="@dimen/spacing_extra_small"
                             android:text="@string/emotional_state"
                             android:textColor="@color/gray_600"
-                            android:textSize="14sp" />
+                            android:textSize="@dimen/text_size_14" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -220,16 +220,16 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@{user.emotionalState.emoji}"
-                                android:textSize="28sp" />
+                                android:textSize="@dimen/text_size_28" />
 
                             <TextView
                                 android:id="@+id/emotionText"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
+                                android:layout_marginStart="@dimen/spacing_small"
                                 android:text="@{user.emotionalState.text}"
                                 android:textColor="@color/gray_800"
-                                android:textSize="16sp"
+                                android:textSize="@dimen/text_size_16"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </LinearLayout>

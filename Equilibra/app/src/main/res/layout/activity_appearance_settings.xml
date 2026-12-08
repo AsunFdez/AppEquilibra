@@ -45,14 +45,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="@dimen/spacing_medium">
 
                 <!-- Selector: Vista -->
                 <asunfdiez.com.equilibra.views.SelectorView
                     android:id="@+id/selectorView"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="@dimen/spacing_medium"
                     app:cardTitle="@string/view_mode"
                     app:cardIcon="@drawable/ic_view_mode"
                     app:selectorLabel="@string/view_selector_text"
@@ -63,7 +63,7 @@
                     android:id="@+id/selectorTheme"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="@dimen/spacing_medium"
                     app:cardTitle="@string/theme"
                     app:cardIcon="@drawable/ic_palette"
                     app:selectorLabel="@string/theme"
@@ -74,7 +74,7 @@
                     android:id="@+id/selectorLanguage"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="@dimen/spacing_medium"
                     app:cardTitle="@string/language"
                     app:cardIcon="@drawable/ic_language"
                     app:selectorLabel="@string/language"
@@ -84,20 +84,20 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:cardElevation="1dp"
-                    app:cardCornerRadius="12dp"
+                    app:cardElevation="@dimen/card_elevation_low"
+                    app:cardCornerRadius="@dimen/card_corner_radius_small"
                     app:cardBackgroundColor="@color/info_background">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:padding="16dp"
+                        android:padding="@dimen/spacing_medium"
                         android:gravity="center_vertical">
 
                         <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
+                            android:layout_width="@dimen/icon_size_standard"
+                            android:layout_height="@dimen/icon_size_standard"
                             android:src="@drawable/ic_fea_lightbulb"
                             app:tint="@color/secondary" />
 
@@ -105,9 +105,9 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:layout_marginStart="12dp"
+                            android:layout_marginStart="@dimen/spacing_medium_small"
                             android:text="@string/appearance_tip"
-                            android:textSize="13sp"
+                            android:textSize="@dimen/text_size_13"
                             android:textColor="@color/text_secondary" />
 
                     </LinearLayout>

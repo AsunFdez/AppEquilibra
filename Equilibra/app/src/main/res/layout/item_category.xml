@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center"
-        android:padding="12dp"
+        android:padding="@dimen/spacing_medium_small"
         android:background="@{category.selected ? @drawable/bg_category_selected : @drawable/bg_category_normal}">
 
         <ImageView
@@ -29,9 +29,9 @@
             android:id="@+id/tvCategoryName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/spacing_small"
             android:text="@{category.name}"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_size_12"
             android:textColor="@{category.selected ? @color/primary : @color/textPrimary}"
             android:textStyle="@{category.selected ? `bold` : `normal`}"
             android:maxLines="1"

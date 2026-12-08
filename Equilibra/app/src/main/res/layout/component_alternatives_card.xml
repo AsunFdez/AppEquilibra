@@ -15,24 +15,24 @@
 <androidx.cardview.widget.CardView
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="20dp"
+    android:layout_marginBottom="@dimen/spacing_medium_large"
     android:visibility="@{items != null &amp;&amp; !items.isEmpty() ? View.VISIBLE : View.GONE}"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="2dp"
+    app:cardCornerRadius="@dimen/card_corner_radius_small"
+    app:cardElevation="@dimen/card_elevation_medium"
     app:cardBackgroundColor="@android:color/white">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="@dimen/spacing_medium">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="@dimen/spacing_medium_small">
 
             <ImageView
                 android:layout_width="16dp"
@@ -43,10 +43,10 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="@dimen/spacing_small"
                 android:text="@{title}"
                 android:textColor="@color/primary"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_size_14"
                 android:textStyle="bold" />
 
         </LinearLayout>
@@ -57,14 +57,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="@dimen/spacing_small"
             android:visibility="@{items != null &amp;&amp; items.size() > 0 ? View.VISIBLE : View.GONE}">
 
             <TextView
                 android:layout_width="8dp"
                 android:layout_height="8dp"
                 android:layout_marginTop="6dp"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="@dimen/spacing_small"
                 android:background="@drawable/circle_bullet"
                 android:backgroundTint="@color/primary" />
 
@@ -75,7 +75,7 @@
                 android:layout_weight="1"
                 android:text="@{items != null &amp;&amp; items.size() > 0 ? items.get(0) : ``}"
                 android:textColor="@color/textPrimary"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_size_13"
                 android:lineSpacingExtra="2dp" />
 
         </LinearLayout>
@@ -86,14 +86,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="@dimen/spacing_small"
             android:visibility="@{items != null &amp;&amp; items.size() > 1 ? View.VISIBLE : View.GONE}">
 
             <TextView
                 android:layout_width="8dp"
                 android:layout_height="8dp"
                 android:layout_marginTop="6dp"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="@dimen/spacing_small"
                 android:background="@drawable/circle_bullet"
                 android:backgroundTint="@color/primary" />
 
@@ -104,7 +104,7 @@
                 android:layout_weight="1"
                 android:text="@{items != null &amp;&amp; items.size() > 1 ? items.get(1) : ``}"
                 android:textColor="@color/textPrimary"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_size_13"
                 android:lineSpacingExtra="2dp" />
 
         </LinearLayout>
@@ -121,7 +121,7 @@
                 android:layout_width="8dp"
                 android:layout_height="8dp"
                 android:layout_marginTop="6dp"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="@dimen/spacing_small"
                 android:background="@drawable/circle_bullet"
                 android:backgroundTint="@color/primary" />
 
@@ -132,7 +132,7 @@
                 android:layout_weight="1"
                 android:text="@{items != null &amp;&amp; items.size() > 2 ? items.get(2) : ``}"
                 android:textColor="@color/textPrimary"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_size_13"
                 android:lineSpacingExtra="2dp" />
 
         </LinearLayout>

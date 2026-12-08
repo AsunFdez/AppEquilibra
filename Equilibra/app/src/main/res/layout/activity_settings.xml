@@ -28,7 +28,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/primary"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="@dimen/spacing_medium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -60,7 +60,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="@dimen/spacing_medium">
 
                 <!-- Sección: Cuenta -->
                 <TextView
@@ -68,17 +68,17 @@
                     android:layout_height="wrap_content"
                     android:text="@string/section_account"
                     android:textStyle="bold"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_size_14"
                     android:textColor="@color/primary"
-                    android:layout_marginBottom="8dp"
-                    android:layout_marginTop="8dp" />
+                    android:layout_marginBottom="@dimen/spacing_small"
+                    android:layout_marginTop="@dimen/spacing_small" />
 
                 <!-- Card: Cuenta google -->
                 <asunfdiez.com.equilibra.views.FeatureCard
                     android:id="@+id/cardGoogle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="@dimen/spacing_small"
                     android:clickable="true"
                     android:focusable="true"
                     app:cardBackgroundColor="@color/primary_lightest"
@@ -96,7 +96,7 @@
                     android:id="@+id/cardProfile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="@dimen/spacing_small"
                     android:clickable="true"
                     android:focusable="true"
                     app:cardBackgroundColor="@color/primary_lightest"
@@ -113,7 +113,7 @@
                     android:id="@+id/cardBudget"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="@dimen/spacing_small"
                     android:clickable="true"
                     android:focusable="true"
                     app:cardBackgroundColor="@color/primary_lightest"
@@ -131,17 +131,17 @@
                     android:layout_height="wrap_content"
                     android:text="@string/section_preferences"
                     android:textStyle="bold"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_size_14"
                     android:textColor="@color/primary"
-                    android:layout_marginBottom="8dp"
-                    android:layout_marginTop="16dp" />
+                    android:layout_marginBottom="@dimen/spacing_small"
+                    android:layout_marginTop="@dimen/spacing_medium" />
 
                 <!-- Card: Notificaciones -->
                 <asunfdiez.com.equilibra.views.FeatureCard
                     android:id="@+id/cardNotifications"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="@dimen/spacing_small"
                     android:clickable="true"
                     android:focusable="true"
                     app:cardBackgroundColor="@color/background_secondary"
@@ -158,7 +158,7 @@
                     android:id="@+id/cardAppearance"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="@dimen/spacing_small"
                     android:clickable="true"
                     android:focusable="true"
                     app:cardBackgroundColor="@color/background_secondary"
@@ -177,17 +177,17 @@
                     android:layout_height="wrap_content"
                     android:text="@string/section_info"
                     android:textStyle="bold"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_size_14"
                     android:textColor="@color/primary"
-                    android:layout_marginBottom="8dp"
-                    android:layout_marginTop="16dp" />
+                    android:layout_marginBottom="@dimen/spacing_small"
+                    android:layout_marginTop="@dimen/spacing_medium" />
 
                 <!-- Card: Acerca de -->
                 <asunfdiez.com.equilibra.views.FeatureCard
                     android:id="@+id/cardAbout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="@dimen/spacing_small"
                     android:clickable="true"
                     android:focusable="true"
                     app:cardBackgroundColor="@color/background_accent_light"
@@ -204,10 +204,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/profile_danger_zone"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_size_14"
                     android:textColor="@color/accent"
-                    android:layout_marginBottom="8dp"
-                    android:layout_marginTop="16dp" />
+                    android:layout_marginBottom="@dimen/spacing_small"
+                    android:layout_marginTop="@dimen/spacing_medium" />
 
                 <!-- Botón: Limpiar datos -->
                 <com.google.android.material.button.MaterialButton
@@ -216,7 +216,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/clear_data"
-                    android:layout_marginBottom="8dp" />
+                    android:layout_marginBottom="@dimen/spacing_small" />
 
                 <!-- Botón: Reset App -->
                 <com.google.android.material.button.MaterialButton
@@ -225,7 +225,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/reset_app"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_marginBottom="@dimen/spacing_medium" />
 
                 <!-- Sección: Gestión de Datos -->
                 <TextView
@@ -233,10 +233,10 @@
                     android:layout_height="wrap_content"
                     android:text="@string/section_data_management"
                     android:textStyle="bold"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_size_14"
                     android:textColor="@color/primary"
-                    android:layout_marginBottom="8dp"
-                    android:layout_marginTop="8dp" />
+                    android:layout_marginBottom="@dimen/spacing_small"
+                    android:layout_marginTop="@dimen/spacing_small" />
 
                 <!-- Botón: Exportar CSV -->
                 <com.google.android.material.button.MaterialButton
@@ -245,7 +245,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/export_csv"
-                    android:layout_marginBottom="8dp" />
+                    android:layout_marginBottom="@dimen/spacing_small" />
 
                 <!-- Botón: Importar CSV -->
                 <com.google.android.material.button.MaterialButton
@@ -254,7 +254,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/import_csv"
-                    android:layout_marginBottom="8dp" />
+                    android:layout_marginBottom="@dimen/spacing_small" />
 
                 <!-- Botón: Generar Dummy y CSV -->
                 <com.google.android.material.button.MaterialButton
@@ -264,7 +264,7 @@
                     android:layout_height="wrap_content"
                     android:visibility="gone"
                     android:text="@string/generate_dummy_csv"
-                    android:layout_marginBottom="8dp" />
+                    android:layout_marginBottom="@dimen/spacing_small" />
 
                 <!-- Botón: Exportar Base de Datos JSON -->
                 <com.google.android.material.button.MaterialButton
@@ -273,7 +273,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/export_db_json"
-                    android:layout_marginBottom="8dp" />
+                    android:layout_marginBottom="@dimen/spacing_small" />
 
                 <!-- Botón: Importar Base de Datos JSON -->
                 <com.google.android.material.button.MaterialButton
@@ -282,7 +282,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/import_db_json"
-                    android:layout_marginBottom="8dp" />
+                    android:layout_marginBottom="@dimen/spacing_small" />
 
             </LinearLayout>
 

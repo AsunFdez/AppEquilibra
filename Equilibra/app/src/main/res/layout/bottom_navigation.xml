@@ -31,7 +31,7 @@
             android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="vertical"
-            android:paddingBottom="8dp">
+            android:paddingBottom="@dimen/spacing_small">
 
             <!-- Top Border -->
             <View
@@ -44,9 +44,9 @@
                 android:layout_height="wrap_content"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-                android:paddingStart="24dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="24dp">
+                android:paddingStart="@dimen/spacing_large"
+                android:paddingTop="@dimen/spacing_small"
+                android:paddingEnd="@dimen/spacing_large">
 
                 <!-- Navigation Items -->
                 <LinearLayout
@@ -63,8 +63,8 @@
                         android:gravity="center"
                         android:onClick='@{() -> handler.onHomeClick()}'
                         android:orientation="vertical"
-                        android:paddingTop="8dp"
-                        android:paddingBottom="8dp">
+                        android:paddingTop="@dimen/spacing_small"
+                        android:paddingBottom="@dimen/spacing_small">
 
                         <ImageView
                             android:id="@+id/navHomeIcon"
@@ -79,7 +79,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/nav_home_text"
                             android:textColor='@{activeTab.equals("home") ? @color/primary : @color/gray_400}'
-                            android:textSize="12sp"
+                            android:textSize="@dimen/text_size_12"
                             android:textStyle='@{activeTab.equals("home") ? "bold" : "normal"}' />
                     </LinearLayout>
                     <!-- Análisis Button -->
@@ -91,8 +91,8 @@
                         android:gravity="center"
                         android:onClick='@{() -> handler.onAnalysisClick()}'
                         android:orientation="vertical"
-                        android:paddingTop="8dp"
-                        android:paddingBottom="8dp">
+                        android:paddingTop="@dimen/spacing_small"
+                        android:paddingBottom="@dimen/spacing_small">
 
                         <ImageView
                             android:id="@+id/navAnalysisIcon"
@@ -107,7 +107,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/nav_analysis_text"
                             android:textColor='@{activeTab.equals("analysis") ? @color/primary : @color/gray_400}'
-                            android:textSize="12sp"
+                            android:textSize="@dimen/text_size_12"
                             android:textStyle='@{activeTab.equals("analysis") ? "bold" : "normal"}' />
                     </LinearLayout>
 
@@ -126,8 +126,8 @@
                         android:gravity="center"
                         android:onClick='@{() -> handler.onAchievementsClick()}'
                         android:orientation="vertical"
-                        android:paddingTop="8dp"
-                        android:paddingBottom="8dp">
+                        android:paddingTop="@dimen/spacing_small"
+                        android:paddingBottom="@dimen/spacing_small">
 
                         <ImageView
                             android:id="@+id/navAchievementsIcon"
@@ -142,7 +142,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/nav_achievements_text"
                             android:textColor='@{activeTab.equals("achievements") ? @color/primary : @color/gray_400}'
-                            android:textSize="12sp"
+                            android:textSize="@dimen/text_size_12"
                             android:textStyle='@{activeTab.equals("achievements") ? "bold" : "normal"}' />
                     </LinearLayout>
 
@@ -155,8 +155,8 @@
                         android:gravity="center"
                         android:onClick='@{() -> handler.onSettingsClick()}'
                         android:orientation="vertical"
-                        android:paddingTop="8dp"
-                        android:paddingBottom="8dp">
+                        android:paddingTop="@dimen/spacing_small"
+                        android:paddingBottom="@dimen/spacing_small">
 
                         <ImageView
                             android:id="@+id/navSettingsIcon"
@@ -171,7 +171,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/nav_settings_text"
                             android:textColor='@{activeTab.equals("settings") ? @color/primary : @color/gray_400}'
-                            android:textSize="12sp"
+                            android:textSize="@dimen/text_size_12"
                             android:textStyle='@{activeTab.equals("settings") ? "bold" : "normal"}' />
                     </LinearLayout>
                 </LinearLayout>
@@ -186,9 +186,9 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:onClick='@{(v) -> handler.onAddExpenseClick(v)}'
-                    app:cardElevation="12dp"
+                    app:cardElevation="@dimen/card_elevation_extra_high"
                     app:cardBackgroundColor="@color/primary"
-                    app:cardCornerRadius="32dp">
+                    app:cardCornerRadius="@dimen/card_corner_radius_extra_large">
 
                     <ImageView
                         android:layout_width="32dp"

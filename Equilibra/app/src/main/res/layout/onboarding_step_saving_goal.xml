@@ -11,23 +11,23 @@
     <androidx.cardview.widget.CardView
         android:layout_width="320dp"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="24dp"
-        app:cardElevation="8dp"
+        app:cardCornerRadius="@dimen/card_corner_radius_large"
+        app:cardElevation="@dimen/card_elevation_high"
         app:cardBackgroundColor="@color/background_card">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="@dimen/spacing_large">
 
             <!-- Icon Container -->
             <FrameLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:layout_marginTop="32dp"
-                android:layout_marginBottom="32dp">
+                android:layout_marginTop="@dimen/spacing_extra_large"
+                android:layout_marginBottom="@dimen/spacing_extra_large">
 
                 <View
                     android:layout_width="96dp"
@@ -47,29 +47,29 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="@dimen/spacing_medium"
                 android:gravity="center"
                 android:text="@string/saving_goal_title"
                 android:textColor="@color/gray_800"
-                android:textSize="24sp"
+                android:textSize="@dimen/text_size_24"
                 android:textStyle="bold" />
 
             <!-- Subtitle -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="32dp"
+                android:layout_marginBottom="@dimen/spacing_extra_large"
                 android:gravity="center"
                 android:text="@string/saving_goal_subtitle"
                 android:textColor="@color/gray_600"
-                android:textSize="16sp" />
+                android:textSize="@dimen/text_size_16" />
 
             <!-- Goal Input -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/goalInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
+                android:layout_marginBottom="@dimen/spacing_large"
                 android:hint="@string/profile_goal_name_hint"
                 app:placeholderText="@string/hint_input_goal"
                 style="@style/InputField">
@@ -79,8 +79,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@{viewModel.savingGoal.name}"
-                    android:padding="16dp"
-                    android:textSize="18sp"
+                    android:padding="@dimen/spacing_medium"
+                    android:textSize="@dimen/text_size_18"
                     android:inputType="textCapSentences"
                     style="@style/InputField.EditText"/>
             </com.google.android.material.textfield.TextInputLayout>
@@ -90,7 +90,7 @@
                 android:id="@+id/amountInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
+                android:layout_marginBottom="@dimen/spacing_large"
                 android:hint="@string/hint_amount"
                 app:placeholderText="0.00"
                 style="@style/InputField">
@@ -102,8 +102,8 @@
                     android:inputType="numberDecimal"
                     android:digits="0123456789.,"
                     android:text='@{String.valueOf(viewModel.savingGoal.targetAmount)}'
-                    android:padding="16dp"
-                    android:textSize="18sp"
+                    android:padding="@dimen/spacing_medium"
+                    android:textSize="@dimen/text_size_18"
                     android:textStyle="bold"
                     style="@style/InputField.EditText"/>
             </com.google.android.material.textfield.TextInputLayout>
@@ -113,7 +113,7 @@
                 android:id="@+id/dateInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
+                android:layout_marginBottom="@dimen/spacing_large"
                 android:hint="@string/hint_date"
                 style="@style/InputField">
 
@@ -125,8 +125,8 @@
                     android:focusable="false"
                     android:inputType="none"
                     android:text="@{viewModel.savingGoal.deadline}"
-                    android:padding="16dp"
-                    android:textSize="18sp"
+                    android:padding="@dimen/spacing_medium"
+                    android:textSize="@dimen/text_size_18"
                     style="@style/InputField.EditText"/>
             </com.google.android.material.textfield.TextInputLayout>
 

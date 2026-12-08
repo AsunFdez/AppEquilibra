@@ -25,23 +25,23 @@
             android:background="@drawable/header_gradient"
             android:elevation="8dp"
             android:orientation="vertical"
-            android:paddingTop="16dp"
-            android:paddingBottom="24dp"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
+            android:paddingTop="@dimen/spacing_medium"
+            android:paddingBottom="@dimen/spacing_large"
+            android:paddingStart="@dimen/spacing_large"
+            android:paddingEnd="@dimen/spacing_large"
             app:layout_constraintTop_toTopOf="parent">
 
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="@dimen/spacing_medium">
 
                 <ImageView
                     android:id="@+id/btnBack"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:background="@drawable/button_translucent"
-                    android:padding="8dp"
+                    android:padding="@dimen/spacing_small"
                     android:src="@drawable/ic_arrow_back"
                     app:tint="@android:color/white" />
 
@@ -57,7 +57,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/interventions"
                         android:textColor="@android:color/white"
-                        android:textSize="22sp"
+                        android:textSize="@dimen/text_size_22"
                         android:textStyle="bold" />
 
                 </LinearLayout>

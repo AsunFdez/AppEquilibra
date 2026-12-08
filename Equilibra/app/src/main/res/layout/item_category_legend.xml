@@ -11,8 +11,8 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingVertical="8dp"
-        android:layout_marginEnd="20dp">
+        android:paddingVertical="@dimen/spacing_small"
+        android:layout_marginEnd="@dimen/spacing_medium_large">
 
         <View
             android:id="@+id/colorIndicator"
@@ -27,10 +27,10 @@
             android:id="@+id/tvCategoryName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="@dimen/spacing_small"
             android:text="@{category.category}"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_size_12"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/tvPercentage"
             app:layout_constraintStart_toEndOf="@id/colorIndicator"
@@ -42,7 +42,7 @@
             android:layout_height="wrap_content"
             android:text='@{String.format("%.0f%%", category.percentage)}'
             android:textColor="@color/text_primary"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_size_12"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

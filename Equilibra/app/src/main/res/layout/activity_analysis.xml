@@ -28,8 +28,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/header_gradient_secondary"
-                android:paddingHorizontal="20dp"
-                android:layout_marginBottom="24dp"
+                android:paddingHorizontal="@dimen/spacing_medium_large"
+                android:layout_marginBottom="@dimen/spacing_large"
                 app:layout_constraintTop_toTopOf="parent">
 
                 <ImageButton
@@ -37,7 +37,7 @@
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:layout_alignParentStart="true"
-                    android:layout_marginTop="20dp"
+                    android:layout_marginTop="@dimen/spacing_medium_large"
                     android:background="@drawable/button_translucent"
                     android:src="@drawable/ic_arrow_back"
                     app:tint="@android:color/white" />
@@ -47,7 +47,7 @@
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:layout_alignParentEnd="true"
-                    android:layout_marginTop="20dp"
+                    android:layout_marginTop="@dimen/spacing_medium_large"
                     android:background="@drawable/button_translucent"
                     android:contentDescription="@string/open_screen_guide"
                     android:src="@drawable/ic_info"
@@ -60,10 +60,10 @@
                     android:layout_below="@id/btnBack"
                     android:layout_alignParentStart="true"
                     android:layout_toStartOf="@id/togglePeriod"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="@dimen/spacing_medium_small"
                     android:text="@string/analysis"
                     android:textColor="@android:color/white"
-                    android:textSize="22sp"
+                    android:textSize="@dimen/text_size_22"
                     android:textStyle="bold" />
 
                 <com.google.android.material.button.MaterialButtonToggleGroup
@@ -72,7 +72,7 @@
                     android:layout_height="wrap_content"
                     android:layout_below="@id/btnGuide"
                     android:layout_alignParentEnd="true"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="@dimen/spacing_small"
                     app:checkedButton="@+id/btnWeekly"
                     app:singleSelection="true"
                     app:selectionRequired="true"> <!-- Evita que se puedan desmarcar ambos -->
@@ -106,12 +106,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_below="@id/togglePeriod"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginTop="@dimen/spacing_medium_small"
+                    android:layout_marginBottom="@dimen/spacing_medium_small"
                     android:layout_alignParentStart="true"
                     android:background="@drawable/bg_spinner_translucent"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="4dp"
+                    android:paddingHorizontal="@dimen/spacing_small"
+                    android:paddingVertical="@dimen/spacing_extra_small"
                     android:orientation="horizontal">
 
                     <TextView
@@ -119,8 +119,8 @@
                         android:layout_height="wrap_content"
                         android:text="@string/period"
                         android:textColor="@android:color/white"
-                        android:textSize="14sp"
-                        android:layout_marginEnd="8dp"/>
+                        android:textSize="@dimen/text_size_14"
+                        android:layout_marginEnd="@dimen/spacing_small"/>
 
                     <Spinner
                         android:id="@+id/spinnerPeriod"
@@ -152,15 +152,15 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:paddingHorizontal="16dp"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginTop="@dimen/spacing_medium_small"
+                        android:paddingHorizontal="@dimen/spacing_medium"
+                        android:layout_marginBottom="@dimen/spacing_medium"
                         android:orientation="horizontal">
 
                         <include
                             android:id="@+id/cardExpenses"
                             layout="@layout/component_summary_card"
-                            android:layout_margin="4dp"
+                            android:layout_margin="@dimen/spacing_extra_small"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1" />
@@ -168,7 +168,7 @@
                         <include
                             android:id="@+id/cardSavings"
                             layout="@layout/component_summary_card"
-                            android:layout_margin="4dp"
+                            android:layout_margin="@dimen/spacing_extra_small"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1" />
@@ -180,8 +180,8 @@
                         layout="@layout/component_pie_chart"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="16dp"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginHorizontal="@dimen/spacing_medium"
+                        android:layout_marginBottom="@dimen/spacing_medium"
                         app:title="@{@string/expenses_by_category}"
                         app:hasData="@{viewModel.pieChartData}"
                         app:analysisEntries="@{viewModel.analysisState.pieEntries}"
@@ -193,8 +193,8 @@
                         layout="@layout/component_bar_chart"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="16dp"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginHorizontal="@dimen/spacing_medium"
+                        android:layout_marginBottom="@dimen/spacing_medium"
                         app:title="@{viewModel.isWeekly ? @string/weekly_tendency : @string/trend_monthly}"
                         app:hasData="@{viewModel.barChartData}"
                         app:chartData="@{viewModel.chartValues}"
@@ -208,7 +208,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:layout_marginBottom="24dp"
+                        android:layout_marginBottom="@dimen/spacing_large"
                         android:text="@string/comparative_analysis"
                         app:icon="@drawable/ic_ana_chart_column_decreasing" />
 

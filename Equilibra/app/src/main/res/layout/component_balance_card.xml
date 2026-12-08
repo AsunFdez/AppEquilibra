@@ -11,24 +11,24 @@
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="@dimen/spacing_medium_small"
         app:cardBackgroundColor="@color/secondary_lighter"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="4dp">
+        app:cardCornerRadius="@dimen/card_corner_radius"
+        app:cardElevation="@dimen/card_elevation">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="@dimen/spacing_medium_large">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/balance"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_size_14"
                 android:textColor="@color/text_secondary"
-                android:layout_marginBottom="8dp" />
+                android:layout_marginBottom="@dimen/spacing_small" />
 
             <TextView
                 android:id="@+id/tvMainBalance"
@@ -37,7 +37,7 @@
                 app:formattedAmount="@{viewModel.balance}"
                 android:textSize="36sp"
                 android:textColor="@color/text_primary"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="@dimen/spacing_medium" />
 
             <!-- Mini cards de resumen -->
             <LinearLayout

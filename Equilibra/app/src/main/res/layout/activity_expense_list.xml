@@ -24,23 +24,23 @@
             android:background="@drawable/header_gradient"
             android:elevation="8dp"
             android:orientation="vertical"
-            android:paddingTop="16dp"
-            android:paddingBottom="24dp"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
+            android:paddingTop="@dimen/spacing_medium"
+            android:paddingBottom="@dimen/spacing_large"
+            android:paddingStart="@dimen/spacing_large"
+            android:paddingEnd="@dimen/spacing_large"
             app:layout_constraintTop_toTopOf="parent">
 
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="@dimen/spacing_medium">
 
                 <ImageView
                     android:id="@+id/btnBack"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:background="@drawable/button_translucent"
-                    android:padding="8dp"
+                    android:padding="@dimen/spacing_small"
                     android:src="@drawable/ic_arrow_back"
                     app:tint="@android:color/white" />
 
@@ -56,7 +56,7 @@
                         android:layout_height="wrap_content"
                         android:text='@{viewModel.isExpenseMode ? @string/my_expenses_tile : @string/total_income}'
                         android:textColor="@android:color/white"
-                        android:textSize="22sp"
+                        android:textSize="@dimen/text_size_22"
                         android:textStyle="bold" />
 
                     <com.google.android.material.button.MaterialButtonToggleGroup
@@ -99,7 +99,7 @@
                         android:alpha="0.8"
                         android:text='@{String.format(@string/registers_count, viewModel.totalRecords)}'
                         android:textColor="@android:color/white"
-                        android:textSize="14sp" />
+                        android:textSize="@dimen/text_size_14" />
                 </LinearLayout>
 
                 <ImageView
@@ -107,7 +107,7 @@
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:background="@drawable/button_translucent"
-                    android:padding="8dp"
+                    android:padding="@dimen/spacing_small"
                     android:src="@drawable/ic_cloud_sync"
                     android:layout_alignParentEnd="true"
                     app:tint="@android:color/white" />
@@ -118,21 +118,21 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/white_alpha_90"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="@dimen/card_corner_radius"
                 app:cardElevation="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="@dimen/spacing_medium">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text='@{viewModel.isExpenseMode ? @string/total_amount_expenses : @string/total_income}'
                         android:textColor="@color/text_secondary"
-                        android:textSize="14sp" />
+                        android:textSize="@dimen/text_size_14" />
 
                     <TextView
                         android:id="@+id/tvTotalAmount"
@@ -140,7 +140,7 @@
                         android:layout_height="wrap_content"
                         android:text='@{viewModel.totalAmount+ "€"}'
                         android:textColor="@color/primary"
-                        android:textSize="32sp"
+                        android:textSize="@dimen/text_size_32"
                         android:textStyle="bold" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -163,26 +163,26 @@
                     android:id="@+id/cardCalendar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_margin="16dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="2dp"
+                    android:layout_margin="@dimen/spacing_medium"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardElevation="@dimen/card_elevation_medium"
                     app:cardBackgroundColor="@color/background_card">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="16dp">
+                        android:padding="@dimen/spacing_medium">
 
                         <RelativeLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="16dp">
+                            android:layout_marginBottom="@dimen/spacing_medium">
 
                             <ImageView
                                 android:id="@+id/btnPrevMonth"
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
+                                android:layout_width="@dimen/icon_size_standard"
+                                android:layout_height="@dimen/icon_size_standard"
                                 android:layout_alignParentStart="true"
                                 android:src="@drawable/ic_nav_chevron_left"
                                 app:tint="@color/gray_600" />
@@ -200,15 +200,15 @@
                                     android:layout_height="wrap_content"
                                     android:text='@{viewModel.currentMonthYear}'
                                     android:textColor="@color/text_primary"
-                                    android:textSize="16sp"
+                                    android:textSize="@dimen/text_size_16"
                                     android:textStyle="bold"
                                     tools:text="Enero de 2026" />
                             </LinearLayout>
 
                             <ImageView
                                 android:id="@+id/btnNextMonth"
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
+                                android:layout_width="@dimen/icon_size_standard"
+                                android:layout_height="@dimen/icon_size_standard"
                                 android:layout_alignParentEnd="true"
                                 android:src="@drawable/ic_nav_chevron_right"
                                 app:tint="@color/gray_600" />
@@ -234,7 +234,7 @@
                             android:id="@+id/rvCalendar"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="@dimen/spacing_small"
                             app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
                             app:spanCount="7"
                             tools:listitem="@layout/item_calendar_day" />
