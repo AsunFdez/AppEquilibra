@@ -16,6 +16,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AlertDialog;
 import androidx.databinding.DataBindingUtil;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -254,11 +256,26 @@ public class AddExpenseActivity extends AppCompatActivity {
 
         binding.etDescription.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
-                binding.contentScroll.post(() ->
-                        binding.contentScroll.smoothScrollTo(0, binding.etDescription.getBottom())
-                );
+                binding.contentScroll.post(this::keepDescriptionVisible);
             }
         });
+
+        binding.contentScroll.addOnLayoutChangeListener((v, left, top, right, bottom,
+                                                         oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (binding.etDescription.hasFocus()
+                    && (bottom - top) != (oldBottom - oldTop)) {
+                binding.contentScroll.post(this::keepDescriptionVisible);
+            }
+        });
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, windowInsets) -> {
+            if (windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom > 0
+                    && binding.etDescription.hasFocus()) {
+                binding.contentScroll.post(this::keepDescriptionVisible);
+            }
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(binding.getRoot());
 
         // Asegurar que el teclado numérico se muestra al hacer focus en el importe
         binding.etAmount.setOnFocusChangeListener((v, hasFocus) -> {
@@ -266,6 +283,17 @@ public class AddExpenseActivity extends AppCompatActivity {
                 AnimationHelper.applyScaleAnimation(binding.cardAmount);
             }
         });
+    }
+
+    private void keepDescriptionVisible() {
+        if (binding == null || !binding.etDescription.hasFocus()) {
+            return;
+        }
+
+        Rect descriptionBounds = new Rect();
+        binding.etDescription.getDrawingRect(descriptionBounds);
+        binding.contentScroll.requestChildRectangleOnScreen(
+                binding.etDescription, descriptionBounds, true);
     }
 
     /**

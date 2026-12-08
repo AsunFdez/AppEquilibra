@@ -16,7 +16,7 @@
         <RelativeLayout
             android:id="@+id/headerSection"
             android:layout_width="match_parent"
-            android:layout_height="160dp"
+            android:layout_height="wrap_content"
             android:background="@drawable/header_gradient_secondary"
             android:paddingHorizontal="20dp"
             app:layout_constraintTop_toTopOf="parent">

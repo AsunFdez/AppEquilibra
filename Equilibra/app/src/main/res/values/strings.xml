@@ -39,8 +39,8 @@
     <string name="tour_finish">Finalizar</string>
     <string name="home_guide_profile_title">Tu perfil</string>
     <string name="home_guide_profile_description">El avatar te da acceso a tu perfil para consultar o actualizar tus datos.</string>
-    <string name="home_guide_expenses_title">Tus gastos</string>
-    <string name="home_guide_expenses_description">La tarjeta Mis Gastos te permite consultar, editar o eliminar los registros. Si no la ves, deslízate hacia abajo</string>
+    <string name="home_guide_expenses_title">Ingresos y Gastos</string>
+    <string name="home_guide_expenses_description">La tarjeta Ingresos y Gastos te permite consultar, editar o eliminar los registros. Si no la ves, desliza hacia abajo</string>
     <string name="home_guide_navigation_title">Muévete por Equilibra</string>
     <string name="home_guide_navigation_description">La barra inferior reúne los accesos a Inicio, Análisis, añadir gastos, Logros y Ajustes.</string>
     <string name="week_budget_progress">%1$d/%2$d días bajo presupuesto</string>
