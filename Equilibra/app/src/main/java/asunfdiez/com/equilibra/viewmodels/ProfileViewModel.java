@@ -389,24 +389,27 @@ public class ProfileViewModel extends AndroidViewModel {
 
     public void syncProfileWithGoogle(String name, String email, String photoUrl) {
         Log.d(TAG, "syncProfileWithGoogle: Iniciando sincronización");
-        UserProfile user = userProfile.getValue();
-        if (user == null) {
-            user = new UserProfile();
-        }
-        
-        user.setName(name);
-        user.setEmail(email);
-        user.setPhotoUrl(photoUrl);
+        databaseExecutor.execute(() -> {
+            try {
+                UserProfile user = userProfileController.getUserProfileSync();
+                if (user == null) {
+                    user = new UserProfile();
+                    user.setId(1);
+                }
+                
+                user.setName(name);
+                user.setEmail(email);
+                user.setPhotoUrl(photoUrl);
 
-        try {
-            userProfileController.updateUser(user, () -> {
-                Log.d(TAG, "syncProfileWithGoogle: Perfil actualizado correctamente");
-                successMessage.postValue(getApplication().getString(R.string.profile_updated_success));
-            });
-        } catch (Exception e) {
-            Log.e(TAG, "Error al sincronizar con Google", e);
-            errorMessage.postValue(getApplication().getString(R.string.error_updating_profile));
-        }
+                userProfileController.updateUser(user, () -> {
+                    Log.d(TAG, "syncProfileWithGoogle: Perfil actualizado correctamente");
+                    successMessage.postValue(getApplication().getString(R.string.profile_updated_success));
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "Error al sincronizar con Google", e);
+                errorMessage.postValue(getApplication().getString(R.string.error_updating_profile));
+            }
+        });
     }
 
     public void handleBackPress(Runnable onFinish) {

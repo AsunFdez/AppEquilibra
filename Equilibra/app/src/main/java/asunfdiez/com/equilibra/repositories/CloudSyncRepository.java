@@ -131,11 +131,11 @@ public class CloudSyncRepository {
     }
 
     /**
-     * Sincroniza todos los datos locales con la nube (Pull + Push).
+     * Sincroniza todos los datos locales con la nube (Push + Pull).
      */
     public void syncAll(String uid) throws Exception {
-        pullAllSync(uid);
         pushAllSync(uid);
+        pullAllSync(uid);
     }
 
     public void pullAllSync(String uid) throws Exception {
@@ -153,6 +153,18 @@ public class CloudSyncRepository {
             UserProfile remoteProfile = profileDoc.toObject(UserProfile.class);
             if (remoteProfile != null) {
                 remoteProfile.setId(localUserId);
+                if ((remoteProfile.getPhotoUrl() == null || remoteProfile.getPhotoUrl().isEmpty())
+                        && localProfile.getPhotoUrl() != null && !localProfile.getPhotoUrl().isEmpty()) {
+                    remoteProfile.setPhotoUrl(localProfile.getPhotoUrl());
+                }
+                if ((remoteProfile.getName() == null || remoteProfile.getName().isEmpty())
+                        && localProfile.getName() != null && !localProfile.getName().isEmpty()) {
+                    remoteProfile.setName(localProfile.getName());
+                }
+                if ((remoteProfile.getEmail() == null || remoteProfile.getEmail().isEmpty())
+                        && localProfile.getEmail() != null && !localProfile.getEmail().isEmpty()) {
+                    remoteProfile.setEmail(localProfile.getEmail());
+                }
                 dbLocal.userProfileDao().insertOrUpdate(remoteProfile);
             }
         }

@@ -50,18 +50,38 @@
                 android:orientation="vertical"
                 android:padding="@dimen/spacing_medium">
 
-                <!-- Puntos Totales -->
-                <TextView
-                    android:id="@+id/tvTotalPoints"
+                <!-- Puntos Totales y Botón Refrescar -->
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@{viewModel.pointsText}"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/text_size_32"
-                    android:textStyle="bold"
-                    tools:text="350 pts" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvTotalPoints"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@{viewModel.pointsText}"
+                        android:textColor="@android:color/white"
+                        android:textSize="@dimen/text_size_32"
+                        android:textStyle="bold"
+                        tools:text="350 pts" />
+
+                    <com.google.android.material.floatingactionbutton.FloatingActionButton
+                        android:id="@+id/fabRefresh"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_medium"
+                        android:contentDescription="@string/refresh_achievements"
+                        android:src="@drawable/ic_refresh"
+                        app:backgroundTint="@color/accent"
+                        app:elevation="6dp"
+                        app:fabSize="mini"
+                        app:tint="@android:color/white" />
+
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -225,21 +245,6 @@
 
         </androidx.core.widget.NestedScrollView>
 
-        <!-- FAB para refrescar logros (Arriba a la derecha) -->
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/fabRefresh"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="@dimen/spacing_small"
-            android:layout_marginEnd="56dp"
-            android:contentDescription="@string/refresh_achievements"
-            android:src="@drawable/ic_refresh"
-            app:backgroundTint="@color/accent"
-            app:elevation="6dp"
-            app:fabSize="mini"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tint="@android:color/white" />
 
         <!-- Loading Indicator -->
         <ProgressBar

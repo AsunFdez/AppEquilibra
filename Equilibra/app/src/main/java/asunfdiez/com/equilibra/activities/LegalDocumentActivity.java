@@ -67,13 +67,29 @@ public class LegalDocumentActivity extends AppCompatActivity {
         root.setBackgroundColor(Color.WHITE);
         root.setPadding(dp(16), dp(12), dp(16), dp(8));
 
+        LinearLayout headingLayout = new LinearLayout(this);
+        headingLayout.setOrientation(LinearLayout.HORIZONTAL);
+        headingLayout.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        headingLayout.setPadding(0, 0, 0, dp(12));
+
         TextView heading = new TextView(this);
         heading.setText(document.title);
         heading.setTextSize(20);
         heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         heading.setTextColor(Color.BLACK);
-        heading.setPadding(0, 0, 0, dp(12));
-        root.addView(heading, new LinearLayout.LayoutParams(
+        headingLayout.addView(heading, new LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                1f));
+
+        com.google.android.material.button.MaterialButton closeButton = new com.google.android.material.button.MaterialButton(this);
+        closeButton.setText("Cerrar");
+        closeButton.setOnClickListener(v -> finish());
+        headingLayout.addView(closeButton, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        root.addView(headingLayout, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 

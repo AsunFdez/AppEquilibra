@@ -191,10 +191,12 @@ public class Expense {
         this.notes = notes;
     }
 
+    @com.google.firebase.firestore.Exclude
     public boolean isExpense() {
         return "expense".equals(type);
     }
 
+    @com.google.firebase.firestore.Exclude
     public String getFormattedDateTime() {
         if (this.time == null || this.date == null) return "";
         return this.date + " - " + this.time;

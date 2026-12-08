@@ -12,14 +12,19 @@ public class ComparativeAnalysisState {
     public final double balance;
     public final List<CategoryAnalysis> pieEntries;
     public final boolean hasData;
+    public final long startTime;
+    public final long endTime;
 
     public ComparativeAnalysisState(String periodLabel, double totalExpenses, double totalIncome, 
-                                    double balance, List<CategoryAnalysis> pieEntries, boolean hasData) {
+                                    double balance, List<CategoryAnalysis> pieEntries, boolean hasData,
+                                    long startTime, long endTime) {
         this.periodLabel = periodLabel;
         this.totalExpenses = totalExpenses;
         this.totalIncome = totalIncome;
         this.balance = balance;
         this.pieEntries = pieEntries;
         this.hasData = hasData;
+        this.startTime = startTime;
+        this.endTime = endTime;
     }
 }

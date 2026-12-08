@@ -70,6 +70,7 @@
 
         <!-- Card de Gráfico Circular -->
         <include
+            android:id="@+id/componentPieChart"
             layout="@layout/component_pie_chart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

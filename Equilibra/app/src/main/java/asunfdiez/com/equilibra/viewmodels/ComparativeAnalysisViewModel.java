@@ -9,8 +9,10 @@ import androidx.lifecycle.MutableLiveData;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.Executors;
 
 import asunfdiez.com.equilibra.R;
@@ -18,6 +20,7 @@ import asunfdiez.com.equilibra.controllers.AnalyticsController;
 import asunfdiez.com.equilibra.controllers.UserProfileController;
 import asunfdiez.com.equilibra.models.CategoryAnalysis;
 import asunfdiez.com.equilibra.models.ComparativeAnalysisState;
+import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 import asunfdiez.com.equilibra.models.UserProfile;
 
 public class ComparativeAnalysisViewModel extends AndroidViewModel {
@@ -167,7 +170,53 @@ public class ComparativeAnalysisViewModel extends AndroidViewModel {
         }
 
         String label = periodOptions.getValue().get(index);
-        return new ComparativeAnalysisState(label, totalExpenses, totalIncome, totalIncome - totalExpenses, pieEntries, totalExpenses > 0);
+        return new ComparativeAnalysisState(label, totalExpenses, totalIncome, totalIncome - totalExpenses, pieEntries, totalExpenses > 0, start, end);
+    }
+
+    public LiveData<List<ExpenseWithCategory>> loadExpensesForPieCategory(
+            CategoryAnalysis selectedCategory,
+            List<CategoryAnalysis> pieEntries,
+            long start,
+            long end) {
+        MutableLiveData<List<ExpenseWithCategory>> result = new MutableLiveData<>();
+        Executors.newSingleThreadExecutor().execute(() -> {
+            try {
+                List<ExpenseWithCategory> expenses =
+                        analyticsController.getExpensesWithCategoryInRange(start, end);
+                List<ExpenseWithCategory> selected = new ArrayList<>();
+                boolean restCategory = selectedCategory != null
+                        && getApplication().getString(R.string.rest_category).equals(selectedCategory.getCategory());
+                Set<Long> visibleCategoryIds = new HashSet<>();
+                if (pieEntries != null) {
+                    for (CategoryAnalysis entry : pieEntries) {
+                        if (!getApplication().getString(R.string.rest_category).equals(entry.getCategory())) {
+                            visibleCategoryIds.add(entry.getCategoryId());
+                        }
+                    }
+                }
+
+                for (ExpenseWithCategory expense : expenses) {
+                    if (expense.getExpense() != null && expense.getExpense().isExpense()) {
+                        Long expenseCategoryId = expense.getExpense().getCategory();
+                        boolean match = false;
+                        if (restCategory) {
+                            match = expenseCategoryId == null || !visibleCategoryIds.contains(expenseCategoryId);
+                        } else {
+                            match = selectedCategory != null
+                                    && expenseCategoryId != null
+                                    && expenseCategoryId == selectedCategory.getCategoryId();
+                        }
+                        if (match) {
+                            selected.add(expense);
+                        }
+                    }
+                }
+                result.postValue(selected);
+            } catch (RuntimeException e) {
+                android.util.Log.e("ComparativeAnalysisViewModel", "Error loading selected expenses", e);
+            }
+        });
+        return result;
     }
 
     public LiveData<List<String>> getPeriodOptions() { return periodOptions; }

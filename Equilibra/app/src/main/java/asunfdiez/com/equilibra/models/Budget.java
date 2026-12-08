@@ -160,6 +160,7 @@ public class Budget {
     /**
      * Obtiene el símbolo de moneda
      */
+    @com.google.firebase.firestore.Exclude
     public String getCurrencySymbol() {
         switch (currency) {
             case Constants.CURRENCY_EUR:

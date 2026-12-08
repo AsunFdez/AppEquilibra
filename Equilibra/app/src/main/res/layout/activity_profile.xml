@@ -104,6 +104,7 @@
                     android:id="@+id/btnGoogleProfile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_margin="@dimen/spacing_medium"
                     android:text="@string/profile_google"
                     app:icon="@drawable/ic_google"
                     app:iconGravity="textStart"
@@ -138,6 +139,7 @@
                         android:id="@+id/tvProfileEmail"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/spacing_medium"
                         android:text="@{user.email}"
                         android:textSize="@dimen/text_size_14"
                         android:textColor="@color/text_secondary"
@@ -285,14 +287,14 @@
 
                     <!-- Zona de peligro -->
                     <TextView
-                        id="@+id/tvDangerZone"
+                        android:id="@+id/tvDangerZone"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/profile_danger_zone"
                         android:textSize="@dimen/text_size_14"
                         android:textColor="@color/accent"
+                        android:layout_margin="@dimen/spacing_medium"
                         android:layout_marginBottom="@dimen/spacing_medium_small"
-                        android:paddingStart="@dimen/spacing_extra_small"
                         android:visibility="@{viewModel.editMode ? View.GONE : View.VISIBLE}"/>
 
                     <com.google.android.material.button.MaterialButton
@@ -302,9 +304,6 @@
                         android:layout_height="wrap_content"
                         android:text="@string/delete_account"
                         android:visibility="@{viewModel.editMode ? View.GONE : View.VISIBLE}"/>
-
-
-
 
                 </LinearLayout>
 
