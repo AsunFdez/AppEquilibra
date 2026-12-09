@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "621384864062-2q3pbtbpr4tr0lg2rtp606de6lnb0moo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "asunfdiez.com.equilibra",
+            "certificate_hash": "d8bed06caba1995f54211e646144939b2aec0d9f"
+          }
+        },
+        {
+          "client_id": "621384864062-d8kpe1oel4prrpogc8q3nu647v5bnm1u.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "asunfdiez.com.equilibra",
+            "certificate_hash": "510e270b27b73b5cd73cbdee97b460d5393c56e7"
+          }
+        },
+        {
           "client_id": "621384864062-squpp7d1aidgl2j3kv1uen8ag880dkgb.apps.googleusercontent.com",
           "client_type": 3
         }
