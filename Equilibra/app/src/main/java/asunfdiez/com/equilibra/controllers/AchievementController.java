@@ -67,21 +67,12 @@ public class AchievementController {
         return achievementRepository.getAllAchievementsSync();
     }
 
-    public int getTotalPointsSync() {
-        return achievementRepository.getTotalPointsSync();
-    }
-
-
     public LiveData<List<Achievement>> getUnlockedAchievements() {
         return achievementRepository.getUnlockedAchievements();
     }
 
     public LiveData<List<Achievement>> getLockedAchievements() {
         return achievementRepository.getLockedAchievements();
-    }
-
-    public LiveData<Integer> getTotalPoints() {
-        return achievementRepository.getTotalPoints();
     }
 
     public LiveData<Integer> getUnlockedCount() {

@@ -37,7 +37,7 @@
                 <ImageView
                     android:layout_width="32dp"
                     android:layout_height="32dp"
-                    app:imageResource="@{expense.categoryIconResId}"
+                    app:categoryIcon="@{expense.categoryIconName}"
                     app:tint="@android:color/white" />
 
                 <TextView

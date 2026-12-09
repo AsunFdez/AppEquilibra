@@ -8,7 +8,6 @@ import androidx.annotation.NonNull;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,8 +15,8 @@ import java.util.Map;
 
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.models.CategoryAnalysis;
-import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 import asunfdiez.com.equilibra.models.Expense;
+import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 import asunfdiez.com.equilibra.repositories.ExpenseRepository;
 import asunfdiez.com.equilibra.repositories.UserProfileRepository;
 
@@ -244,91 +243,6 @@ public class AnalyticsController {
         }
     }
 
-    /**
-     * Calcula el rango de fechas para la semana actual.
-     * 
-     * @return Array de 2 elementos [startTime, endTime]
-     */
-    public long[] getCurrentWeekRange() {
-        Calendar cal = Calendar.getInstance();
-        long endTime = cal.getTimeInMillis();
-
-        cal.setFirstDayOfWeek(Calendar.MONDAY);
-        cal.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-        cal.set(Calendar.HOUR_OF_DAY, 0);
-        cal.set(Calendar.MINUTE, 0);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-        long startTime = cal.getTimeInMillis();
-
-        return new long[]{startTime, endTime};
-    }
-
-    /**
-     * Calcula el rango de fechas para el mes actual.
-     * 
-     * @return Array de 2 elementos [startTime, endTime]
-     */
-    public long[] getCurrentMonthRange() {
-        Calendar cal = Calendar.getInstance();
-        long endTime = cal.getTimeInMillis();
-
-        cal.set(Calendar.DAY_OF_MONTH, 1);
-        cal.set(Calendar.HOUR_OF_DAY, 0);
-        cal.set(Calendar.MINUTE, 0);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-        long startTime = cal.getTimeInMillis();
-
-        return new long[]{startTime, endTime};
-    }
-
-    /**
-     * Obtiene el rango de fechas del período anterior (semana o mes).
-     * 
-     * @param isWeekly true para semana anterior, false para mes anterior
-     * @return Array de 2 elementos [startTime, endTime]
-     */
-    public long[] getPreviousPeriodRange(boolean isWeekly) {
-        Calendar cal = Calendar.getInstance();
-
-        if (isWeekly) {
-            // Semana anterior
-            cal.add(Calendar.WEEK_OF_YEAR, -1);
-            cal.setFirstDayOfWeek(Calendar.MONDAY);
-            cal.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-            cal.set(Calendar.HOUR_OF_DAY, 0);
-            cal.set(Calendar.MINUTE, 0);
-            cal.set(Calendar.SECOND, 0);
-            cal.set(Calendar.MILLISECOND, 0);
-            long startTime = cal.getTimeInMillis();
-
-            cal.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-            cal.set(Calendar.HOUR_OF_DAY, 23);
-            cal.set(Calendar.MINUTE, 59);
-            cal.set(Calendar.SECOND, 59);
-            long endTime = cal.getTimeInMillis();
-
-            return new long[]{startTime, endTime};
-        } else {
-            // Mes anterior
-            cal.add(Calendar.MONTH, -1);
-            cal.set(Calendar.DAY_OF_MONTH, 1);
-            cal.set(Calendar.HOUR_OF_DAY, 0);
-            cal.set(Calendar.MINUTE, 0);
-            cal.set(Calendar.SECOND, 0);
-            cal.set(Calendar.MILLISECOND, 0);
-            long startTime = cal.getTimeInMillis();
-
-            cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
-            cal.set(Calendar.HOUR_OF_DAY, 23);
-            cal.set(Calendar.MINUTE, 59);
-            cal.set(Calendar.SECOND, 59);
-            long endTime = cal.getTimeInMillis();
-
-            return new long[]{startTime, endTime};
-        }
-    }
 
     /**
      * Comparativa de gastos: mes actual vs mes anterior.

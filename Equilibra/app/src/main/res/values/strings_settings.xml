@@ -236,6 +236,7 @@
     <string name="terms_read_aceptance">He leído y acepto los Términos y Condiciones</string>
     <string name="policy_read_aceptance">He leído y acepto la Política de Privacidad</string>
     <string name="need_to_read_terms_toast">Debes leer la Política de Privacidad y los Términos y Condiciones y marcar las casillas de aceptación</string>
+    <string name="legal_document_load_error">No se pudo cargar este documento. Inténtalo de nuevo más tarde.</string>
 
 
 </resources>

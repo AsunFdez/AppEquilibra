@@ -9,7 +9,6 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import asunfdiez.com.equilibra.R;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashSet;
@@ -18,6 +17,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.controllers.AnalyticsController;
 import asunfdiez.com.equilibra.controllers.BudgetController;
 import asunfdiez.com.equilibra.controllers.ExpenseController;
@@ -114,7 +114,7 @@ public class MainViewModel extends AndroidViewModel {
 
     private void loadAnalysisData() {
         new Thread(() -> {
-            long[] currentMonthRange = analyticsController.getCurrentMonthRange();
+            long[] currentMonthRange = DateUtils.getCurrentMonthRange();
             long startTime = currentMonthRange[0];
             long endTime = currentMonthRange[1];
 
@@ -133,7 +133,7 @@ public class MainViewModel extends AndroidViewModel {
             double rate = analyticsController.calculateSavingsRate(totalIncome, savings);
             
             // Comparar con el período anterior (mes anterior) para la tendencia
-            long[] prevMonthRange = analyticsController.getPreviousPeriodRange(false);
+            long[] prevMonthRange = DateUtils.getPreviousPeriodRange(false);
             double prevExpenses = analyticsController.getTotalExpensesInRange(prevMonthRange[0], prevMonthRange[1]);
             double trend = analyticsController.calculateTrend(totalExpenses, prevExpenses);
             
@@ -141,7 +141,7 @@ public class MainViewModel extends AndroidViewModel {
             List<CategoryAnalysis> topCats = analyticsController.getGroupedCategoriesAnalysis(startTime, endTime, totalExpenses);
             
             // Convertir double[] a Double[] para LiveData
-            double[] weekly = analyticsController.getWeeklyExpenses(analyticsController.getCurrentWeekRange()[0]);
+            double[] weekly = analyticsController.getWeeklyExpenses(DateUtils.getCurrentWeekRange()[0]);
             Double[] weeklyDouble = new Double[weekly.length];
             boolean hasData = false;
             for(int i=0; i<weekly.length; i++) {

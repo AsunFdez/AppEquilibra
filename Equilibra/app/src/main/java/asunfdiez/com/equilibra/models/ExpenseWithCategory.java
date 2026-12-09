@@ -16,7 +16,7 @@ public class ExpenseWithCategory {
 
     // Metadatos de la categoría para visualización directa
     private String categoryName;
-    private int categoryIconResId;
+    private String categoryIconName;
     private String categoryColor;
 
     public Expense getExpense() {
@@ -35,15 +35,15 @@ public class ExpenseWithCategory {
         this.categoryName = categoryName;
     }
 
-    public int getCategoryIconResId() {
+    public String getCategoryIconName() {
         if (expense != null && !expense.isExpense()) {
-            return asunfdiez.com.equilibra.R.drawable.ic_income;
+            return "ic_income";
         }
-        return categoryIconResId;
+        return categoryIconName;
     }
 
-    public void setCategoryIconResId(int categoryIconResId) {
-        this.categoryIconResId = categoryIconResId;
+    public void setCategoryIconName(String categoryIconName) {
+        this.categoryIconName = categoryIconName;
     }
 
     public void setCategoryColor(String categoryColor) {

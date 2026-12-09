@@ -140,6 +140,7 @@
     <string name="google_vincular">Vincular cuenta de Google</string>
     <string name="google_logout">Cerrar sesión de %1$s</string>
     <string name="error_login_failed">Fallo al iniciar sesión</string>
+    <string name="error_google_no_credentials">Comprueba que el teléfono tenga una cuenta de Google añadida en los ajustes del sistema y que Google Play Services esté instalado, habilitado y actualizado.</string>
     <string name="success_login">Sesión iniciada correctamente</string>
     <string name="success_logout">Sesión cerrada</string>
     <string name="sync_success">Sincronización finalizada correctamente</string>
@@ -216,7 +217,7 @@
     <string name="expense">Gasto</string>
     <string name="income">Ingreso</string>
     <string name="interventions">Intervenciones</string>
-    <string name="title_activity_legal_document">LegalDocumentActivity</string>
+    <string name="title_activity_legal_document">Documento legal</string>
 
 
 </resources>

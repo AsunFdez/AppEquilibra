@@ -18,7 +18,6 @@ public final class Constants {
     public static final String TIME_FORMAT = "HH:mm";
     public static final String DATE_FORMAT = "dd/MM/yyyy";
 
-
     //---- CLAVES PARA PREFERENCIAS COMPARTIDAS (SHARED PREFERENCES)
     public static final String PREFS_NAME = "EquilibraPrefs";
     public static final String PREF_NOTIFICATIONS_ENABLED = "notifications_enabled";
@@ -46,10 +45,8 @@ public final class Constants {
     // Configuraciones de UI y animaciones
     public static final long FAB_ANIM_DURATION = 100;
 
-
     // Control de Intervenciones
     public static final String KEY_INTERVENTION_LAST_SEEN = "intervention_last_seen";
-
 
     // Duraciones de animación
     public static final int DURATION_SHORT = 100;
@@ -112,98 +109,40 @@ public final class Constants {
     public static final String COLUMN_EXPENSE_AMOUNT = "amount";
     public static final String COLUMN_EXPENSE_CATEGORY = "category";
     public static final String COLUMN_EXPENSE_DESCRIPTION = "description";
-    public static final String COLUMN_EXPENSE_NOTES = "notes";
-    public static final String COLUMN_EXPENSE_DATE = "date";
     public static final String COLUMN_EXPENSE_TIMESTAMP = "timestamp";
-
-    public static final String COLUMN_EXPENSE_PATTERN_COUNT = "pattern_count";
-    public static final String COLUMN_EXPENSE_IS_RECURRING = "is_recurring";
 
 
     // Tabla Budgets
     public static final String TABLE_BUDGETS = "budgets";
-    public static final String COLUMN_BUDGET_ID = "id";
-    public static final String COLUMN_BUDGET_CATEGORY = "category";
-    public static final String COLUMN_BUDGET_AMOUNT = "amount";
-    public static final String COLUMN_BUDGET_PERIOD = "period";
-    public static final String COLUMN_BUDGET_MONTH = "month";
-    public static final String COLUMN_BUDGET_YEAR = "year";
 
     // Tabla Achievements
     public static final String TABLE_ACHIEVEMENTS = "achievements";
-    public static final String COLUMN_ACHIEVEMENT_ID = "id";
     public static final String COLUMN_ACHIEVEMENT_TITLE = "title";
-    public static final String COLUMN_ACHIEVEMENT_DESCRIPTION = "description";
-    public static final String COLUMN_ACHIEVEMENT_XP = "xp";
-    public static final String COLUMN_ACHIEVEMENT_ICON = "icon";
-    public static final String COLUMN_ACHIEVEMENT_UNLOCKED = "unlocked";
-    public static final String COLUMN_ACHIEVEMENT_DATE_UNLOCKED = "date_unlocked";
 
     // Tabla Categories
     public static final String TABLE_CATEGORIES = "categories";
     public static final String COLUMN_CATEGORY_ID = "id";
     public static final String COLUMN_CATEGORY_NAME = "name";
-    public static final String COLUMN_CATEGORY_ICON = "iconName";
-    public static final String COLUMN_CATEGORY_COLOR = "color";
 
     // Tabla Saving Goals
     public static final String TABLE_SAVING_GOALS = "saving_goals";
-    public static final String COLUMN_SAVING_GOAL_ID = "_id";
-    public static final String COLUMN_SAVING_GOAL_USER_ID = "user_id";
-    public static final String COLUMN_SAVING_GOAL_NAME = "name";
-    public static final String COLUMN_SAVING_GOAL_TARGET_AMOUNT = "target_amount";
-    public static final String COLUMN_SAVING_GOAL_CURRENT_AMOUNT = "current_amount";
-    public static final String COLUMN_SAVING_GOAL_DEADLINE = "deadline";
-    public static final String COLUMN_SAVING_GOAL_COMPLETED = "completed";
-    public static final String COLUMN_SAVING_GOAL_CREATED_AT = "created_at";
-    public static final String COLUMN_SAVING_GOAL_UPDATED_AT = "updated_at";
 
     // Tabla User XP
     public static final String TABLE_USER_XP = "user_xp";
-    public static final String COLUMN_USER_XP_ID = "_id";
-    public static final String COLUMN_USER_XP_USER_ID = "user_id";
-    public static final String COLUMN_USER_XP_TOTAL_XP = "total_xp";
-    public static final String COLUMN_USER_XP_CURRENT_LEVEL = "current_level";
-    public static final String COLUMN_USER_XP_XP_FOR_NEXT_LEVEL = "xp_for_next_level";
-    public static final String COLUMN_USER_XP_ACHIEVEMENTS_UNLOCKED = "achievements_unlocked";
-    public static final String COLUMN_USER_XP_LAST_XP_EARNED_AT = "last_xp_earned_at";
 
     // Tabla Streak
     public static final String TABLE_STREAK = "streak";
-    public static final String COLUMN_STREAK_ID = "id";
-    public static final String COLUMN_STREAK_USER_ID = "userId";
-    public static final String COLUMN_STREAK_CURRENT_PROGRESS = "currentProgress";
-    public static final String COLUMN_STREAK_PERIOD_START_DATE = "periodStartDate";
-    public static final String COLUMN_STREAK_LAST_QUALIFYING_ACTIVITY_DATE =
-            "lastQualifyingActivityDate";
-    public static final String COLUMN_STREAK_TARGET_PROGRESS = "targetProgress";
-    public static final String COLUMN_STREAK_MAX_RECORD = "maxStreakRecord";
-    public static final String COLUMN_STREAK_IS_ACTIVE = "isActive";
 
     // Tabla Intervention Log
     public static final String TABLE_INTERVENTION_LOG = "intervention_log";
-    public static final String COLUMN_INTERVENTION_ID = "id";
     public static final String COLUMN_INTERVENTION_USER_ID = "userId";
-    public static final String COLUMN_INTERVENTION_EXPENSE_ID = "expenseId";
-    public static final String COLUMN_INTERVENTION_TYPE = "interventionType";
-    public static final String COLUMN_INTERVENTION_MESSAGE = "message";
-    public static final String COLUMN_INTERVENTION_IMPACT_ON_GOAL = "impactOnGoal";
-    public static final String COLUMN_INTERVENTION_ALTERNATIVE_SUGGESTION = "alternativeSuggestion";
     public static final String COLUMN_INTERVENTION_TIMESTAMP = "timestamp";
 
     // Tabla Alternatives
     public static final String TABLE_ALTERNATIVES = "alternatives";
-    public static final String COLUMN_ALTERNATIVE_ID = "id";
-    public static final String COLUMN_ALTERNATIVE_CATEGORY_ID = "categoryId";
-    public static final String COLUMN_ALTERNATIVE_KEYWORD = "descriptionKeyword";
-    public static final String COLUMN_ALTERNATIVE_SUGGESTION = "suggestion";
-    public static final String COLUMN_ALTERNATIVE_SAVINGS = "savingsPercentage";
-
 
     // Umbrales para intervenciones
     public static final double HIGH_EXPENSE_THRESHOLD = 0.8; // 80% del ingreso
-    public static final int CONSECUTIVE_HIGH_DAYS = 3; // 3 días seguidos con gastos altos
-
 
     // ========== ACHIEVEMENT KEYS ==========
     // Conteo de gastos
@@ -234,16 +173,11 @@ public final class Constants {
 
     // ========== FORMATOS ==========
     public static final String DATETIME_FORMAT = "dd/MM/yyyy HH:mm";
-    public static final String CURRENCY_SYMBOL = "€";
 
     // ========== MONEDAS ==========
     public static final String CURRENCY_EUR = "EUR";
     public static final String CURRENCY_USD = "USD";
     public static final String CURRENCY_GBP = "GBP";
 
-    // ========== VALORES POR DEFECTO ==========
-    public static final double DEFAULT_MONTHLY_BUDGET = 1000.0;
-    public static final double DEFAULT_WEEKLY_BUDGET = 250.0;
-    public static final double DEFAULT_DAILY_BUDGET = 33.33;
 
 }

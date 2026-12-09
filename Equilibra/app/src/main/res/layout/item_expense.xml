@@ -35,7 +35,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:padding="@dimen/spacing_medium_small"
-                app:imageResource="@{expense.categoryIconResId}"
+                app:categoryIcon="@{expense.categoryIconName}"
                 app:imageTint="@{expense.categoryColor}" />
 
             <!-- Información del gasto -->

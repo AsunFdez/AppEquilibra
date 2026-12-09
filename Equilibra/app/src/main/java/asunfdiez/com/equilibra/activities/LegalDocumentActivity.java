@@ -2,23 +2,28 @@ package asunfdiez.com.equilibra.activities;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.ViewGroup;
+import android.view.MenuItem;
+import android.view.View;
+import android.view.animation.AnimationUtils;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import org.commonmark.Extension;
-import org.commonmark.parser.Parser;
 import org.commonmark.ext.gfm.tables.TablesExtension;
+import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 
 import java.io.BufferedReader;
@@ -27,7 +32,16 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
+import asunfdiez.com.equilibra.R;
+import asunfdiez.com.equilibra.databinding.ActivityLegalDocumentBinding;
+
+/**
+ * Actividad encargada de mostrar documentos legales y licencias en formato Markdown
+ * renderizados dentro de un {@link WebView}.
+ */
 public class LegalDocumentActivity extends AppCompatActivity {
 
     public static final String EXTRA_DOCUMENT = "legal_document";
@@ -37,72 +51,131 @@ public class LegalDocumentActivity extends AppCompatActivity {
     public static final String DOCUMENT_OPEN_SOURCE = "open_source";
 
     private static final String TAG = "LegalDocumentActivity";
+    private static final String ASSET_PRIVACY = "legal/politica_privacidad.md";
+    private static final String ASSET_COOKIES = "legal/cookies_y_tecnologias.md";
+    private static final String ASSET_TERMS = "legal/terminos_y_condiciones.md";
+    private static final String ASSET_OPEN_SOURCE = "legal/open_source_licenses.md";
+    private static final String SCHEME_HTTP = "http";
+    private static final String SCHEME_HTTPS = "https";
+    private static final String MIME_TYPE_HTML = "text/html";
+    private static final String ENCODING_UTF8 = "UTF-8";
+    private static final String BLANK_URL = "about:blank";
 
-    private static final class DocumentInfo {
-        final String title;
-        final String assetName;
+    @Nullable
+    private ActivityLegalDocumentBinding binding;
+    @Nullable
+    private ExecutorService executorService;
 
-        DocumentInfo(String title, String assetName) {
-            this.title = title;
-            this.assetName = assetName;
-        }
+    private record DocumentInfo(@StringRes int titleResId, @NonNull String assetName) {
     }
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        DocumentInfo document = getDocumentInfo(
-                getIntent().getStringExtra(EXTRA_DOCUMENT));
-
+        String documentId = getIntent() != null ? getIntent().getStringExtra(EXTRA_DOCUMENT) : null;
+        DocumentInfo document = getDocumentInfo(documentId);
         if (document == null) {
             finish();
             return;
         }
 
-        setTitle(document.title);
+        binding = ActivityLegalDocumentBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.WHITE);
-        root.setPadding(dp(16), dp(12), dp(16), dp(8));
+        String title = getString(document.titleResId);
+        setTitle(title);
 
-        LinearLayout headingLayout = new LinearLayout(this);
-        headingLayout.setOrientation(LinearLayout.HORIZONTAL);
-        headingLayout.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        headingLayout.setPadding(0, 0, 0, dp(12));
+        setupToolbar(title);
+        setupWindowInsets();
+        setupWebView();
+        loadDocumentAsync(document.assetName);
 
-        TextView heading = new TextView(this);
-        heading.setText(document.title);
-        heading.setTextSize(20);
-        heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        heading.setTextColor(Color.BLACK);
-        headingLayout.addView(heading, new LinearLayout.LayoutParams(
-                0,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                1f));
+        binding.getRoot().startAnimation(
+                AnimationUtils.loadAnimation(this, R.anim.fade_in));
+    }
 
-        com.google.android.material.button.MaterialButton closeButton = new com.google.android.material.button.MaterialButton(this);
-        closeButton.setText("Cerrar");
-        closeButton.setOnClickListener(v -> finish());
-        headingLayout.addView(closeButton, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
 
-        root.addView(headingLayout, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
+    @Override
+    protected void onDestroy() {
+        if (executorService != null) {
+            executorService.shutdownNow();
+            executorService = null;
+        }
+        if (binding != null) {
+            binding.webView.stopLoading();
+            binding.webView.loadUrl(BLANK_URL);
+            binding.webView.clearHistory();
+            binding.webView.removeAllViews();
+            binding.webView.destroy();
+            binding = null;
+        }
+        super.onDestroy();
+    }
 
-        WebView webView = new WebView(this);
-        webView.setBackgroundColor(Color.WHITE);
-        webView.getSettings().setJavaScriptEnabled(false);
-        webView.getSettings().setAllowFileAccess(false);
-        webView.getSettings().setAllowContentAccess(false);
-        webView.setWebViewClient(new WebViewClient() {
+    private void setupToolbar(@NonNull String title) {
+        if (binding == null) {
+            return;
+        }
+        binding.toolbar.setTitle(title);
+        setSupportActionBar(binding.toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setDisplayShowHomeEnabled(true);
+        }
+    }
+
+    private void setupWindowInsets() {
+        if (binding == null) {
+            return;
+        }
+        final int appBarTopPadding = binding.appBarLayout.getPaddingTop();
+        final int containerLeftPadding = binding.contentContainer.getPaddingLeft();
+        final int containerRightPadding = binding.contentContainer.getPaddingRight();
+        final int containerBottomPadding = binding.contentContainer.getPaddingBottom();
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, windowInsets) -> {
+            if (binding == null) {
+                return windowInsets;
+            }
+            Insets systemBars = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            binding.appBarLayout.setPadding(
+                    binding.appBarLayout.getPaddingLeft(),
+                    appBarTopPadding + systemBars.top,
+                    binding.appBarLayout.getPaddingRight(),
+                    binding.appBarLayout.getPaddingBottom());
+            binding.contentContainer.setPadding(
+                    containerLeftPadding + systemBars.left,
+                    binding.contentContainer.getPaddingTop(),
+                    containerRightPadding + systemBars.right,
+                    containerBottomPadding + systemBars.bottom);
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(binding.getRoot());
+    }
+
+    private void setupWebView() {
+        if (binding == null) {
+            return;
+        }
+        binding.webView.setBackgroundColor(ContextCompat.getColor(this, R.color.background_card));
+        binding.webView.getSettings().setJavaScriptEnabled(false);
+        binding.webView.getSettings().setAllowFileAccess(false);
+        binding.webView.getSettings().setAllowContentAccess(false);
+        binding.webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(
-                    WebView view,
-                    WebResourceRequest request) {
+                    @NonNull WebView view,
+                    @NonNull WebResourceRequest request) {
 
                 if (!request.isForMainFrame()) {
                     return true;
@@ -110,13 +183,12 @@ public class LegalDocumentActivity extends AppCompatActivity {
 
                 Uri uri = request.getUrl();
                 String scheme = uri.getScheme();
-
                 if (scheme == null || scheme.isEmpty()) {
                     return false;
                 }
 
-                if ("https".equalsIgnoreCase(scheme)
-                        || "http".equalsIgnoreCase(scheme)) {
+                if (SCHEME_HTTPS.equalsIgnoreCase(scheme)
+                        || SCHEME_HTTP.equalsIgnoreCase(scheme)) {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, uri));
                     } catch (ActivityNotFoundException e) {
@@ -128,57 +200,63 @@ public class LegalDocumentActivity extends AppCompatActivity {
                 return true;
             }
         });
-
-        root.addView(webView, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                0,
-                1f));
-
-        setContentView(root);
-
-        try {
-            String markdown = readAsset(document.assetName);
-            webView.loadDataWithBaseURL(
-                    null,
-                    markdownToHtml(markdown),
-                    "text/html",
-                    "UTF-8",
-                    null);
-        } catch (IOException e) {
-            Log.e(TAG, "No se pudo leer el documento " + document.assetName, e);
-            showLoadError(root, webView);
-        }
     }
 
-    private DocumentInfo getDocumentInfo(String documentId) {
+    private void loadDocumentAsync(@NonNull String assetName) {
+        executorService = Executors.newSingleThreadExecutor();
+        executorService.execute(() -> {
+            try {
+                String markdown = readAsset(assetName);
+                String html = markdownToHtml(markdown);
+                runOnUiThread(() -> renderHtml(html));
+            } catch (IOException e) {
+                Log.e(TAG, "No se pudo leer el documento " + assetName, e);
+                runOnUiThread(this::showLoadError);
+            }
+        });
+    }
+
+    private void renderHtml(@NonNull String html) {
+        if (isFinishing() || isDestroyed() || binding == null) {
+            return;
+        }
+        binding.tvError.setVisibility(View.GONE);
+        binding.webView.setVisibility(View.VISIBLE);
+        binding.webView.loadDataWithBaseURL(
+                null,
+                html,
+                MIME_TYPE_HTML,
+                ENCODING_UTF8,
+                null);
+    }
+
+    private void showLoadError() {
+        if (isFinishing() || isDestroyed() || binding == null) {
+            return;
+        }
+        binding.webView.setVisibility(View.GONE);
+        binding.tvError.setVisibility(View.VISIBLE);
+    }
+
+    @Nullable
+    private DocumentInfo getDocumentInfo(@Nullable String documentId) {
         if (DOCUMENT_PRIVACY.equals(documentId)) {
-            return new DocumentInfo(
-                    "Política de privacidad",
-                    "legal/politica_privacidad.md");
+            return new DocumentInfo(R.string.privacy_policy, ASSET_PRIVACY);
         }
-
         if (DOCUMENT_COOKIES.equals(documentId)) {
-            return new DocumentInfo(
-                    "Cookies y tecnologías",
-                    "legal/cookies_y_tecnologias.md");
+            return new DocumentInfo(R.string.cookies_conditions, ASSET_COOKIES);
         }
-
         if (DOCUMENT_TERMS.equals(documentId)) {
-            return new DocumentInfo(
-                    "Términos y condiciones",
-                    "legal/terminos_y_condiciones.md");
+            return new DocumentInfo(R.string.terms_conditions, ASSET_TERMS);
         }
-
         if (DOCUMENT_OPEN_SOURCE.equals(documentId)) {
-            return new DocumentInfo(
-                    "Licencias de código abierto",
-                    "legal/open_source_licenses.md");
+            return new DocumentInfo(R.string.open_source_licenses, ASSET_OPEN_SOURCE);
         }
-
         return null;
     }
 
-    private String readAsset(String assetName) throws IOException {
+    @NonNull
+    private String readAsset(@NonNull String assetName) throws IOException {
         StringBuilder content = new StringBuilder();
 
         try (BufferedReader reader = new BufferedReader(
@@ -194,7 +272,8 @@ public class LegalDocumentActivity extends AppCompatActivity {
         return content.toString();
     }
 
-    private String markdownToHtml(String markdown) {
+    @NonNull
+    private String markdownToHtml(@NonNull String markdown) {
         List<Extension> extensions =
                 Collections.singletonList(TablesExtension.create());
 
@@ -223,22 +302,5 @@ public class LegalDocumentActivity extends AppCompatActivity {
                 + "</style></head><body>"
                 + renderedMarkdown
                 + "</body></html>";
-    }
-
-    private void showLoadError(LinearLayout root, WebView webView) {
-        root.removeView(webView);
-
-        TextView error = new TextView(this);
-        error.setText("No se pudo cargar este documento. Inténtalo de nuevo más tarde.");
-        error.setTextSize(16);
-        error.setTextColor(Color.BLACK);
-
-        root.addView(error, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 }

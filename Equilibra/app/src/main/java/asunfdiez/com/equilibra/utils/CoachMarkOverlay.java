@@ -18,6 +18,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.ColorRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.widget.NestedScrollView;
 
@@ -26,6 +30,18 @@ import java.util.List;
 
 import asunfdiez.com.equilibra.R;
 
+/**
+ * Capa visual superpuesta para mostrar recorridos guiados paso a paso ({@code coach marks}).
+ *
+ * <p>Superpone un fondo semitransparente sobre el contenido de la actividad con un recorte
+ * luminoso alrededor de cada vista objetivo indicada en {@link Step}, desplaza automáticamente
+ * el {@link NestedScrollView} asociado si la vista queda fuera de pantalla y coloca una tarjeta
+ * informativa con controles de navegación ({@code Anterior}, {@code Siguiente}/{@code Finalizar}
+ * y {@code Saltar}). También gestiona la accesibilidad del contenido subyacente, el botón atrás
+ * del sistema y la restauración de la posición inicial del scroll al cerrarse.</p>
+ *
+ * NOTA: Esta clase se ha generado enteramente mediante IA
+ */
 public final class CoachMarkOverlay extends FrameLayout {
 
     private static final int OVERLAY_COLOR = 0xD9000000;
@@ -33,6 +49,7 @@ public final class CoachMarkOverlay extends FrameLayout {
 
     private final AppCompatActivity activity;
     private final NestedScrollView scrollView;
+    @Nullable
     private final View contentView;
     private final int contentAccessibilityImportance;
     private final List<Step> steps;
@@ -45,12 +62,26 @@ public final class CoachMarkOverlay extends FrameLayout {
     private final TextView previousButton;
     private final TextView nextButton;
     private final OnBackPressedCallback backPressedCallback;
+    @Nullable
     private final Runnable onDismiss;
     private int currentStep;
     private boolean dismissed;
 
-    private CoachMarkOverlay(AppCompatActivity activity, NestedScrollView scrollView,
-                             View contentView, Runnable onDismiss, Step... steps) {
+    /**
+     * Construye la capa superpuesta con la jerarquía de vistas, el panel explicativo y los
+     * manejadores de navegación entre pasos.
+     *
+     * @param activity    Actividad anfitriona de la guía.
+     * @param scrollView  Contenedor con desplazamiento que aloja las vistas objetivo.
+     * @param contentView Vista raíz original de la actividad para gestionar su accesibilidad.
+     * @param onDismiss   Acción opcional a ejecutar al finalizar o cerrar el recorrido.
+     * @param steps       Secuencia de pasos a mostrar; debe contener al menos uno.
+     */
+    private CoachMarkOverlay(@NonNull AppCompatActivity activity,
+                             @NonNull NestedScrollView scrollView,
+                             @Nullable View contentView,
+                             @Nullable Runnable onDismiss,
+                             @NonNull Step... steps) {
         super(activity);
         if (steps.length == 0) {
             throw new IllegalArgumentException("The coach mark overlay must contain at least one step");
@@ -65,6 +96,8 @@ public final class CoachMarkOverlay extends FrameLayout {
                 : contentView.getImportantForAccessibility();
         this.steps = Arrays.asList(steps);
         this.initialScrollY = scrollView.getScrollY();
+
+        // Evitar que los lectores de pantalla interactúen con el contenido oculto bajo la guía
         if (contentView != null) {
             contentView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         }
@@ -140,6 +173,7 @@ public final class CoachMarkOverlay extends FrameLayout {
             }
         });
 
+        // Permitir cerrar el recorrido guiado con el gesto o botón atrás del sistema
         backPressedCallback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -149,12 +183,34 @@ public final class CoachMarkOverlay extends FrameLayout {
         activity.getOnBackPressedDispatcher().addCallback(activity, backPressedCallback);
     }
 
-    public static void show(Activity activity, NestedScrollView scrollView, Step... steps) {
+    /**
+     * Muestra un recorrido guiado sobre la actividad indicada.
+     *
+     * @param activity   Actividad donde se mostrará la guía (debe ser {@link AppCompatActivity}).
+     * @param scrollView Contenedor con desplazamiento que contiene las vistas objetivo.
+     * @param steps      Lista ordenada de pasos que componen la guía.
+     */
+    public static void show(@NonNull Activity activity,
+                            @NonNull NestedScrollView scrollView,
+                            @NonNull Step... steps) {
         show(activity, scrollView, null, steps);
     }
 
-    public static void show(Activity activity, NestedScrollView scrollView,
-                            Runnable onDismiss, Step... steps) {
+    /**
+     * Muestra un recorrido guiado sobre la actividad indicada y ejecuta un callback opcional al
+     * cerrarlo.
+     *
+     * @param activity   Actividad donde se mostrará la guía (debe ser {@link AppCompatActivity}).
+     * @param scrollView Contenedor con desplazamiento que contiene las vistas objetivo.
+     * @param onDismiss  Acción opcional a ejecutar cuando el usuario finaliza o salta la guía.
+     * @param steps      Lista ordenada de pasos que componen la guía.
+     * @throws IllegalArgumentException Si {@code activity} no es una {@link AppCompatActivity} o
+     *                                  no se proporciona ningún paso.
+     */
+    public static void show(@NonNull Activity activity,
+                            @NonNull NestedScrollView scrollView,
+                            @Nullable Runnable onDismiss,
+                            @NonNull Step... steps) {
         if (!(activity instanceof AppCompatActivity)) {
             throw new IllegalArgumentException("Coach mark overlay requires an AppCompatActivity");
         }
@@ -168,6 +224,12 @@ public final class CoachMarkOverlay extends FrameLayout {
         overlay.post(() -> overlay.showStep(0));
     }
 
+    /**
+     * Actualiza el contenido del panel informativo para el paso especificado y recalcula el
+     * enfoque visual.
+     *
+     * @param stepIndex Índice del paso a mostrar (en base cero).
+     */
     private void showStep(int stepIndex) {
         if (dismissed || stepIndex < 0 || stepIndex >= steps.size()) {
             return;
@@ -186,7 +248,13 @@ public final class CoachMarkOverlay extends FrameLayout {
         post(this::positionStep);
     }
 
-    private void scrollTargetIntoView(View target) {
+    /**
+     * Desplaza el {@link NestedScrollView} lo mínimo necesario para que la vista objetivo quede
+     * completamente visible antes de dibujar el foco.
+     *
+     * @param target Vista objetivo del paso actual.
+     */
+    private void scrollTargetIntoView(@NonNull View target) {
         if (!isDescendantOf(target, scrollView)) {
             return;
         }
@@ -205,7 +273,14 @@ public final class CoachMarkOverlay extends FrameLayout {
         }
     }
 
-    private boolean isDescendantOf(View view, ViewGroup ancestor) {
+    /**
+     * Comprueba si una vista desciende de un contenedor determinado dentro de la jerarquía.
+     *
+     * @param view     Vista hija a verificar.
+     * @param ancestor Contenedor ancestro esperado.
+     * @return {@code true} si {@code view} está contenida dentro de {@code ancestor}.
+     */
+    private boolean isDescendantOf(@NonNull View view, @NonNull ViewGroup ancestor) {
         ViewParent parent = view.getParent();
         while (parent instanceof View) {
             if (parent == ancestor) {
@@ -216,6 +291,11 @@ public final class CoachMarkOverlay extends FrameLayout {
         return false;
     }
 
+    /**
+     * Calcula las coordenadas en pantalla de la vista objetivo, actualiza el recorte del
+     * {@link SpotlightView} y posiciona la tarjeta explicativa arriba o abajo según el espacio
+     * disponible.
+     */
     private void positionStep() {
         if (dismissed || getWidth() == 0 || getHeight() == 0) {
             return;
@@ -247,6 +327,8 @@ public final class CoachMarkOverlay extends FrameLayout {
                 MeasureSpec.makeMeasureSpec(maxPanelHeight, MeasureSpec.AT_MOST));
         int panelHeight = panel.getMeasuredHeight();
         int gap = dp(16);
+
+        // Colocar la tarjeta encima si el objetivo está en la mitad inferior o no cabe debajo
         boolean placeAbove = targetBounds.centerY() > getHeight() * 0.55f;
         if (!placeAbove && targetBounds.bottom + gap + panelHeight > getHeight() - margin) {
             placeAbove = true;
@@ -268,7 +350,16 @@ public final class CoachMarkOverlay extends FrameLayout {
         panel.bringToFront();
     }
 
-    private TextView createTextButton(int textRes, int colorRes) {
+    /**
+     * Crea un botón de texto plano para las acciones secundarias del panel ({@code Saltar} y
+     * {@code Anterior}).
+     *
+     * @param textRes  Recurso de cadena del texto del botón.
+     * @param colorRes Recurso de color del texto.
+     * @return {@link TextView} configurado como botón accesible.
+     */
+    @NonNull
+    private TextView createTextButton(@StringRes int textRes, @ColorRes int colorRes) {
         TextView button = new TextView(activity);
         button.setText(textRes);
         button.setTextColor(activity.getColor(colorRes));
@@ -281,6 +372,13 @@ public final class CoachMarkOverlay extends FrameLayout {
         return button;
     }
 
+    /**
+     * Crea el botón principal de avance o cierre ({@code Siguiente} / {@code Finalizar}) con el
+     * estilo primario de la aplicación.
+     *
+     * @return {@link TextView} estilizado como botón primario.
+     */
+    @NonNull
     private TextView createPrimaryButton() {
         TextView button = createTextButton(R.string.tour_next, android.R.color.white);
         GradientDrawable background = new GradientDrawable();
@@ -292,10 +390,20 @@ public final class CoachMarkOverlay extends FrameLayout {
         return button;
     }
 
+    /**
+     * Convierte una medida en píxeles independientes de densidad (dp) a píxeles reales.
+     *
+     * @param value Valor en dp.
+     * @return Valor redondeado en píxeles.
+     */
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
+    /**
+     * Cierra la guía, restaura el desplazamiento original y la accesibilidad del contenido,
+     * retira la vista de la jerarquía y notifica el callback {@link #onDismiss} si existe.
+     */
     private void dismissGuide() {
         if (dismissed) {
             return;
@@ -315,12 +423,23 @@ public final class CoachMarkOverlay extends FrameLayout {
         }
     }
 
+    /**
+     * Representa un paso individual dentro del recorrido guiado.
+     */
     public static final class Step {
         private final View target;
         private final int titleRes;
         private final int descriptionRes;
 
-        public Step(View target, int titleRes, int descriptionRes) {
+        /**
+         * Define un paso del recorrido asociado a una vista objetivo y sus textos explicativos.
+         *
+         * @param target         Vista de la interfaz que se destacará en este paso.
+         * @param titleRes       Identificador del recurso de cadena para el título del paso.
+         * @param descriptionRes Identificador del recurso de cadena para la descripción del paso.
+         * @throws IllegalArgumentException Si {@code target} es {@code null}.
+         */
+        public Step(View target, @StringRes int titleRes, @StringRes int descriptionRes) {
             if (target == null) {
                 throw new IllegalArgumentException("A guide step must have a target view");
             }
@@ -330,24 +449,28 @@ public final class CoachMarkOverlay extends FrameLayout {
         }
     }
 
+    /**
+     * Vista auxiliar que dibuja la máscara semitransparente con un recorte transparente redondeado
+     * sobre la región ocupada por el elemento destacado.
+     */
     private static final class SpotlightView extends View {
         private final Paint clearPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF targetBounds = new RectF();
 
-        private SpotlightView(Activity activity) {
+        private SpotlightView(@NonNull Activity activity) {
             super(activity);
             clearPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
             setLayerType(View.LAYER_TYPE_SOFTWARE, null);
             setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
 
-        private void setTargetBounds(RectF bounds) {
+        private void setTargetBounds(@NonNull RectF bounds) {
             targetBounds.set(bounds);
             invalidate();
         }
 
         @Override
-        protected void onDraw(Canvas canvas) {
+        protected void onDraw(@NonNull Canvas canvas) {
             super.onDraw(canvas);
             int saveCount = canvas.saveLayer(0, 0, getWidth(), getHeight(), null);
             canvas.drawColor(OVERLAY_COLOR);

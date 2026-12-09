@@ -23,6 +23,7 @@ import androidx.credentials.CredentialManager;
 import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.NoCredentialException;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -291,7 +292,13 @@ public class ProfileActivity extends AppCompatActivity {
                 @Override
                 public void onError(GetCredentialException e) {
                     Log.e(TAG, "Error de Credential Manager", e);
-                    runOnUiThread(() -> showMessage(getString(R.string.error_login_failed)));
+                    runOnUiThread(() -> Toast.makeText(
+                            ProfileActivity.this,
+                            e instanceof NoCredentialException
+                                    ? R.string.error_google_no_credentials
+                                    : R.string.error_login_failed,
+                            Toast.LENGTH_LONG
+                    ).show());
                 }
             });
         });

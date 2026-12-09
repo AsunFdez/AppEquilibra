@@ -101,6 +101,17 @@
     <string name="suggested_1">Posponer la compra una semana para reflexionar</string>
     <string name="suggested_2">Buscar el mismo producto en tiendas de segunda mano</string>
 
+    <string name="expense_suggestion_food_1">Lleva termo de casa: ahorra 40€/mes</string>
+    <string name="expense_suggestion_food_2">Máquina de oficina: ahorro del 70%</string>
+    <string name="expense_suggestion_transport_1">Bicicleta o caminar: ahorro del 100%</string>
+    <string name="expense_suggestion_transport_2">Transporte compartido: ahorro del 50%</string>
+    <string name="expense_suggestion_leisure_1">Buscar actividades gratuitas</string>
+    <string name="expense_suggestion_leisure_2">Esperar ofertas o descuentos</string>
+    <string name="expense_suggestion_clothes_1">Esperar rebajas: ahorro del 30–50%</string>
+    <string name="expense_suggestion_clothes_2">Comprar de segunda mano</string>
+    <string name="expense_suggestion_default_1">Buscar alternativas más económicas</string>
+    <string name="expense_suggestion_default_2">Revisar si es realmente necesario</string>
+
 
     <string name="delete_record_title">¿Eliminar registro?</string>
     <string name="delete_record_message">Esta acción no se puede deshacer. El registro se borrará permanentemente de tu historial.</string>

@@ -21,6 +21,7 @@ import androidx.credentials.CredentialManager;
 import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.NoCredentialException;
 import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
@@ -409,7 +410,13 @@ public class SettingsActivity extends AppCompatActivity implements BottomNavigat
                 @Override
                 public void onError(GetCredentialException e) {
                     Log.e(TAG, "Error de Credential Manager", e);
-                    runOnUiThread(() -> showMessage(getString(R.string.error_login_failed)));
+                    runOnUiThread(() -> Toast.makeText(
+                            SettingsActivity.this,
+                            e instanceof NoCredentialException
+                                    ? R.string.error_google_no_credentials
+                                    : R.string.error_login_failed,
+                            Toast.LENGTH_LONG
+                    ).show());
                 }
             });
         });

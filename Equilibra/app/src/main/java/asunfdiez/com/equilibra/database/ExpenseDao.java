@@ -219,7 +219,7 @@ public interface ExpenseDao {
             " AND userId = (SELECT id FROM " + Constants.TABLE_USER_PROFILE + " LIMIT 1)")
     int countExpensesSince(long sinceTimestamp);
 
-    @Query("SELECT e.*, c.name as categoryName, c.iconResId as categoryIconResId, c.color as categoryColor " +
+    @Query("SELECT e.*, c.name as categoryName, c.iconName as categoryIconName, c.color as categoryColor " +
             "FROM " + Constants.TABLE_EXPENSES + " e " +
             "LEFT JOIN " + Constants.TABLE_CATEGORIES + " c ON e." + Constants.COLUMN_EXPENSE_CATEGORY + " = c.id " +
             "WHERE e." + Constants.COLUMN_EXPENSE_TIMESTAMP + " BETWEEN :startTime AND :endTime " +
@@ -227,7 +227,7 @@ public interface ExpenseDao {
             " ORDER BY e." + Constants.COLUMN_EXPENSE_TIMESTAMP + " DESC")
     List<ExpenseWithCategory> getExpensesWithCategoryInRange(long startTime, long endTime);
 
-    @Query("SELECT e.*, c.name as categoryName, c.iconResId as categoryIconResId, c.color as categoryColor " +
+    @Query("SELECT e.*, c.name as categoryName, c.iconName as categoryIconName, c.color as categoryColor " +
             "FROM " + Constants.TABLE_EXPENSES + " e " +
             "LEFT JOIN " + Constants.TABLE_CATEGORIES + " c ON e." + Constants.COLUMN_EXPENSE_CATEGORY + " = c.id " +
             "WHERE e.id = :expenseId " +

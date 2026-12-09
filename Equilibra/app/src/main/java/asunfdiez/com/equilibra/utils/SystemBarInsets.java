@@ -14,6 +14,7 @@ import asunfdiez.com.equilibra.R;
 
 /**
  * Adapta las pantallas con navegación inferior a las áreas reservadas por las barras del sistema.
+ * Nota: clase generada enteramente por IA
  */
 public final class SystemBarInsets {
 

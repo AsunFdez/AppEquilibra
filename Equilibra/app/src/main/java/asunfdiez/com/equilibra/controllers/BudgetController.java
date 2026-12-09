@@ -44,29 +44,18 @@ public class BudgetController {
     /**
      * Persiste o crea un nuevo registro de presupuesto en el sistema.
      * @param budget El objeto presupuesto a guardar.
+     *
      */
-    public void saveBudget(Budget budget) {
-        saveBudget(budget, null);
-    }
-
     public void saveBudget(Budget budget, Consumer<Boolean> onComplete) {
         budgetRepository.saveBudget(budget, saved ->
                 completeBudgetChange(saved, onComplete));
     }
 
     /**
-     * Actualiza la información de un presupuesto existente.
-     * @param budget El objeto presupuesto con los cambios a aplicar.
+     * Recalcula la racha de mantenimiento del presupuesto
+     * @param persisted: indica si el presupuesto se ha guardado correctamente
+     * @param onComplete: callback para avisar de que el proceso ha terminado y pasarle el resultado (true o false).
      */
-    public void updateBudget(Budget budget) {
-        updateBudget(budget, null);
-    }
-
-    public void updateBudget(Budget budget, Consumer<Boolean> onComplete) {
-        budgetRepository.updateBudget(budget, updated ->
-                completeBudgetChange(updated, onComplete));
-    }
-
     private void completeBudgetChange(boolean persisted, Consumer<Boolean> onComplete) {
         if (persisted) {
             try {

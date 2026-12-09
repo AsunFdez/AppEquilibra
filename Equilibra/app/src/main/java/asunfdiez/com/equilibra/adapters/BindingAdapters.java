@@ -48,6 +48,54 @@ public class BindingAdapters {
         }
     }
 
+    @BindingAdapter("categoryIcon")
+    public static void setCategoryIcon(ImageView imageView, String iconName) {
+        imageView.setImageResource(getCategoryIconResource(iconName));
+    }
+
+    private static int getCategoryIconResource(String iconName) {
+        if (iconName == null) {
+            return R.drawable.ic_cat_package;
+        }
+
+        switch (iconName) {
+            case "ic_cat_food":
+                return R.drawable.ic_cat_utensils;
+            case "ic_cat_transport":
+                return R.drawable.ic_cat_car;
+            case "ic_nav_home":
+                return R.drawable.ic_nav_home;
+            case "'ic_cat_heart":
+            case "ic_cat_heart":
+                return R.drawable.ic_cat_heart;
+            case "ic_cat_gamepad_2":
+                return R.drawable.ic_cat_gamepad_2;
+            case "ic_cat_suscriptions":
+                return R.drawable.ic_cat_suscriptions;
+            case "ic_cat_graduation_cap":
+                return R.drawable.ic_cat_graduation_cap;
+            case "ic_cat_gift":
+                return R.drawable.ic_cat_gifts;
+            case "ic_cat_self_care":
+                return R.drawable.ic_cat_self_care;
+            case "ic_cat_shirt":
+                return R.drawable.ic_cat_shirt;
+            case "ic_cat_shoping_cart":
+            case "ic_cat_shopping_cart":
+                return R.drawable.ic_cat_shopping_cart;
+            case "ic_cat_gym":
+                return R.drawable.ic_cat_gym;
+            case "ic_cat_pets":
+                return R.drawable.ic_cat_pets;
+            case "ic_cat_package":
+                return R.drawable.ic_cat_package;
+            case "ic_income":
+                return R.drawable.ic_income;
+            default:
+                return R.drawable.ic_cat_package;
+        }
+    }
+
     @BindingAdapter("imageTint")
     public static void setImageTint(ImageView imageView, String colorStr) {
         if (colorStr != null && !colorStr.isEmpty()) {

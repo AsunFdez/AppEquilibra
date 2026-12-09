@@ -21,7 +21,7 @@
             android:id="@+id/ivCategoryIcon"
             android:layout_width="30dp"
             android:layout_height="30dp"
-            app:imageResource="@{category.iconResId}"
+            app:categoryIcon="@{category.iconName}"
             app:imageTint="@{category.color}"
             android:contentDescription="@string/category_icon" />
 

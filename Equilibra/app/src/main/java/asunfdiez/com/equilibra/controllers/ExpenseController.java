@@ -9,16 +9,13 @@ import androidx.annotation.Nullable;
 
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.models.Alternative;
 import asunfdiez.com.equilibra.models.Budget;
-import asunfdiez.com.equilibra.models.CategoryAnalysis;
 import asunfdiez.com.equilibra.models.Expense;
 import asunfdiez.com.equilibra.models.ExpenseCategory;
 import asunfdiez.com.equilibra.models.ExpenseWithCategory;
@@ -57,7 +54,6 @@ public class ExpenseController {
     private final StreakController streakController;
     private final InterventionLogRepository interventionLogRepository;
 
-
     private final Context context;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -76,16 +72,11 @@ public class ExpenseController {
         this.mainHandler = new Handler(Looper.getMainLooper());
     }
 
-
-    /**
-     * Guarda un nuevo gasto o actualiza uno existente
-     */
-    public void saveExpense(Expense expense) {
-        executor.execute(() -> saveExpenseSync(expense));
-    }
-
     /**
      * Persiste un gasto o una actualización en el hilo de trabajo que invoque el método.
+     * Notifica si se ha alcanzado el presupuesto
+     * @param expense gasto o actualización a guardar
+     *
      */
     public void saveExpenseSync(Expense expense) {
         if (expense.getId() == 0) {
@@ -113,6 +104,13 @@ public class ExpenseController {
         notifyBudgetThresholdReached(expense);
     }
 
+    /**
+     * Inserta un gasto en la base de datos en el hilo de trabajo que invoque el método
+     * y recalcula las rachas de registro y mantenimiento del presupuesto.
+     * También comprueba los logros
+     * @param expense gasto a guardar
+     * @return id del gasto
+     */
     public long insertExpenseSync(Expense expense) {
         long id = expenseRepository.insertExpenseSync(expense);
         if (expense.isExpense()) {
@@ -124,11 +122,18 @@ public class ExpenseController {
         return id;
     }
 
+    /**
+     * Comprobación de logros
+     */
     public void checkAchievementsSync() {
         AchievementController achievementCtrl = new AchievementController(context);
         achievementCtrl.checkAndUnlockAchievementsSync();
     }
 
+    /**
+     * Notifica al usuario si el presupuesto ha sido alcanzado
+     * @param expense gasto que se ha guardado
+     */
     private void notifyBudgetThresholdReached(Expense expense) {
         if (!expense.isExpense()) return;
 
@@ -141,6 +146,10 @@ public class ExpenseController {
         }
     }
 
+    /**
+     * Calcula la racha de mantenimiento bajo el presupuesto
+     * @param userId id del usuario
+     */
     private void recalculateBudgetStreak(long userId) {
         try {
             new StreakRepository(context).recalculateCurrentBudgetStreak(userId);
@@ -150,14 +159,14 @@ public class ExpenseController {
     }
 
     /**
-     * Elimina un gasto de la base de datos
+     * Elimina un gasto de la base de datos y recalcula rachas
      * @param expense gasto a borrar
      * @param onComplete CallBack a ejecturar después del borrado
      */
     public void deleteExpense(Expense expense, @Nullable Runnable onComplete) {
         executor.execute(() -> {
             expenseRepository.deleteExpense(expense);
-            // Decrementar el contador de la semana si era un gasto (opcional, según lógica de negocio)
+            // Decrementar el contador de la semana si era un gasto
             if (expense.isExpense()) {
                 userProfileRepository.decrementWeekProgress();
                 decrementExpenseStreak(expense);
@@ -169,6 +178,10 @@ public class ExpenseController {
         });
     }
 
+    /**
+     * Elimina un gasto de la base de datos por su ID y recalcula rachas
+     * @param expenseId id del gasto
+     */
     public void deleteExpenseById(long expenseId) {
         executor.execute(() -> {
             Expense expense = expenseRepository.getExpenseById(expenseId);
@@ -192,10 +205,19 @@ public class ExpenseController {
         return expenseRepository.getExpenseById(expenseId);
     }
 
+    /**
+     * Obtiene un gasto con su información de categoría por su ID
+     * @param expenseId id del gasto
+     *
+     */
     public ExpenseWithCategory getExpenseWithCategoryById(long expenseId) {
         return expenseRepository.getExpenseWithCategoryById(expenseId);
     }
 
+    /**
+     * Registra una racha de gastos en la base de datos
+     * @param expense gasto que provoca el incremento en la racha
+     */
     private void recordExpenseStreak(Expense expense) {
         try {
             streakController.recordExpenseActivity(expense.getUserId(), expense.getTimestamp());
@@ -204,6 +226,10 @@ public class ExpenseController {
         }
     }
 
+    /**
+     * Elimina una racha de gastos de la base de datos
+     * @param expense gasto que provoca el decremento en la racha
+     */
     private void decrementExpenseStreak(Expense expense) {
         try {
             streakController.decrementActivity(expense.getUserId(), expense.getTimestamp());
@@ -252,43 +278,6 @@ public class ExpenseController {
     }
 
     /**
-     * Obtiene el análisis por categoría del mes actual
-     * @return lista de análisis
-     */
-    public List<CategoryAnalysis> getCategoryAnalysis() {
-        return expenseRepository.getCategoryAnalysis();
-    }
-
-    /**
-     * Calcula el promedio de gasto diario en el mes actual
-     */
-    public double getAverageDailyExpense() {
-        double total = getTotalExpensesThisMonth();
-        int dayOfMonth = Calendar.getInstance().get(Calendar.DAY_OF_MONTH);
-        return total / dayOfMonth;
-    }
-
-    /**
-     * Obtiene los gastos de los últimos N días
-     * @param days Número de días
-     * @return suma de gastos
-     */
-    public double getExpensesLastNDays(int days) {
-        return expenseRepository.getExpensesLastNDays(days);
-    }
-
-
-    /**
-     * Obtiene el total de ingresos en un rango de fechas
-     * @param start fecha de inicio del rango
-     * @param end fecha de fin del rango
-     * @return suma de ingresos
-     */
-    public double getTotalIncomeInRange(long start, long end) {
-        return expenseRepository.getTotalIncomeInRange(start, end);
-    }
-
-    /**
      * Obtiene el total de gastos en un rango de fechas
      * @param start fecha de inicio del rango
      * @param end fecha de fin del rango
@@ -297,35 +286,6 @@ public class ExpenseController {
     public double getTotalExpensesInRange(long start, long end) {
         return expenseRepository.getTotalExpensesInRange(start, end);
     }
-
-    /**
-     * Obtiene los gastos agrupados por categoría en un rango de fechas
-     * @param start fecha de inicio del rango
-     * @param end fecha de fin del rango
-     * @return lista de análisis
-     */
-    public List<CategoryAnalysis> getTopCategoriesAnalysis(long start, long end, int limit) {
-        return expenseRepository.getTopCategoriesAnalysis(start, end, limit);
-    }
-
-    /**
-     * Obtiene los gastos de la una semana
-     * @param start Fecha de inicio de la semana
-     * @return lista de gastos
-     */
-    public double[] getWeeklyExpenses(long start) {
-        return expenseRepository.getWeeklyExpenses(start);
-    }
-
-    /**
-     * Obtiene los gastos del mes
-     * @param start Fecha de inicio del mes
-     * @return lista de gastos
-     */
-    public double[] getMonthlyExpenses(long start) {
-        return expenseRepository.getMonthlyExpenses(start);
-    }
-
 
     /**
      * Obtiene las categorías disponibles
@@ -391,7 +351,7 @@ public class ExpenseController {
 
     /**
      * Formatea el número de días de retraso
-     * @param daysDelay
+     * @param daysDelay días de retraso
      * @return String con el número de días de retraso
      */
     private String formatDelay(int daysDelay) {
@@ -417,9 +377,6 @@ public class ExpenseController {
         List<String> suggestions = new ArrayList<>();
         // 1. Buscar en la base de datos alternativas por categoría y descripción
         List<Alternative> dbAlternatives = alternativeRepository.getAlternativesByCategoryAndDescription(categoryId, description);
-        if (dbAlternatives == null) {
-
-        }
 
         if (dbAlternatives != null && !dbAlternatives.isEmpty()) {
             for (Alternative alt : dbAlternatives) {
@@ -439,14 +396,6 @@ public class ExpenseController {
         }
 
         return suggestions;
-    }
-
-    /**
-     * Comprueba si se ha desbloqueado un logro
-     */
-    public void checkAchievements() {
-        AchievementController achievementCtrl = new AchievementController(context);
-        achievementCtrl.checkAndUnlockAchievements();
     }
 
     /**
@@ -511,86 +460,30 @@ public class ExpenseController {
      * @param totalAmount importe del gasto
      * @return Lista de sugerencias
      */
-    private List<String> generateSuggestions(String category, double totalAmount) {
+    private List<String> generateSuggestions(@Nullable String category, double totalAmount) {
         List<String> suggestions = new ArrayList<>();
-        //TODO reemplezar con getString
-        if ("Comida".equalsIgnoreCase(category) || "Café".equalsIgnoreCase(category)) {
-            suggestions.add("Lleva termo de casa: ahorra 40€/mes");
-            suggestions.add("Máquina de oficina: ahorro del 70%");
-        } else if ("Transporte".equalsIgnoreCase(category)) {
-            suggestions.add("Bicicleta o caminar: ahorro del 100%");
-            suggestions.add("Transporte compartido: ahorro del 50%");
-        } else if ("Ocio".equalsIgnoreCase(category)) {
-            suggestions.add("Buscar actividades gratuitas");
-            suggestions.add("Esperar ofertas o descuentos");
-        } else if ("Ropa".equalsIgnoreCase(category)) {
-            suggestions.add("Esperar rebajas: ahorro del 30-50%");
-            suggestions.add("Comprar de segunda mano");
+
+        if (context.getString(R.string.category_food).equalsIgnoreCase(category)
+                || context.getString(R.string.description_food_1).equalsIgnoreCase(category)) {
+            suggestions.add(context.getString(R.string.expense_suggestion_food_1));
+            suggestions.add(context.getString(R.string.expense_suggestion_food_2));
+        } else if (context.getString(R.string.category_transport).equalsIgnoreCase(category)) {
+            suggestions.add(context.getString(R.string.expense_suggestion_transport_1));
+            suggestions.add(context.getString(R.string.expense_suggestion_transport_2));
+        } else if (context.getString(R.string.category_leisure).equalsIgnoreCase(category)) {
+            suggestions.add(context.getString(R.string.expense_suggestion_leisure_1));
+            suggestions.add(context.getString(R.string.expense_suggestion_leisure_2));
+        } else if (context.getString(R.string.category_clothes).equalsIgnoreCase(category)) {
+            suggestions.add(context.getString(R.string.expense_suggestion_clothes_1));
+            suggestions.add(context.getString(R.string.expense_suggestion_clothes_2));
         } else {
-            suggestions.add("Buscar alternativas más económicas");
-            suggestions.add("Revisar si es realmente necesario");
+            suggestions.add(context.getString(R.string.expense_suggestion_default_1));
+            suggestions.add(context.getString(R.string.expense_suggestion_default_2));
         }
 
         return suggestions;
     }
 
-    /**
-     * Calcula cuántas semanas el gasto fue inferior al presupuesto semanal
-     * @return número de semanas
-     */
-    public int getWeeksUnderBudget() {
-
-        double monthlyBudget = userProfileRepository.getUserMonthlyIncome();
-        double weeklyBudgetLimit = monthlyBudget / 4.0;
-
-        List<Expense> allExpenses = expenseRepository.getAllExpenses();
-
-        // Agrupar gastos por Año y Semana
-        Map<String, Double> weeklyTotals = new HashMap<>();
-        Calendar cal = Calendar.getInstance();
-
-        for (Expense e : allExpenses) {
-            cal.setTimeInMillis(e.getTimestamp());
-            String key = cal.get(Calendar.YEAR) + "-" + cal.get(Calendar.WEEK_OF_YEAR);
-            weeklyTotals.put(key, weeklyTotals.getOrDefault(key, 0.0) + e.getAmount());
-        }
-
-        int weeksUnder = 0;
-        for (Double total : weeklyTotals.values()) {
-            if (total < weeklyBudgetLimit) {
-                weeksUnder++;
-            }
-        }
-        return weeksUnder;
-    }
-
-    /**
-     * Calcula el ahorro total acumulado basado en el presupuesto mensual
-     * @return ahorro total
-     */
-    public double getTotalSavedAmount() {
-        double monthlyBudget = userProfileRepository.getUserMonthlyIncome();
-        List<Expense> allExpenses = expenseRepository.getAllExpenses();
-
-        // Agrupar por Año y Mes
-        Map<String, Double> monthlyTotals = new HashMap<>();
-        Calendar cal = Calendar.getInstance();
-
-        for (Expense e : allExpenses) {
-            cal.setTimeInMillis(e.getTimestamp());
-            String key = cal.get(Calendar.YEAR) + "-" + cal.get(Calendar.MONTH);
-            monthlyTotals.put(key, monthlyTotals.getOrDefault(key, 0.0) + e.getAmount());
-        }
-
-        double totalSaved = 0;
-        for (Double totalSpent : monthlyTotals.values()) {
-            double saved = monthlyBudget - totalSpent;
-            if (saved > 0) {
-                totalSaved += saved;
-            }
-        }
-        return totalSaved;
-    }
 
     /**
      * Calcula el porcentaje de presupuesto que representa un gasto
@@ -625,7 +518,7 @@ public class ExpenseController {
      * Verifica si se debe mostrar confirmación antes de guardar
      * @param amount importe del gasto
      * @return true si se debe mostrar confirmación, false en caso contrario
-     * Mostrará confirmación si el gasto representa más del 10% del presupuesto semanal
+     * Mostrará confirmación si el gasto representa más del 25% del presupuesto semanal
      */
     public boolean shouldShowConfirmation(double amount) {
         Budget activeBudget = budgetRepository.getActiveBudgetSync();
@@ -641,7 +534,7 @@ public class ExpenseController {
         }
 
         int percentage = calculateBudgetPercentage(amount);
-        return percentage >= 10;
+        return percentage >= 25;
     }
 
     /**

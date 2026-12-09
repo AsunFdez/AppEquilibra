@@ -2,6 +2,9 @@ package asunfdiez.com.equilibra.utils;
 
 import android.content.Context;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.text.NumberFormat;
@@ -12,16 +15,40 @@ import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.models.Expense;
 import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 
+/**
+ * Utilidad encargada de mostrar un diálogo emergente con el listado detallado de gastos
+ * correspondientes a una selección o periodo concreto.
+ *
+ * <p>Calcula el importe total acumulado en moneda euro (formato español), formatea cada
+ * registro con su categoría, descripción, fecha y hora, y proporciona métodos auxiliares para
+ * obtener los nombres completos de meses y días de la semana desde los recursos de la
+ * aplicación. Esta clase no es instanciable.</p>
+ */
 public final class ExpenseListDialog {
 
+    /**
+     * Constructor privado para impedir la instanciación de la clase de utilidad.
+     */
     private ExpenseListDialog() {
         throw new AssertionError("No se puede instanciar ExpenseListDialog");
     }
 
+    /**
+     * Construye y muestra un {@link androidx.appcompat.app.AlertDialog} de Material Design con el
+     * resumen de los gastos proporcionados y su suma total en el título.
+     *
+     * <p>Si la lista es {@code null} o está vacía, muestra un mensaje informativo indicando que no
+     * hay gastos disponibles para la selección.</p>
+     *
+     * @param context  Contexto necesario para resolver recursos y mostrar el diálogo.
+     * @param title    Título base del diálogo al que se añadirá entre paréntesis el importe total.
+     * @param expenses Lista de gastos con su categoría asociada a mostrar; puede ser {@code null}
+     *                 o estar vacía.
+     */
     public static void show(
-            Context context,
-            String title,
-            List<ExpenseWithCategory> expenses) {
+            @NonNull Context context,
+            @NonNull String title,
+            @Nullable List<ExpenseWithCategory> expenses) {
 
         double total = 0.0;
         if (expenses != null) {
@@ -71,7 +98,16 @@ public final class ExpenseListDialog {
         builder.show();
     }
 
-    public static String getUnabbreviatedMonthLabel(Context context, int monthIndex) {
+    /**
+     * Devuelve el nombre completo del mes correspondiente al índice indicado.
+     *
+     * @param context    Contexto necesario para obtener el recurso de texto.
+     * @param monthIndex Índice del mes en base cero ({@code 0} para enero hasta {@code 11} para
+     *                   diciembre).
+     * @return Nombre completo del mes, o una cadena vacía si el índice está fuera de rango.
+     */
+    @NonNull
+    public static String getUnabbreviatedMonthLabel(@NonNull Context context, int monthIndex) {
         int[] resIds = new int[]{
                 R.string.month_jan_l,
                 R.string.month_feb_l,
@@ -92,7 +128,16 @@ public final class ExpenseListDialog {
         return "";
     }
 
-    public static String getUnabbreviatedDayLabel(Context context, int dayIndex) {
+    /**
+     * Devuelve el nombre completo del día de la semana correspondiente al índice indicado.
+     *
+     * @param context  Contexto necesario para obtener el recurso de texto.
+     * @param dayIndex Índice del día en base cero ({@code 0} para lunes hasta {@code 6} para
+     *                 domingo).
+     * @return Nombre completo del día, o una cadena vacía si el índice está fuera de rango.
+     */
+    @NonNull
+    public static String getUnabbreviatedDayLabel(@NonNull Context context, int dayIndex) {
         int[] resIds = new int[]{
                 R.string.day_mon_l,
                 R.string.day_tue_l,
