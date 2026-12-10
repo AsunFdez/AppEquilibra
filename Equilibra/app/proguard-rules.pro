@@ -9,6 +9,9 @@
 -keep class * extends androidx.room.RoomDatabase { *; }
 -keep class * implements androidx.room.RoomDatabase { *; }
 -keepnames class * extends androidx.room.RoomDatabase
+
+# These model fields are serialized by Gson and Firestore using their Java names.
+-keep,allowoptimization class asunfdiez.com.equilibra.models.** { *; }
 # and specify the fully qualified class name to the JavaScript interface
 # class:
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
