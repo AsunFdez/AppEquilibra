@@ -140,7 +140,9 @@
     <string name="google_vincular">Vincular cuenta de Google</string>
     <string name="google_logout">Cerrar sesión de %1$s</string>
     <string name="error_login_failed">Fallo al iniciar sesión</string>
-    <string name="error_google_no_credentials">Comprueba que el teléfono tenga una cuenta de Google añadida en los ajustes del sistema y que Google Play Services esté instalado, habilitado y actualizado.</string>
+    <string name="google_sign_in_unavailable_title">Google Sign-In no disponible</string>
+    <string name="google_sign_in_unavailable_message">No se puede iniciar sesión con Google en este dispositivo. Puedes seguir usando Equilibra localmente, pero los datos no se sincronizarán con la nube.</string>
+    <string name="google_sign_in_continue_local">Seguir sin sincronizar</string>
     <string name="success_login">Sesión iniciada correctamente</string>
     <string name="success_logout">Sesión cerrada</string>
     <string name="sync_success">Sincronización finalizada correctamente</string>

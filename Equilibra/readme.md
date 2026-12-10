@@ -153,6 +153,10 @@ La configuración actual del proyecto incluye:
 - dependencias de Firebase Auth, Firestore y Analytics;
 - uso de Firebase para la sincronización remota.
 
+Google Sign-In requiere Google Play Services instalado y actualizado. Si no está disponible,
+Perfil y Ajustes informan al usuario y permiten seguir usando la aplicación localmente, sin
+sincronización en la nube.
+
 ---
 
 ## Cómo trabajar con el proyecto

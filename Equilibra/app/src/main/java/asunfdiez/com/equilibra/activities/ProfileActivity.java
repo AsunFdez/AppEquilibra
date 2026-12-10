@@ -47,6 +47,8 @@ import asunfdiez.com.equilibra.utils.CoachMarkOverlay;
 import asunfdiez.com.equilibra.utils.Constants;
 import asunfdiez.com.equilibra.utils.DatePickerHelper;
 import asunfdiez.com.equilibra.utils.DecimalSeparatorWatcher;
+import asunfdiez.com.equilibra.utils.GoogleSignInAvailability;
+import asunfdiez.com.equilibra.utils.GoogleSignInUnavailableDialog;
 import asunfdiez.com.equilibra.utils.InputValidator;
 import asunfdiez.com.equilibra.utils.SharedPrefsManager;
 import asunfdiez.com.equilibra.utils.TermsAcceptanceHelper;
@@ -281,6 +283,11 @@ public class ProfileActivity extends AppCompatActivity {
         Log.d(TAG, "Iniciando proceso de Google Sign-In con Credential Manager");
 
         TermsAcceptanceHelper.checkTermsAndProceed(this, () -> {
+            if (!GoogleSignInAvailability.isAvailable(this)) {
+                showGoogleSignInFallback();
+                return;
+            }
+
             GetCredentialRequest request = viewModel.getGoogleIdTokenRequest();
 
             credentialManager.getCredentialAsync(this, request, null, executor, new androidx.credentials.CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
@@ -292,16 +299,22 @@ public class ProfileActivity extends AppCompatActivity {
                 @Override
                 public void onError(GetCredentialException e) {
                     Log.e(TAG, "Error de Credential Manager", e);
-                    runOnUiThread(() -> Toast.makeText(
-                            ProfileActivity.this,
-                            e instanceof NoCredentialException
-                                    ? R.string.error_google_no_credentials
-                                    : R.string.error_login_failed,
-                            Toast.LENGTH_LONG
-                    ).show());
+                    runOnUiThread(() -> {
+                        if (e instanceof NoCredentialException
+                                || e instanceof androidx.credentials.exceptions.GetCredentialProviderConfigurationException) {
+                            showGoogleSignInFallback();
+                        } else {
+                            Toast.makeText(ProfileActivity.this, R.string.error_login_failed,
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    });
                 }
             });
         });
+    }
+
+    private void showGoogleSignInFallback() {
+        GoogleSignInUnavailableDialog.show(this);
     }
 
 
