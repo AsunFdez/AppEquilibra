@@ -143,11 +143,22 @@ public class WellbeingController {
         double monthlyIncome = expenseRepository.getTotalIncomeThisMonth();
         double monthlyExpenses = expenseRepository.getTotalExpensesThisMonth();
 
-        if (monthlyIncome == 0) {
+        return getWellbeingScore(monthlyIncome, monthlyExpenses);
+    }
+
+    /**
+     * Calcula el nivel de bienestar financiero para los totales de un periodo.
+     *
+     * @param income ingresos del periodo
+     * @param expenses gastos del periodo
+     * @return puntuación de bienestar entre 0 y 100
+     */
+    public int getWellbeingScore(double income, double expenses) {
+        if (income == 0) {
             return 50; // Score neutral si no hay datos
         }
 
-        double savingsRate = (monthlyIncome - monthlyExpenses) / monthlyIncome;
+        double savingsRate = (income - expenses) / income;
 
         // Convertir a score 0-100
         int score;
@@ -170,7 +181,9 @@ public class WellbeingController {
      * Obtiene mensaje de bienestar según el score
      */
     public String getWellbeingMessage(int score) {
-        if (score >= 85) {
+        if (score == 50) {
+            return context.getString(R.string.wellbeing_no_data_message);
+        } else if (score >= 85) {
             return context.getString(R.string.wellbeing_excellent_message);
         } else if (score >= 70) {
             return context.getString(R.string.wellbeing_good_job_message);

@@ -6,6 +6,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import asunfdiez.com.equilibra.databinding.ItemInterventionLogBinding;
 import asunfdiez.com.equilibra.models.InterventionLog;
 
+/**
+ * ViewHolder que representa la intervención enviada al usuario
+ */
 public class InterventionLogViewHolder extends RecyclerView.ViewHolder {
     private final ItemInterventionLogBinding binding;
 

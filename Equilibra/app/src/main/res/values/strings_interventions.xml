@@ -68,6 +68,9 @@
     <string name="wellbeing_excellent_message">¡Excelente! Tu bienestar financiero es muy bueno 🌟</string>
     <string name="wellbeing_good_job_message">Buen trabajo. Vas por buen camino 👍</string>
     <string name="wellbeing_improve_message">Vas bien, pero hay oportunidades de mejora 💪</string>
+    <string name="wellbeing_no_data_message">Registra tus ingresos y gastos para calcular tu puntuación.</string>
+    <string name="wellbeing_score_title">Bienestar financiero</string>
+    <string name="wellbeing_score_progress">Puntuación %1$d/100 - %2$s</string>
 
 
 </resources>

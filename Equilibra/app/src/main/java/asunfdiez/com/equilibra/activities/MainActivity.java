@@ -28,7 +28,6 @@ import java.util.List;
 import asunfdiez.com.equilibra.BR;
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.controllers.BudgetController;
-import asunfdiez.com.equilibra.controllers.WellbeingController;
 import asunfdiez.com.equilibra.databinding.ActivityMainBinding;
 import asunfdiez.com.equilibra.databinding.BottomNavigationBinding;
 import asunfdiez.com.equilibra.models.Achievement;
@@ -112,9 +111,6 @@ public class MainActivity extends AppCompatActivity implements BottomNavigationH
             binding.setVariable(BR.user, initialUser);
             lastUserProfile = initialUser;
         }
-
-        // Controlador de lógica de bienestar
-        WellbeingController wellbeingController = new WellbeingController(this);
 
         setupObservers();
         setupChartListeners();

@@ -61,6 +61,7 @@ public class AnalysisActivity extends AppCompatActivity implements BottomNavigat
     private final Handler handler = new Handler();
     private AlertDialog analysisGuideOfferDialog;
     private boolean analysisGuidePromptScheduled;
+    private boolean hasResumedOnce;
     private final Runnable analysisGuideOfferRunnable = this::offerAnalysisGuideIfNeeded;
 
     @Override
@@ -207,6 +208,10 @@ public class AnalysisActivity extends AppCompatActivity implements BottomNavigat
     @Override
     protected void onResume() {
         super.onResume();
+        if (viewModel != null && hasResumedOnce) {
+            viewModel.loadData();
+        }
+        hasResumedOnce = true;
         scheduleAnalysisGuideOffer();
     }
 

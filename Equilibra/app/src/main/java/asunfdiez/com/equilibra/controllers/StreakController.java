@@ -44,13 +44,6 @@ public class StreakController {
         return streakRepository.getStreakByTypeSync(userId, type);
     }
 
-    /**
-     * Actualiza una racha existente
-     */
-    public void updateStreak(Streak streak) {
-        streakRepository.updateStreak(streak);
-    }
-
     public void recordExpenseActivity(long userId, long expenseTimestamp) {
         LocalDate expenseDate = toLocalDate(expenseTimestamp);
         Streak streak = streakRepository.recordExpenseActivity(userId, expenseDate);

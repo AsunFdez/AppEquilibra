@@ -20,6 +20,7 @@ import java.util.concurrent.Executors;
 import asunfdiez.com.equilibra.R;
 import asunfdiez.com.equilibra.controllers.AnalyticsController;
 import asunfdiez.com.equilibra.controllers.UserProfileController;
+import asunfdiez.com.equilibra.controllers.WellbeingController;
 import asunfdiez.com.equilibra.models.AnalysisState;
 import asunfdiez.com.equilibra.models.CategoryAnalysis;
 import asunfdiez.com.equilibra.models.ExpenseWithCategory;
@@ -38,6 +39,7 @@ public class AnalysisViewModel extends AndroidViewModel {
     private final AnalyticsController analyticsController;
 
     private final UserProfileController userProfileController;
+    private final WellbeingController wellbeingController;
     
     // Estado consolidado del análisis (totales, porcentajes, datos de gráficos)
     private final MutableLiveData<AnalysisState> analysisState = new MutableLiveData<>();
@@ -53,6 +55,8 @@ public class AnalysisViewModel extends AndroidViewModel {
     private final MutableLiveData<Double[]> chartValues = new MutableLiveData<>();
     private final MutableLiveData<String> expenseListError = new MutableLiveData<>();
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final MutableLiveData<Integer> wellbeingScore = new MutableLiveData<>(0);
+    private final MutableLiveData<String> wellbeingMessage = new MutableLiveData<>("");
 
     // Nuevos campos para selección de período concreto
     private final MutableLiveData<List<String>> periodOptions = new MutableLiveData<>();
@@ -63,6 +67,7 @@ public class AnalysisViewModel extends AndroidViewModel {
         super(application);
         this.analyticsController = new AnalyticsController(application);
         this.userProfileController = new UserProfileController(application);
+        this.wellbeingController = new WellbeingController(application);
         setupPeriods();
         loadData();
     }
@@ -141,6 +146,14 @@ public class AnalysisViewModel extends AndroidViewModel {
 
     public LiveData<AnalysisState> getAnalysisState() {
         return analysisState;
+    }
+
+    public LiveData<Integer> getWellbeingScore() {
+        return wellbeingScore;
+    }
+
+    public LiveData<String> getWellbeingMessage() {
+        return wellbeingMessage;
     }
 
     public LiveData<Boolean> getIsWeekly() {
@@ -349,6 +362,15 @@ public class AnalysisViewModel extends AndroidViewModel {
 
             }
             if (weekly) totalIncome = totalIncome /4;
+            int currentWellbeingScore = wellbeingController.getWellbeingScore(
+                    totalIncome, totalExpenses);
+            String currentWellbeingMessage = wellbeingController.getWellbeingMessage(
+                    currentWellbeingScore);
+            wellbeingScore.postValue(currentWellbeingScore);
+            wellbeingMessage.postValue(getApplication().getString(
+                    R.string.wellbeing_score_progress,
+                    currentWellbeingScore,
+                    currentWellbeingMessage));
             double savings = Math.max(0, totalIncome - totalExpenses);
 
             // Obtener todos los análisis de categoría para agrupar el "Resto"

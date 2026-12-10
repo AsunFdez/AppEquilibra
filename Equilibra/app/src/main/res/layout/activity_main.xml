@@ -84,6 +84,17 @@
                     app:viewModel="@{viewModel}"
                     app:gamificationViewModel="@{gamificationViewModel}" />
 
+                <include
+                    android:id="@+id/wellbeingProgress"
+                    layout="@layout/component_progress_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_medium_small"
+                    app:title="@string/wellbeing_score_title"
+                    app:current="@{viewModel.wellbeingScore}"
+                    app:goal="@{100}"
+                    app:progressText="@{viewModel.wellbeingMessage}" />
+
                 <!-- Ver Todos los Gastos Card -->
                 <asunfdiez.com.equilibra.views.FeatureCard
                     android:id="@+id/viewAllExpensesCard"

@@ -57,6 +57,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="8dp"
                 android:layout_marginBottom="@dimen/spacing_small"
+                android:contentDescription="@{progressText}"
                 app:progressValue="@{current}"
                 app:progressGoal="@{goal}"
                 android:progressDrawable="@drawable/custom_progress_bar" />

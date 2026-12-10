@@ -412,13 +412,6 @@ public class UserProfileController {
     }
 
     /**
-     * Sincroniza los datos actuales con la nube.
-     */
-    public Runnable syncNow() {
-        return syncNow(null);
-    }
-
-    /**
      * Sincroniza los datos actuales con la nube con un callback.
      * @param callback Callback que se ejecutará al finalizar la sincronización.
      */

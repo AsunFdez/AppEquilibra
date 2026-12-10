@@ -22,6 +22,7 @@ import asunfdiez.com.equilibra.controllers.AnalyticsController;
 import asunfdiez.com.equilibra.controllers.BudgetController;
 import asunfdiez.com.equilibra.controllers.ExpenseController;
 import asunfdiez.com.equilibra.controllers.UserProfileController;
+import asunfdiez.com.equilibra.controllers.WellbeingController;
 import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.models.CategoryAnalysis;
 import asunfdiez.com.equilibra.models.ExpenseWithCategory;
@@ -47,6 +48,7 @@ public class MainViewModel extends AndroidViewModel {
     private final BudgetController budgetController;
     private final ExpenseController expenseController;
     private final AnalyticsController analyticsController;
+    private final WellbeingController wellbeingController;
 
     // Perfil de usuario observado como fuente principal de datos reactivos
     private final LiveData<UserProfile> userProfile;
@@ -86,6 +88,9 @@ public class MainViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> hasWeeklyData = new MutableLiveData<>(false);
     private final MutableLiveData<String> expenseListError = new MutableLiveData<>();
     private final ExecutorService expenseListExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService wellbeingExecutor = Executors.newSingleThreadExecutor();
+    private final MutableLiveData<Integer> wellbeingScore = new MutableLiveData<>(0);
+    private final MutableLiveData<String> wellbeingMessage = new MutableLiveData<>("");
 
 
     public MainViewModel(@NonNull Application application) {
@@ -98,6 +103,7 @@ public class MainViewModel extends AndroidViewModel {
         budgetController = new BudgetController(application);
         expenseController = new ExpenseController(application);
         analyticsController = new AnalyticsController(application);
+        wellbeingController = new WellbeingController(application);
         activeBudget = budgetController.getActiveBudget();
 
         // Configurar MediatorLiveData
@@ -437,16 +443,36 @@ public class MainViewModel extends AndroidViewModel {
     @Override
     protected void onCleared() {
         expenseListExecutor.shutdown();
+        wellbeingExecutor.shutdown();
         super.onCleared();
     }
 
     public void refreshData() {
         checkPreferenceView();
         checkWellbeing();
+        refreshWellbeing();
         checkDailyBudgetStreak();
         loadFinancialSummary();
         loadFinancialData();
         loadAnalysisData();
+    }
+
+    private void refreshWellbeing() {
+        wellbeingExecutor.execute(() -> {
+            int score = wellbeingController.getWellbeingScore();
+            String message = wellbeingController.getWellbeingMessage(score);
+            wellbeingScore.postValue(score);
+            wellbeingMessage.postValue(getApplication().getString(
+                    R.string.wellbeing_score_progress, score, message));
+        });
+    }
+
+    public LiveData<Integer> getWellbeingScore() {
+        return wellbeingScore;
+    }
+
+    public LiveData<String> getWellbeingMessage() {
+        return wellbeingMessage;
     }
 
 
