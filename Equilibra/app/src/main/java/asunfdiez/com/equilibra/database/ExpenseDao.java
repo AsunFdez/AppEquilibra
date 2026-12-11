@@ -83,7 +83,8 @@ public interface ExpenseDao {
      */
     @Query("SELECT * FROM " + Constants.TABLE_EXPENSES +
             " WHERE userId = (SELECT id FROM " + Constants.TABLE_USER_PROFILE + " LIMIT 1)" +
-            " ORDER BY " + Constants.COLUMN_EXPENSE_TIMESTAMP + " DESC LIMIT :limit")
+            " ORDER BY " + Constants.COLUMN_EXPENSE_TIMESTAMP + " DESC, " +
+            Constants.COLUMN_EXPENSE_ID + " DESC LIMIT :limit")
     List<Expense> getRecentExpenses(int limit);
 
     @Query("SELECT * FROM " + Constants.TABLE_EXPENSES +

@@ -1,0 +1,102 @@
+@startuml
+title Equilibra - arquitectura de recursos UX/UI
+left to right direction
+skinparam packageStyle rectangle
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+package "res/values: sistema visual y contenido" {
+  component "colors.xml\nPaleta de marca" as Colors
+  component "dimens.xml\nEspaciado y tipografia" as Dimens
+  component "styles.xml\nBotones, tarjetas,\ntexto y campos" as Styles
+  component "themes.xml\nTheme.Equilibra" as Theme
+  component "strings_*.xml\nTextos por dominio" as Strings
+  component "attrs.xml\nAtributos de vistas\npersonalizadas" as Attrs
+}
+
+package "res/layout: pantallas" {
+  component "activity_main.xml" as Main
+  component "beginner_user.xml" as Beginner
+  component "intermediate_user.xml" as Intermediate
+  component "advanced_user.xml" as Advanced
+  component "activity_analysis.xml\nactivity_comparative_analysis.xml" as Analysis
+  component "activity_add_expense.xml" as AddExpense
+  component "activity_onboarding.xml" as Onboarding
+  component "activity_budget_settings.xml\nactivity_appearance_settings.xml" as Settings
+}
+
+package "res/layout: piezas compartidas" {
+  component "header.xml" as Header
+  component "bottom_navigation.xml" as BottomNav
+  component "component_summary_card.xml" as Summary
+  component "component_goal_card.xml" as Goal
+  component "component_bar_chart.xml\ncomponent_pie_chart.xml" as Charts
+  component "component_alternatives_card.xml" as Alternatives
+  component "dialog_important_expense.xml\ndialog_smart_reminder.xml" as ExpenseDialogs
+  component "FeatureCard\nfeature_card.xml" as FeatureCard
+}
+
+package "Recursos visuales y estados" {
+  component "drawable/*.xml\nIconos, fondos,\nformas y progreso" as Drawables
+  component "color/*.xml\nSelectores de estado" as ColorSelectors
+  component "anim/*.xml\nTransiciones y feedback" as Animations
+  component "mipmap-*\nIcono de aplicacion" as Launcher
+}
+
+package "Otros recursos" {
+  component "menu/*.xml\nAcciones de pantalla" as Menus
+  component "xml/*rules.xml\nReglas de backup" as Backup
+  component "arrays.xml\nOpciones comunes" as Arrays
+}
+
+package "Clases que consumen recursos" {
+  component "AnimationHelper" as AnimationHelper
+  component "AchievementUnlockHelper" as AchievementHelper
+  component "Android launcher" as AndroidLauncher
+}
+
+Main --> Header : incluye
+Main --> Beginner : incluye segun nivel
+Main --> Intermediate : incluye segun nivel
+Main --> Advanced : incluye segun nivel
+Main --> BottomNav : incluye
+Analysis --> BottomNav : incluye
+Analysis --> Summary : incluye metricas
+Analysis --> Charts : incluye graficos
+Intermediate --> Summary : balance
+Intermediate --> Goal : incluye
+Intermediate --> Charts : incluye
+Advanced --> Goal : incluye
+Advanced --> Charts : incluye
+ExpenseDialogs --> Alternatives : mismo bloque de sugerencias
+
+Attrs --> FeatureCard : configura por atributos
+FeatureCard --> Drawables : iconos y fondos
+Main ..> Strings
+AddExpense ..> Strings
+Onboarding ..> Strings
+
+Colors ..> Drawables
+Colors ..> ColorSelectors
+Colors ..> Main
+Colors ..> AddExpense
+Dimens ..> Main
+Dimens ..> Summary
+Dimens ..> Goal
+Styles ..> AddExpense
+Styles ..> Analysis
+Theme ..> Main
+AnimationHelper ..> Animations : transiciones y feedback
+AchievementHelper ..> Animations : animacion de logros
+Menus ..> Settings : menus de presupuesto/perfil/ayuda
+Arrays ..> Settings : moneda e idioma
+AndroidLauncher ..> Launcher : selecciona icono
+
+note right of BottomNav
+  Se reutiliza en inicio,
+  analisis, logros, gastos,
+  historial de intervenciones
+  y ajustes.
+end note
+
+@enduml

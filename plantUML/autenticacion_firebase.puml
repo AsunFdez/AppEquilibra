@@ -1,0 +1,81 @@
+@startuml
+title Equilibra - Autenticación y sincronización con Firebase
+left to right direction
+
+' Configuración de resolución y espaciado para diapositiva 16:9
+scale 1920*1080
+skinparam dpi 150
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam padding 8
+skinparam roundcorner 12
+
+' Tipografía y estilo general
+skinparam backgroundColor #FAFAFC
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam TitleFontSize 22
+skinparam TitleFontColor #2D3748
+skinparam shadowing false
+
+' Flechas
+skinparam ArrowColor #718096
+skinparam ArrowThickness 2
+skinparam ArrowFontSize 12
+skinparam ArrowFontColor #4A5568
+
+' Estilos Pastel por categoría
+skinparam ActorBorderColor #63B3ED
+skinparam ActorBackgroundColor #EBF8FF
+
+skinparam RectangleBorderColor #90CDF4
+skinparam RectangleBackgroundColor #EBF8FF
+
+skinparam HexagonBorderColor #F6AD55
+skinparam HexagonBackgroundColor #FFFAF0
+
+skinparam DatabaseBorderColor #B794F4
+skinparam DatabaseBackgroundColor #FAF5FF
+
+skinparam NoteBorderColor #CBD5E0
+skinparam NoteBackgroundColor #EDF2F7
+skinparam NoteFontSize 12
+
+' Nodos del flujo principal
+actor "<b>Usuario</b>\nElige conectar Google\ny acepta los términos" as usuario
+
+rectangle "<b>Google Sign-In</b>\nCredential Manager + Google ID\n<size:12>getGoogleIdTokenRequest()</size>\nObtiene un ID token\n<i>(no la contraseña)</i>" as google
+
+rectangle "<b>Firebase Authentication</b>\n<size:12>GoogleAuthProvider.getCredential()</size>\n<size:12>signInWithCredential()</size>\nDevuelve el <b>UID</b>\n\n<size:11>También: isAuthenticated()</size>\n<size:11>getCurrentUserEmail() / logout()</size>" as auth
+
+hexagon "<b>¿Autenticación</b>\n<b>correcta?</b>" as autenticado
+
+rectangle "<b>WorkManager</b>\nCloudSyncWorker\nSe ejecuta en segundo plano\ncuando hay conexión" as worker #E6FFFA;line:81E6D9
+
+rectangle "<b>Sincronización</b>\n<size:12>CloudSyncRepository.syncAll(uid)</size>\n1. pushAllSync()\n2. pullAllSync()" as sync #E6FFFA;line:81E6D9
+
+database "<b>Cloud Firestore</b>\n<size:12>users/{uid}</size>\nPerfil + gastos + categorías\npresupuestos + metas de ahorro\nlogros + alternativas + rachas\nXP + historiales de intervenciones\ne historial de XP" as firestore
+
+database "<b>Room (SQLite)</b>\nDatos locales\nOrigen de la subida\ny destino de la restauración" as room
+
+rectangle "<b>Modo Local</b>\nSi no se conecta Google,\nlos datos siguen en el dispositivo" as local #FFF5F5;line:FEB2B2
+
+' Conexiones
+usuario -right-> google : solicita inicio\nde sesión
+google -right-> auth : envía el\nID token
+auth -right-> autenticado
+autenticado -right-> worker : <b>sí</b> (usa el UID)
+autenticado -down-> local : <b>no</b>
+worker -right-> sync : programa\nel trabajo
+room -up-> sync : datos locales
+sync -right-> firestore : <b>push:</b> escribe\ndocumentos
+firestore -down-> sync : <b>pull:</b> lee\ndatos remotos
+sync -down-> room : restaura /\nactualiza
+
+note bottom of firestore
+  <b>Nota de arquitectura:</b> No se sube el archivo SQLite completo.
+  Firestore guarda documentos por usuario y los registros
+  se sincronizan únicamente al conectar la cuenta.
+end note
+
+@enduml

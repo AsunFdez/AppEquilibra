@@ -1,0 +1,83 @@
+
+@startuml
+title Animaciones y experiencia de usuario en Equilibra
+
+top to bottom direction
+scale 1600*900
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam shadowing false
+skinparam roundcorner 18
+skinparam ArrowColor #82958C
+skinparam ArrowThickness 1.5
+skinparam rectangleBorderColor #A5B8AE
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam rectangleFontColor #263D35
+skinparam nodesep 25
+skinparam ranksep 25
+skinparam titleFontSize 25
+skinparam titleFontColor #263D35
+
+' =====================================
+' NIVEL 1 - EXPERIENCIA DE USUARIO
+' =====================================
+
+rectangle "**Splash**\n\nLogo: escala y rotación\nHucha, moneda y chispas\nEntrada escalonada de textos\nTransición de Activity" as Splash #EAF5EF
+
+rectangle "**Onboarding**\n\nTransiciones entre pasos\nAnimación de iconos\nOpciones en cascada\nSelección y progreso" as Onboarding #EDF3FA
+
+rectangle "**Navegación e Interacción**\n\nFade y desplazamientos\nTarjetas y botones animados\nValidación de campos\nFAB y sincronización" as Navigation #FFF5E5
+
+rectangle "**Gamificación**\n\nDesbloqueo de logros\nChispas, escala y rebote\nPulsos, rachas e hitos\nContadores y progreso" as Gamification #F4ECFA
+
+Splash -[hidden]right- Onboarding
+Onboarding -[hidden]right- Navigation
+Navigation -[hidden]right- Gamification
+
+' =====================================
+' NIVEL 2 - IMPLEMENTACIÓN TÉCNICA
+' =====================================
+
+rectangle "**Implementación nativa ANDROID**\n\n\
+<b>ViewPropertyAnimator</b> — Alpha, escala y desplazamiento\n\
+<b>ObjectAnimator · ValueAnimator · AnimatorSet</b> — Animaciones y secuencias\n\
+<b>AnimationUtils + res/anim/*.xml</b> — Recursos reutilizables\n\
+<b>Activity Transitions</b> — Transiciones entre pantallas\n\
+<b>Binding Adapters</b> — Animación vinculada a datos\n\
+<b>Feedback háptico</b> — Vibración en desbloqueos" as Technology #F3F6F5
+
+Splash -down-> Technology
+Onboarding -down-> Technology
+Navigation -down-> Technology
+Gamification -down-> Technology
+
+' =====================================
+' NIVEL 3 - ARQUITECTURA
+' =====================================
+
+rectangle "**AnimationHelper**\nUtilidades de animación\nreutilizables" as Helper #FFFFFF
+
+rectangle "**AchievementUnlockHelper**\nAnimación y feedback\nde desbloqueo" as Achievement #FFFFFF
+
+rectangle "**StreakBindingAdapter**\nVinculación de datos\ny animaciones de racha" as Streak #FFFFFF
+
+Helper -[hidden]right- Achievement
+Achievement -[hidden]right- Streak
+
+Technology -down- Helper
+Technology -down- Achievement
+Technology -down- Streak
+
+' =====================================
+' OBJETIVO DE DISEÑO
+' =====================================
+
+rectangle "**Animaciones con propósito**\nCoherencia visual  ·  Feedback inmediato  ·  Motivación\nSin interferir en la navegación" as Purpose #DDEEE3
+
+Helper -[hidden]down- Purpose
+Achievement -[hidden]down- Purpose
+Streak -[hidden]down- Purpose
+
+@enduml

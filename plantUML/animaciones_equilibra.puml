@@ -1,0 +1,103 @@
+@startuml
+title Animaciones implementadas en Equilibra
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam defaultFontSize 15
+
+package "1. Splash" #EEF7F2 {
+  component "Fade del fondo" as SplashFade
+  component "Logo: escala + rotacion" as Logo
+  component "Hucha, moneda y chispas\nen bucles o secuencias" as SplashFX
+  component "Titulo y subtitulo\ncon entrada escalonada" as SplashText
+  component "Fade al cambiar Activity" as SplashNav
+}
+
+package "2. Onboarding" #F1F6FC {
+  component "Entrada/salida de pasos" as Steps
+  component "Animacion de iconos" as OnbIcons
+  component "Opciones en cascada" as Options
+  component "Seleccion y pulsacion\nde botones" as Feedback
+  component "Barras de progreso" as OnbProgress
+}
+
+package "3. Navegacion y pantallas" #FFF7E8 {
+  component "Fade in / Fade out" as Fade
+  component "Slide left / right" as Slides
+  component "Tarjetas con entrada escalonada" as Cards
+  component "Escala al pulsar" as Scale
+  component "Sacudida de campos" as Shake
+  component "FAB press y giro de sincronizacion" as FAB
+}
+
+package "4. Logros y rachas" #F7EEFC {
+  component "Dialogo de logro\nscale + bounce" as Achievement
+  component "Chispas del desbloqueo" as Sparkles
+  component "Pulso y hito de racha" as Streak
+  component "Progreso animado" as Progress
+  component "Chips pop-in" as Chips
+  component "Contador de dias" as Counter
+}
+
+package "Tecnicas y recursos usados" #F4F6F7 {
+  component "ViewPropertyAnimator\nanimate().alpha().scale().translation()" as Property
+  component "ObjectAnimator\nValueAnimator\nAnimatorSet" as Animators
+  component "AnimationUtils\nrecursos res/anim/*.xml" as XMLAnim
+  component "Binding Adapters\npara rachas y progreso" as DataBinding
+  component "overridePendingTransition\nAPI 34+: overrideActivityTransition" as ActivityTransitions
+  component "Vibracion al desbloquear" as Haptic
+}
+
+package "Clases principales" #FFFFFF {
+  component "AnimationHelper" as Helper
+  component "AchievementUnlockHelper" as AchievementHelper
+  component "StreakBindingAdapter" as StreakAdapter
+  component "SplashActivity\nOnboardingActivity" as EntryActivities
+  component "Activities principales\ny vistas reutilizables" as Screens
+}
+
+SplashFade --> Property
+Logo --> Property
+SplashFX --> Animators
+SplashText --> Property
+SplashNav --> ActivityTransitions
+
+Steps --> Property
+OnbIcons --> Property
+Options --> Property
+Feedback --> Property
+OnbProgress --> Animators
+
+Fade --> XMLAnim
+Slides --> XMLAnim
+Cards --> Property
+Scale --> XMLAnim
+Shake --> XMLAnim
+FAB --> Property
+
+Achievement --> XMLAnim
+Sparkles --> XMLAnim
+Streak --> XMLAnim
+Progress --> Animators
+Chips --> XMLAnim
+Counter --> Animators
+
+Helper --> Property
+Helper --> Animators
+Helper --> XMLAnim
+Helper --> ActivityTransitions
+AchievementHelper --> XMLAnim
+AchievementHelper --> Haptic
+StreakAdapter --> Helper
+EntryActivities --> Helper
+Screens --> Helper
+
+note bottom
+  Criterio visual:
+  animar estados de importancia,
+  mantener coherencia y dar feedback
+  sin bloquear la navegacion.
+end note
+
+@enduml

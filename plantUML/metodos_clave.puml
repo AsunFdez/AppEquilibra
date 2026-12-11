@@ -1,0 +1,95 @@
+@startuml
+title Equilibra - metodos clave y colaboraciones
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Presentacion" {
+  class MainActivity {
+    +setupObservers()
+  }
+
+  class MainViewModel {
+    +refreshData()
+    -loadAnalysisData()
+    +checkWellbeing()
+  }
+
+  class AddExpenseViewModel {
+    +validateForm()
+    +saveExpense()
+    +saveExpenseDirectly()
+  }
+}
+
+package "Logica de negocio" {
+  class ExpenseController {
+    +isImportantExpense(amount)
+    +detectExpensePattern(categoryId, amount)
+    +calculateGoalImpact(amount)
+    +saveExpenseSync(expense)
+    +insertExpenseSync(expense)
+    +checkAchievementsSync()
+  }
+
+  class WellbeingController {
+    +shouldShowIntervention()
+    +getWellbeingScore()
+  }
+
+  class UserProfileController {
+    +checkWellbeing(onResult, onError)
+  }
+
+  class AnalyticsController {
+    +calculateTrend(current, previous)
+    +getGroupedCategoriesAnalysis(start, end, total)
+  }
+
+  class BudgetController {
+    +checkDailyBudgetStreak()
+  }
+
+  class StreakController {
+    +recordExpenseActivity(userId, timestamp)
+  }
+
+  class AchievementController {
+    +checkAndUnlockAchievementsSync()
+  }
+}
+
+package "Datos y persistencia" {
+  class ExpenseRepository {
+    +insertExpenseSync(expense)
+  }
+
+  class StreakRepository
+}
+
+MainActivity ..> MainViewModel : observa LiveData
+MainViewModel --> UserProfileController : consulta bienestar
+MainViewModel --> AnalyticsController : calcula resumen
+MainViewModel --> BudgetController : evalua racha diaria
+UserProfileController --> WellbeingController : evalua intervencion
+AddExpenseViewModel --> ExpenseController : aplica reglas y guarda
+ExpenseController --> ExpenseRepository : persiste movimiento
+ExpenseController --> AchievementController : comprueba logros
+ExpenseController --> StreakController : actualiza racha de registro
+ExpenseController --> StreakRepository : recalcula racha de presupuesto
+BudgetController --> ExpenseRepository : consulta gastos del dia
+BudgetController --> StreakRepository : registra resultado diario
+
+note right of AddExpenseViewModel
+  saveExpense() encamina el movimiento:
+  vivienda/importante, patron repetido,
+  confirmacion o guardado directo.
+end note
+
+note bottom of ExpenseRepository
+  insertExpenseSync() asocia el usuario,
+  valida la categoria del gasto y programa
+  la sincronizacion en la nube.
+end note
+
+@enduml

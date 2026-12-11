@@ -1351,15 +1351,25 @@ Data Binding automático via `AdviceViewModel`:
 ---
 
 ## Testing
-### Pruebas Unitarias (src/test): Reservadas para pruebas puras de JVM que no dependen de Android SDK o contexto (ej. lógica de negocio pura con JUnit y Mockito).
+Android Gradle Plugin reconoce dos source sets de pruebas porque cada tipo necesita un entorno de ejecución distinto:
 
-### Pruebas Instrumentadas (src/androidTest): Para pruebas que requieren componentes de Android, contexto, base de datos Room, o el corredor @RunWith(AndroidJUnit4.class) (ej. AboutActivityTest, AdviceManagerTest, AdviceViewModelTest, ExpenseDatabaseTest).
-Para el test de base de datos se utilizan bases de datos en memoria y pruebas de integración.
-Los casos de prueba actuales incluyen:
-- Inserción individual, inserción en lote, actualización, eliminación y filtrado por rangos de fecha (`ExpenseDatabaseTest`).
-- Importación de gastos sincronizados con un usuario local válido; conserva categorías existentes y omite referencias a categorías ausentes (`CloudSyncRepositoryTest`).
-- Poblar datos históricos y de análisis mediante el test específico `testPopulateDummyData()`, el cual inserta gastos simulados de los últimos 12 meses y actualiza progresivamente los logros, niveles de XP y rachas en consecuencia.
-- Smoke tests de capa de negocio y ViewModel (`ViewModelRepositorySmokeTest`), cubriendo: inserción de gastos en el repositorio, rechazo de gastos sin categoría, inicialización de `MainViewModel`, progreso de `GamificationViewModel` y comprobación de autenticación/scheduling de sincronización en `CloudSyncRepository`.
+- **Pruebas locales (`app/src/test/java`):** se ejecutan en la JVM del ordenador, sin iniciar Android. Se reservan para lógica que puede probarse sin `Context`, recursos Android ni base de datos real. Actualmente incluyen `SavingGoalProgressCalculatorTest`, `NotificationManagerTest`, `SavingGoalTest` y el ejemplo `ExampleUnitTest`.
+- **Pruebas instrumentadas (`app/src/androidTest/java`):** se ejecutan en un emulador o dispositivo Android. Se usan cuando el test necesita APIs o contexto de Android, Room, recursos, componentes de Lifecycle/ViewModel o integración entre capas. Actualmente incluyen `ExpenseDatabaseTest`, `StreakRepositoryTest`, `AdviceManagerTest`, `AdviceViewModelTest`, `ViewModelRepositorySmokeTest`, `AboutActivityTest` y `ExampleInstrumentedTest`. Las pruebas de base de datos usan Room en memoria.
+
+Esta separación evita arrancar un emulador para probar lógica Java pura y, a la vez, permite verificar el comportamiento que depende del entorno Android. No se deben mover pruebas solo para unificar las carpetas: se elige el source set según las dependencias y el runner que necesita cada caso. `AboutActivityTest` contiene por ahora comprobaciones estructurales básicas; no lanza ni verifica la interfaz de la Activity.
+
+Desde la raíz del proyecto, en Windows:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:connectedDebugAndroidTest
+```
+
+El primer comando ejecuta las pruebas locales. El segundo requiere un emulador arrancado o un dispositivo conectado. Para ejecutar ambos grupos se pueden indicar los dos tasks en el mismo comando:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:connectedDebugAndroidTest
+```
 
 ## Dependencias importantes
 

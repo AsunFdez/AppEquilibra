@@ -1,0 +1,90 @@
+@startuml
+title Equilibra - Workers y trabajos en segundo plano
+
+top to bottom direction
+scale 1600*900
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam classFontSize 15
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam ArrowColor #526579
+skinparam ClassBorderColor #376B83
+skinparam ClassBackgroundColor #F3F8FA
+skinparam PackageBorderColor #8AA6B2
+skinparam PackageBackgroundColor #FAFCFD
+
+package "QUIÉN LOS PROGRAMA" {
+  class NotificationManager <<utilidad>> {
+    +scheduleDailyNotifications(context)
+  }
+
+  class UserProfileRepository <<repositorio>> {
+    +updateProfile(profile, callback)
+    -scheduleAutoIncomeWorker()
+  }
+
+  class CloudSyncRepository <<repositorio>> {
+    +scheduleImmediateSync()
+  }
+}
+
+package "WORKERS - EJECUCION EN SEGUNDO PLANO" {
+  class NotificationWorker <<consejo diario>> {
+    +doWork(): Result
+    -sendNotification(advice)
+    +createNotificationChannel(context)
+    --
+    Selecciona y muestra el consejo del día
+  }
+
+  class InactivityNotificationWorker <<inactividad>> {
+    +doWork(): Result
+    -sendNotification(context, title, text)
+    +createNotificationChannel(context)
+    --
+    Avisa si el usuario no abrió la app hoy
+  }
+
+  class BudgetNotificationWorker <<presupuesto>> {
+    +doWork(): Result
+    -sendNotification(context, title, text)
+    +createNotificationChannel(context)
+    --
+    Notifica el resumen diario y umbral mensual
+  }
+
+  class AutoIncomeWorker <<ingreso automatico>> {
+    +doWork(): Result
+    --
+    Registra el ingreso mensual configurado
+    y evita duplicarlo en el mismo mes
+  }
+
+  class CloudSyncWorker <<sincronizacion>> {
+    +startWork(): ListenableFuture<Result>
+    --
+    Sincroniza los datos con Firebase
+    y solicita reintento si falla
+  }
+}
+
+NotificationManager ..> NotificationWorker : diario, 08:00
+NotificationManager ..> InactivityNotificationWorker : diario, 19:00
+NotificationManager ..> BudgetNotificationWorker : diario, 21:30
+UserProfileRepository ..> AutoIncomeWorker : diario al configurar ingreso
+CloudSyncRepository ..> CloudSyncWorker : inmediata + red disponible
+
+note left of NotificationManager
+  También se programa desde SplashActivity
+  y NotificationSettingsViewModel.
+end note
+
+note bottom of CloudSyncWorker
+  No ejecuta la sincronización si no hay
+  una cuenta autenticada.
+end note
+
+@enduml
