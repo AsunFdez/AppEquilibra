@@ -45,3 +45,7 @@ gradlew.bat
 # Documentation / generated images (ignore exported files)
 Documentación/
 plantUML/*.png
+No_usados/
+Presentacion/
+key/
+.github/
