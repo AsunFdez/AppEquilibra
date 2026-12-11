@@ -2,7 +2,7 @@
 
 ## Estado actual del proyecto
 
-Este documento refleja el estado observado del proyecto a fecha de 2026-11-07.
+Este documento refleja el estado observado del proyecto a fecha de 2026-12-11.
 La aplicación es un proyecto Android nativo en Java con Gradle Kotlin DSL y utiliza una arquitectura basada en actividades, view models, repositorios y Room para el almacenamiento local.
 
 Además, el proyecto ya incluye integración con Firebase para autenticación y sincronización de datos, así como un flujo de sincronización en segundo plano mediante WorkManager.
@@ -56,6 +56,8 @@ El proyecto usa Room para la capa local. El componente principal es:
 
 La capa de repositorios centraliza el acceso a datos y, en el caso de los gastos, también dispara la sincronización con la nube tras cambios.
 
+Las consultas y escrituras de Room no se permiten en el hilo principal. La inicialización de los datos predeterminados, incluidos los logros, se centraliza en `AppDatabase` y se realiza en segundo plano y de forma transaccional para evitar siembras concurrentes desde los repositorios. Las llamadas síncronas a DAO se reservan para workers, ejecutores o tareas de importación/exportación que ya se ejecutan fuera del hilo de UI.
+
 ---
 
 ## Sincronización con Firebase
@@ -66,24 +68,41 @@ La sincronización con Firebase ya está integrada en el proyecto.
 
 - `CloudSyncRepository`
   - gestiona la autenticación;
-  - sincroniza las 11 entidades de Room bajo el UID del usuario de Firebase;
-  - descarga datos remotos y sube las escrituras locales, esperando la confirmación de Firestore.
+  - sincroniza el snapshot completo de Room generado por `DatabaseBackupHelper.exportDatabaseToJson`;
+  - conserva la descarga de las colecciones antiguas como mecanismo de compatibilidad.
 
 - `CloudSyncWorker`
   - ejecuta la sincronización en segundo plano con WorkManager;
-  - exige conectividad y reintenta las tareas que fallan.
+  - reintenta la tarea cuando la red no está disponible.
 
 - `ExpenseRepository`
-  - tras insertar, actualizar o eliminar un gasto, programa una sincronización inmediata.
+  - tras insertar, actualizar o eliminar un gasto o ingreso, programa una sincronización inmediata;
+  - registra las eliminaciones pendientes localmente para que no se pierdan si no hay conexión.
 
 ### Flujo esperado
 
-1. El usuario conecta voluntariamente su cuenta de Google y activa la sincronización.
-2. Los cambios se guardan en Room y programan una sincronización con `CloudSyncRepository`.
-3. WorkManager descarga los datos de las colecciones del usuario y los integra en Room.
-4. Se suben a Firestore perfil, gastos, categorías, presupuestos, metas, logros, alternativas, rachas, XP e historiales.
+1. El usuario crea, modifica o elimina un gasto.
+2. El repositorio local actualiza la base de datos.
+3. Se programa una sincronización con `CloudSyncRepository`.
+4. WorkManager ejecuta la tarea cuando hay red disponible.
+5. Firebase Auth / Firestore reciben los datos sincronizados.
 
-La sincronización combina e inserta/actualiza registros. La propagación de eliminaciones entre dispositivos todavía no está implementada.
+### Eliminación de gastos e ingresos
+
+Los gastos y los ingresos comparten la entidad `Expense`. Al eliminar una transacción, `ExpenseRepository` guarda en la misma transacción local una marca pendiente en `expense_deletions` y elimina el registro de Room. Antes de subir o descargar transacciones, `CloudSyncRepository` borra de `users/{uid}/expenses` los documentos indicados por esas marcas. Las marcas locales solo se eliminan después de confirmar el borrado en Firestore; si falla la sincronización, permanecen para el siguiente intento. Así, una descarga posterior no restaura transacciones eliminadas.
+
+La tabla de marcas pendientes se incorporó mediante la migración de Room de la versión 1 a la 2.
+
+El snapshot JSON se divide en fragmentos para respetar el límite de tamaño de documentos de Firestore. Se escriben primero los fragmentos bajo `users/{uid}/databaseBackups/{snapshotId}/chunks` y, cuando todos se han confirmado, se actualiza `users/{uid}/metadata/databaseBackup` con el snapshot vigente. Al descargarlo, se vuelve a ensamblar el JSON y se restaura la base local en una transacción. Esta ruta es interna a la sincronización: la exportación e importación manual de copias JSON desde Ajustes mantiene su flujo independiente.
+
+### Restauración en un dispositivo nuevo
+
+Para una restauración concreta, el usuario puede completar cualquiera de estos caminos por separado; no necesita hacer ambos:
+
+1. **Copia local:** copiar el archivo JSON de respaldo al dispositivo e importarlo desde Ajustes. La restauración termina ahí y no requiere vincular Google.
+2. **Copia en la nube:** si ya se había vinculado Google y completado una sincronización en el dispositivo anterior, vincular la misma cuenta en el nuevo dispositivo. La sincronización restaura el snapshot completo de Firestore y termina ahí; no hace falta importar un JSON.
+
+Si se importan datos JSON y después se sincroniza una cuenta que ya tiene un snapshot, prevalece el snapshot de Firestore; la sincronización no fusiona ambas copias.
 
 ---
 
@@ -140,6 +159,10 @@ La configuración actual del proyecto incluye:
 - plugin `com.google.gms.google-services` en Gradle;
 - dependencias de Firebase Auth, Firestore y Analytics;
 - uso de Firebase para la sincronización remota.
+
+Google Sign-In requiere Google Play Services instalado y actualizado. Si no está disponible,
+Perfil y Ajustes informan al usuario y permiten seguir usando la aplicación localmente, sin
+sincronización en la nube.
 
 ---
 
@@ -1331,13 +1354,25 @@ Data Binding automático via `AdviceViewModel`:
 ---
 
 ## Testing
-### Pruebas Unitarias (src/test): Reservadas para pruebas puras de JVM que no dependen de Android SDK o contexto (ej. lógica de negocio pura con JUnit y Mockito).
+Android Gradle Plugin reconoce dos source sets de pruebas porque cada tipo necesita un entorno de ejecución distinto:
 
-### Pruebas Instrumentadas (src/androidTest): Para pruebas que requieren componentes de Android, contexto, base de datos Room, o el corredor @RunWith(AndroidJUnit4.class) (ej. AboutActivityTest, AdviceManagerTest, AdviceViewModelTest, ExpenseDatabaseTest).
-Para el test de base de datos se utilizan bases de datos en memoria y pruebas de integración.
-Los casos de prueba actuales incluyen:
-- Inserción individual, inserción en lote, actualización, eliminación y filtrado por rangos de fecha (`ExpenseDatabaseTest`).
-- Poblar datos históricos y de análisis mediante el test específico `testPopulateDummyData()`, el cual inserta gastos simulados de los últimos 12 meses y actualiza progresivamente los logros, niveles de XP y rachas en consecuencia.
+- **Pruebas locales (`app/src/test/java`):** se ejecutan en la JVM del ordenador, sin iniciar Android. Se reservan para lógica que puede probarse sin `Context`, recursos Android ni base de datos real. Actualmente incluyen `SavingGoalProgressCalculatorTest`, `NotificationManagerTest`, `SavingGoalTest` y el ejemplo `ExampleUnitTest`.
+- **Pruebas instrumentadas (`app/src/androidTest/java`):** se ejecutan en un emulador o dispositivo Android. Se usan cuando el test necesita APIs o contexto de Android, Room, recursos, componentes de Lifecycle/ViewModel o integración entre capas. Actualmente incluyen `ExpenseDatabaseTest`, `StreakRepositoryTest`, `AdviceManagerTest`, `AdviceViewModelTest`, `ViewModelRepositorySmokeTest`, `AboutActivityTest` y `ExampleInstrumentedTest`. Las pruebas de base de datos usan Room en memoria.
+
+Esta separación evita arrancar un emulador para probar lógica Java pura y, a la vez, permite verificar el comportamiento que depende del entorno Android. No se deben mover pruebas solo para unificar las carpetas: se elige el source set según las dependencias y el runner que necesita cada caso. `AboutActivityTest` contiene por ahora comprobaciones estructurales básicas; no lanza ni verifica la interfaz de la Activity.
+
+Desde la raíz del proyecto, en Windows:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:connectedDebugAndroidTest
+```
+
+El primer comando ejecuta las pruebas locales. El segundo requiere un emulador arrancado o un dispositivo conectado. Para ejecutar ambos grupos se pueden indicar los dos tasks en el mismo comando:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:connectedDebugAndroidTest
+```
 
 ## Dependencias importantes
 
@@ -1364,5 +1399,6 @@ Los casos de prueba actuales incluyen:
 
 ## Otros
 - Compatibilidad de Vibración y Sensores: Se asegura el uso de VibrationEffect.createOneShot con un minSdk = 26 para evitar errores de tipo NoSuchMethodError en dispositivos con versiones anteriores a Android 10 (API 29)
+- Buenas prácticas de navegación: se ha completado la migración al OnBackPressedDispatcher de AndroidX en todas las actividades para gestionar de forma segura los eventos de retroceso hacia atrás y sus animaciones de transición.
 
 -->
