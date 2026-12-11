@@ -313,6 +313,21 @@ public final class CoachMarkOverlay extends FrameLayout {
                 targetLocation[1] - overlayLocation[1] - padding,
                 targetLocation[0] - overlayLocation[0] + target.getWidth() + padding,
                 targetLocation[1] - overlayLocation[1] + target.getHeight() + padding);
+
+        if (isDescendantOf(target, scrollView)) {
+            int[] scrollLocation = new int[2];
+            scrollView.getLocationOnScreen(scrollLocation);
+            RectF scrollBounds = new RectF(
+                    scrollLocation[0] - overlayLocation[0],
+                    scrollLocation[1] - overlayLocation[1],
+                    scrollLocation[0] - overlayLocation[0] + scrollView.getWidth(),
+                    scrollLocation[1] - overlayLocation[1] + scrollView.getHeight());
+            if (!targetBounds.intersect(scrollBounds)) {
+                spotlightView.setTargetBounds(new RectF());
+                return;
+            }
+        }
+
         targetBounds.left = Math.max(0, targetBounds.left);
         targetBounds.top = Math.max(0, targetBounds.top);
         targetBounds.right = Math.min(getWidth(), targetBounds.right);

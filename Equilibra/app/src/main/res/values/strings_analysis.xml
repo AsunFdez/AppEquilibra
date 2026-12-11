@@ -86,6 +86,8 @@
     <string name="analysis_guide_range_description">Usa este selector para consultar una semana o un mes específico.</string>
     <string name="analysis_guide_summary_title">Resumen de gastos y ahorro</string>
     <string name="analysis_guide_summary_description">Estas tarjetas muestran el total gastado y el ahorro estimado del periodo.</string>
+    <string name="analysis_guide_wellbeing_title">Tu situación financiera</string>
+    <string name="analysis_guide_wellbeing_description">Aquí ves tu puntuación financiera del periodo</string>
     <string name="analysis_guide_categories_title">Gastos por categoría</string>
     <string name="analysis_guide_categories_description">El gráfico distribuye tus gastos por categoría. Toca una sección para consultar sus movimientos.</string>
     <string name="analysis_guide_trend_title">Evolución de tus gastos</string>

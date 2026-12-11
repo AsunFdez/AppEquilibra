@@ -37,6 +37,7 @@ import asunfdiez.com.equilibra.models.Achievement;
 import asunfdiez.com.equilibra.models.Alternative;
 import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.models.Expense;
+import asunfdiez.com.equilibra.models.ExpenseDeletion;
 import asunfdiez.com.equilibra.models.ExpenseCategory;
 import asunfdiez.com.equilibra.models.InterventionLog;
 import asunfdiez.com.equilibra.models.SavingGoal;
@@ -469,7 +470,31 @@ public class CloudSyncRepository {
 
     // Versión síncrona para ser llamada desde hilos secundarios o Workers
     public void syncExpensesSync(String uid) throws Exception {
-        List<Expense> expenses = AppDatabase.getInstance(context).expenseDao().getAllExpenses();
+        AppDatabase localDb = AppDatabase.getInstance(context);
+        UserProfile profile = localDb.userProfileDao().getUserProfileSync();
+        if (profile == null) {
+            throw new IllegalStateException("Cannot sync expenses without a user profile");
+        }
+
+        List<ExpenseDeletion> deletions =
+                localDb.expenseDeletionDao().getPendingDeletions(profile.getId());
+        for (int start = 0; start < deletions.size(); start += 500) {
+            WriteBatch batch = db.batch();
+            int end = Math.min(start + 500, deletions.size());
+            for (int index = start; index < end; index++) {
+                ExpenseDeletion deletion = deletions.get(index);
+                batch.delete(db.collection("users").document(uid)
+                        .collection("expenses").document(String.valueOf(deletion.getExpenseId())));
+            }
+            Tasks.await(batch.commit());
+            for (int index = start; index < end; index++) {
+                ExpenseDeletion deletion = deletions.get(index);
+                localDb.expenseDeletionDao().delete(
+                        deletion.getUserId(), deletion.getExpenseId());
+            }
+        }
+
+        List<Expense> expenses = localDb.expenseDao().getAllExpenses();
         uploadCollection(uid, "expenses", expenses, item -> String.valueOf(item.getId()));
     }
 

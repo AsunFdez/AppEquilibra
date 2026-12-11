@@ -76,7 +76,8 @@ La sincronización con Firebase ya está integrada en el proyecto.
   - reintenta la tarea cuando la red no está disponible.
 
 - `ExpenseRepository`
-  - tras insertar, actualizar o eliminar un gasto, programa una sincronización inmediata.
+  - tras insertar, actualizar o eliminar un gasto o ingreso, programa una sincronización inmediata;
+  - registra las eliminaciones pendientes localmente para que no se pierdan si no hay conexión.
 
 ### Flujo esperado
 
@@ -85,6 +86,12 @@ La sincronización con Firebase ya está integrada en el proyecto.
 3. Se programa una sincronización con `CloudSyncRepository`.
 4. WorkManager ejecuta la tarea cuando hay red disponible.
 5. Firebase Auth / Firestore reciben los datos sincronizados.
+
+### Eliminación de gastos e ingresos
+
+Los gastos y los ingresos comparten la entidad `Expense`. Al eliminar una transacción, `ExpenseRepository` guarda en la misma transacción local una marca pendiente en `expense_deletions` y elimina el registro de Room. Antes de subir o descargar transacciones, `CloudSyncRepository` borra de `users/{uid}/expenses` los documentos indicados por esas marcas. Las marcas locales solo se eliminan después de confirmar el borrado en Firestore; si falla la sincronización, permanecen para el siguiente intento. Así, una descarga posterior no restaura transacciones eliminadas.
+
+La tabla de marcas pendientes se incorporó mediante la migración de Room de la versión 1 a la 2.
 
 El snapshot JSON se divide en fragmentos para respetar el límite de tamaño de documentos de Firestore. Se escriben primero los fragmentos bajo `users/{uid}/databaseBackups/{snapshotId}/chunks` y, cuando todos se han confirmado, se actualiza `users/{uid}/metadata/databaseBackup` con el snapshot vigente. Al descargarlo, se vuelve a ensamblar el JSON y se restaura la base local en una transacción. Esta ruta es interna a la sincronización: la exportación e importación manual de copias JSON desde Ajustes mantiene su flujo independiente.
 

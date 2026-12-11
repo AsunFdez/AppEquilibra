@@ -13,6 +13,7 @@ import asunfdiez.com.equilibra.database.AppDatabase;
 import asunfdiez.com.equilibra.database.ExpenseDao;
 import asunfdiez.com.equilibra.models.CategoryAnalysis;
 import asunfdiez.com.equilibra.models.Expense;
+import asunfdiez.com.equilibra.models.ExpenseDeletion;
 import asunfdiez.com.equilibra.models.ExpenseWithCategory;
 import asunfdiez.com.equilibra.models.UserProfile;
 import asunfdiez.com.equilibra.utils.Constants;
@@ -114,17 +115,40 @@ public class ExpenseRepository {
      */
     public void deleteExpense(Expense expense) {
         executor.execute(() -> {
-            expenseDao.deleteExpense(expense.getId());
-            new CloudSyncRepository(context).scheduleImmediateSync();
+            try {
+                if (deleteExpenseAndRecordSync(expense.getId())) {
+                    new CloudSyncRepository(context).scheduleImmediateSync();
+                }
+            } catch (RuntimeException e) {
+                Log.e(TAG, "Error deleting expense for the current user", e);
+            }
         });
     }
 
     public void deleteExpenseByIdSync(long expenseId) {
-        Expense expense = expenseDao.getExpenseById(expenseId);
-        if (expense != null) {
-            expenseDao.deleteExpense(expenseId);
+        if (deleteExpenseAndRecordSync(expenseId)) {
             new CloudSyncRepository(context).scheduleImmediateSync();
         }
+    }
+
+    private boolean deleteExpenseAndRecordSync(long expenseId) {
+        UserProfile profile = database.userProfileDao().getUserProfileSync();
+        if (profile == null) {
+            throw new IllegalStateException("Cannot delete an expense without a user profile");
+        }
+
+        boolean[] deleted = {false};
+        database.runInTransaction(() -> {
+            Expense existing = expenseDao.getExpenseById(expenseId);
+            if (existing == null || existing.getUserId() != profile.getId()) {
+                return;
+            }
+            database.expenseDeletionDao().insert(
+                    new ExpenseDeletion(profile.getId(), expenseId));
+            expenseDao.deleteExpense(expenseId);
+            deleted[0] = true;
+        });
+        return deleted[0];
     }
     /**
      * Elimina todos los gastos de la base de datos

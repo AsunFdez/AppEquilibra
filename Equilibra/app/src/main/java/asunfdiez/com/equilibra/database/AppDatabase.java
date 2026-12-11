@@ -4,9 +4,11 @@ import android.content.Context;
 import android.util.Log;
 
 import androidx.room.Database;
+import androidx.room.migration.Migration;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.room.TypeConverters;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -24,6 +26,7 @@ import asunfdiez.com.equilibra.models.Achievement;
 import asunfdiez.com.equilibra.models.Alternative;
 import asunfdiez.com.equilibra.models.Budget;
 import asunfdiez.com.equilibra.models.Expense;
+import asunfdiez.com.equilibra.models.ExpenseDeletion;
 import asunfdiez.com.equilibra.models.ExpenseCategory;
 import asunfdiez.com.equilibra.models.InterventionLog;
 import asunfdiez.com.equilibra.models.SavingGoal;
@@ -48,12 +51,20 @@ import asunfdiez.com.equilibra.utils.Constants;
                     Expense.class, ExpenseCategory.class,
                     InterventionLog.class,
                     SavingGoal.class, Streak.class,
-                    UserProfile.class, UserXP.class, XPAuditLog.class },
+                    UserProfile.class, UserXP.class, XPAuditLog.class, ExpenseDeletion.class },
         version = Constants.DATABASE_VERSION,
         exportSchema = false
 )
 @TypeConverters({Converters.class})
 public abstract class AppDatabase extends RoomDatabase {
+    private static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("CREATE TABLE IF NOT EXISTS `expense_deletions` "
+                    + "(`userId` INTEGER NOT NULL, `expenseId` INTEGER NOT NULL, "
+                    + "PRIMARY KEY(`userId`, `expenseId`))");
+        }
+    };
 
     // Instancia única de la base de datos (Patrón Singleton)
     private static volatile AppDatabase INSTANCE;
@@ -64,6 +75,7 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract UserProfileDao userProfileDao();
     public abstract SavingGoalDao savingGoalDao();
     public abstract ExpenseDao expenseDao();
+    public abstract ExpenseDeletionDao expenseDeletionDao();
     public abstract ExpenseCategoryDao expenseCategoryDao();
     public abstract AchievementDao achievementDao();
     public abstract AlternativeDao alternativeDao();
@@ -88,6 +100,7 @@ public abstract class AppDatabase extends RoomDatabase {
                     mContext = context.getApplicationContext();
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                                     AppDatabase.class, Constants.DATABASE_NAME)
+                            .addMigrations(MIGRATION_1_2)
                             .build();
                     Context appContext = context.getApplicationContext();
                     INITIALIZATION_EXECUTOR.execute(() -> ensureInitialDataSync(appContext));

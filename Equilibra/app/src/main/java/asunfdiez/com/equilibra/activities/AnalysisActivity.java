@@ -271,11 +271,17 @@ public class AnalysisActivity extends AppCompatActivity implements BottomNavigat
                         R.string.analysis_guide_range_title,
                         R.string.analysis_guide_range_description),
                 new CoachMarkOverlay.Step(
-                        binding.summaryCards,
+                        binding.summaryCardsRow,
                         R.string.analysis_guide_summary_title,
                         R.string.analysis_guide_summary_description),
                 new CoachMarkOverlay.Step(
-                        binding.cardPieChart.getRoot(),
+                        binding.wellbeingProgress.getRoot(),
+                        R.string.analysis_guide_wellbeing_title,
+                        R.string.analysis_guide_wellbeing_description),
+                new CoachMarkOverlay.Step(
+                        binding.cardPieChart.pieChart.getVisibility() == View.VISIBLE
+                                ? binding.cardPieChart.pieChart
+                                : binding.cardPieChart.getRoot(),
                         R.string.analysis_guide_categories_title,
                         R.string.analysis_guide_categories_description),
                 new CoachMarkOverlay.Step(

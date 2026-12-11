@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.util.List;
 
 import asunfdiez.com.equilibra.models.Expense;
+import asunfdiez.com.equilibra.models.ExpenseDeletion;
 import asunfdiez.com.equilibra.models.UserProfile;
 import asunfdiez.com.equilibra.utils.Constants;
 
@@ -117,6 +118,27 @@ public class ExpenseDatabaseTest {
 
         expenseDao.deleteExpense(id);
         assertNull("El gasto eliminado debe ser nulo", expenseDao.getExpenseById(id));
+    }
+
+    @Test
+    public void pendingExpenseDeletionSurvivesLocalDeletion() {
+        Expense expense = new Expense();
+        expense.setUserId(1);
+        expense.setType(Constants.TYPE_EXPENSE);
+        expense.setAmount(10.0);
+        expense.setDescription("Eliminar sin conexión");
+        expense.setTimestamp(System.currentTimeMillis());
+        long id = expenseDao.insertExpense(expense);
+
+        db.runInTransaction(() -> {
+            db.expenseDeletionDao().insert(new ExpenseDeletion(1, id));
+            expenseDao.deleteExpense(id);
+        });
+
+        assertNull(expenseDao.getExpenseById(id));
+        List<ExpenseDeletion> pending = db.expenseDeletionDao().getPendingDeletions(1);
+        assertEquals(1, pending.size());
+        assertEquals(id, pending.get(0).getExpenseId());
     }
 
     @Test

@@ -150,6 +150,7 @@
 
                     <!-- Cards de Resumen Superior -->
                     <LinearLayout
+                        android:id="@+id/summaryCardsRow"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_medium_small"
